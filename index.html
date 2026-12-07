@@ -205,6 +205,8 @@
           <span class="text-slate-300">|</span>
           <span><kbd class="bg-white border border-slate-300 text-slate-700 font-bold px-1.5 py-0.5 rounded">+</kbd> Siguiente fila</span>
           <span class="text-slate-300">|</span>
+          <span><kbd class="bg-white border border-slate-300 text-slate-700 font-bold px-1.5 py-0.5 rounded">Supr</kbd> / <kbd class="bg-white border border-slate-300 text-slate-700 font-bold px-1.5 py-0.5 rounded">⌫</kbd> Borrar</span>
+          <span class="text-slate-300">|</span>
           <span>Cantos: <kbd class="bg-white border border-emerald-300 text-emerald-700 font-bold px-1.5 py-0.5 rounded">D</kbd> DELGADO · <kbd class="bg-white border border-orange-300 text-orange-600 font-bold px-1.5 py-0.5 rounded">G</kbd> GRUESO</span>
         </div>
 
@@ -502,12 +504,73 @@
       }
     }
 
-    // Navegación global con teclas ENTER (siguiente celda) y '+' del teclado numérico (siguiente fila)
+    // Limpiar por completo el casillero enfocado (select o input) y recalcular
+    function limpiarCasillero(elemento) {
+      if (!elemento) return;
+      const fila = elemento.closest('tr');
+
+      if (elemento.tagName === 'SELECT') {
+        elemento.value = '';
+        if (elemento.dataset.tipo === 'canto') {
+          aplicarEstiloCanto(elemento);
+        }
+      } else if (elemento.tagName === 'INPUT') {
+        elemento.value = '';
+        if (elemento.dataset.autoDesc1 !== undefined) {
+          elemento.dataset.autoDesc1 = 'false';
+        }
+      }
+
+      if (fila) {
+        validarFila(fila);
+      }
+      validarPrioridadRanuraGlobal();
+      actualizarTotales();
+    }
+
+    // Navegación y atajos globales dentro de la tabla de despiece
     document.getElementById('tabla-body').addEventListener('keydown', function(e) {
+      const target = e.target;
+
+      // Borrado rápido con Suprimir (Delete) o Retroceso (Backspace)
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (target.tagName === 'SELECT') {
+          e.preventDefault();
+          limpiarCasillero(target);
+          return;
+        }
+
+        if (target.tagName === 'INPUT') {
+          // Con Delete siempre limpia el casillero completo; con Backspace limpia todo si está seleccionado o vacío
+          if (e.key === 'Delete') {
+            e.preventDefault();
+            limpiarCasillero(target);
+            return;
+          }
+
+          // En inputs de texto se puede verificar selección; en inputs number se limpia al presionar Backspace si no hay edición parcial
+          let todoSeleccionado = false;
+          try {
+            todoSeleccionado =
+              target.selectionStart !== null &&
+              target.selectionStart === 0 &&
+              target.selectionEnd === target.value.length;
+          } catch (err) {
+            todoSeleccionado = false;
+          }
+
+          if (todoSeleccionado || target.value === '') {
+            e.preventDefault();
+            limpiarCasillero(target);
+            return;
+          }
+        }
+      }
+
       // Atajo con tecla '+' del teclado numérico (o tecla '+') para saltar a la siguiente fila
       if (e.code === 'NumpadAdd' || e.key === '+') {
         e.preventDefault();
-        const filaActual = e.target.closest('tr');
+        const filaActual = target.closest('tr');
         if (filaActual) {
           irAFila(filaActual.nextElementSibling);
         }
@@ -516,9 +579,9 @@
 
       if (e.key === 'Enter') {
         e.preventDefault();
-        const filaActual = e.target.closest('tr');
+        const filaActual = target.closest('tr');
         const celdasNavegables = Array.from(document.querySelectorAll('#tabla-body .nav-cell'));
-        const indiceActual = celdasNavegables.indexOf(e.target);
+        const indiceActual = celdasNavegables.indexOf(target);
 
         if (indiceActual > -1) {
           if (indiceActual < celdasNavegables.length - 1) {
@@ -890,7 +953,7 @@
           <td class="p-0.5">
             <select 
               onkeydown="manejarTeclaVeta(event, this)"
-              title="Presione 1 o 0"
+              title="Presione 1 o 0 (Supr/Retroceso para borrar)"
               class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/70 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded cursor-pointer font-bold text-slate-800 outline-none appearance-none">
               <option value="" selected></option>
               <option value="1">1</option>
@@ -951,13 +1014,14 @@
       }
     }
 
-    // Selector de Cantos en MAYÚSCULAS: soporta teclas D (DELGADO) y G (GRUESO)
+    // Selector de Cantos en MAYÚSCULAS: soporta teclas D (DELGADO), G (GRUESO) y Suprimir/Retroceso
     function crearSelectCanto() {
       return `
         <select 
+          data-tipo="canto"
           onchange="aplicarEstiloCanto(this); validarFila(this.closest('tr')); actualizarTotales()" 
           onkeydown="manejarTeclaCanto(event, this)"
-          title="Presione D (DELGADO) o G (GRUESO)"
+          title="Presione D (DELGADO), G (GRUESO) o Supr/Retroceso para borrar"
           class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/70 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded cursor-pointer font-semibold text-xs uppercase outline-none appearance-none">
           <option value="" selected></option>
           <option value="DELGADO" class="text-emerald-700 font-semibold">DELGADO</option>
@@ -982,10 +1046,7 @@
         actualizarTotales();
       } else if (event.key === 'Backspace' || event.key === 'Delete' || event.key === ' ') {
         event.preventDefault();
-        selectEl.value = '';
-        aplicarEstiloCanto(selectEl);
-        validarFila(selectEl.closest('tr'));
-        actualizarTotales();
+        limpiarCasillero(selectEl);
       }
     }
 
