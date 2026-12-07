@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Optiplanning - Planilla de Despiece</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- SheetJS para exportación directa a Excel (.xlsx) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Estilos de Impresión */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: white !important;
+        color: black !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-container {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+      }
+      table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+      }
+      th, td {
+        border: 1px solid #15803d !important;
+        padding: 3px 4px !important;
+        font-size: 7.5pt !important;
+      }
+      th {
+        background-color: #15803d !important;
+        color: white !important;
+      }
+      select, input {
+        border: none !important;
+        background: transparent !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        font-weight: 600 !important;
+        padding: 0 !important;
+      }
+      .select-print {
+        text-align-last: center;
+      }
+    }
+
+    /* Estilos de Tabla interactiva en pantalla */
+    .grid-table {
+      border-collapse: collapse;
+    }
+    .grid-table th, .grid-table td {
+      border: 1px solid #e2e8f0;
+    }
+    .grid-table tbody tr:hover {
+      background-color: #f0fdf4;
+    }
+
+    /* Ocultar flechas en inputs numéricos para mayor limpieza visual */
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    /* Alerta visual suave para fallas de digitación o reglas */
+    .alerta-medida {
+      background-color: #ffe4e6 !important;
+      color: #9f1239 !important;
+      box-shadow: inset 0 0 0 1px #fda4af;
+    }
+
+    /* Resaltado amarillo claro/transparente para fila con canto grueso entre 70 y 140 mm */
+    .fila-amarilla-suave {
+      background-color: #FFF9C4 !important;
+    }
+
+    .alerta-bloque-obligatorio {
+      background-color: #fff1f2 !important;
+      border-color: #fb7185 !important;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.2);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-700 p-2 sm:p-5">
+
+  <div class="max-w-[1460px] mx-auto print-container bg-white rounded-xl shadow-sm border border-emerald-200 p-4 sm:p-6">
+    
+    <!-- Encabezado: Barra de Formatos + Ficha del Tablero -->
+    <div class="border-b-2 border-emerald-600 pb-4 mb-5">
+      
+      <!-- Barra superior de selección rápida de Formatos de Plancha -->
+      <div class="no-print mb-3 bg-white border border-emerald-200 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-vector-square text-orange-500"></i>
+          Formatos de Plancha:
+        </span>
+        <div id="barra-formatos" class="flex flex-wrap gap-2">
+          <button type="button" data-largo="2440" data-ancho="2140" onclick="seleccionarFormatoPlancha(2440, 2140)" class="btn-formato px-3 py-1 rounded-md text-xs font-bold border transition-all cursor-pointer bg-emerald-600 text-white border-emerald-700 shadow-2xs">
+            2.44 × 2.14 m <span class="font-normal opacity-85">(2440×2140)</span>
+          </button>
+          <button type="button" data-largo="2500" data-ancho="2140" onclick="seleccionarFormatoPlancha(2500, 2140)" class="btn-formato px-3 py-1 rounded-md text-xs font-bold border transition-all cursor-pointer bg-emerald-50/60 hover:bg-emerald-100 text-emerald-900 border-emerald-200">
+            2.14 × 2.50 m <span class="font-normal text-slate-500">(2500×2140)</span>
+          </button>
+          <button type="button" data-largo="2500" data-ancho="1830" onclick="seleccionarFormatoPlancha(2500, 1830)" class="btn-formato px-3 py-1 rounded-md text-xs font-bold border transition-all cursor-pointer bg-emerald-50/60 hover:bg-emerald-100 text-emerald-900 border-emerald-200">
+            1.83 × 2.50 m <span class="font-normal text-slate-500">(2500×1830)</span>
+          </button>
+          <button type="button" data-largo="2440" data-ancho="1850" onclick="seleccionarFormatoPlancha(2440, 1850)" class="btn-formato px-3 py-1 rounded-md text-xs font-bold border transition-all cursor-pointer bg-emerald-50/60 hover:bg-emerald-100 text-emerald-900 border-emerald-200">
+            1.85 × 2.44 m <span class="font-normal text-slate-500">(2440×1850)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ficha del Tablero -->
+      <div class="bg-emerald-50/30 p-3.5 rounded-lg border border-emerald-200 text-xs sm:text-sm">
+        <div class="font-bold text-emerald-800 border-b border-emerald-100 pb-1.5 mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="uppercase tracking-wider text-xs flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+            Datos del Tablero
+          </span>
+          <span id="info-limites-tablero" class="text-[11px] text-orange-600 font-semibold no-print"></span>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+          <!-- FORMATO (Largo y Ancho) -->
+          <div>
+            <label class="text-slate-600 font-medium block text-[11px] mb-1">FORMATO (Largo x Ancho mm):</label>
+            <div class="flex items-center gap-2">
+              <input type="number" id="tablero-largo" value="2440" min="1" oninput="actualizarEstadoBotonesFormato(); revalidarTodo()" title="Largo en mm" class="w-full text-center bg-white border border-emerald-200 rounded px-2 py-1 font-bold text-emerald-900 focus:ring-1 focus:ring-emerald-500 outline-none">
+              <span class="text-slate-400 font-bold text-xs">×</span>
+              <input type="number" id="tablero-ancho" value="2140" min="1" oninput="actualizarEstadoBotonesFormato(); revalidarTodo()" title="Ancho en mm" class="w-full text-center bg-white border border-emerald-200 rounded px-2 py-1 font-bold text-emerald-900 focus:ring-1 focus:ring-emerald-500 outline-none">
+            </div>
+          </div>
+
+          <!-- BOTÓN SELECTOR REFILADO / SIN REFILAR -->
+          <div>
+            <label class="text-slate-600 font-medium block text-[11px] mb-1">CONDICIÓN DE CORTE:</label>
+            <button
+              type="button"
+              id="btn-refilado"
+              onclick="alternarRefilado()"
+              class="w-full py-1 px-3 rounded border font-bold text-xs sm:text-sm transition-all flex items-center justify-between bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 shadow-2xs cursor-pointer">
+              <span id="texto-refilado"><i class="fa-solid fa-scissors mr-1.5"></i>Refilado</span>
+              <span id="badge-refilado" class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded font-semibold">-15 mm</span>
+            </button>
+          </div>
+
+          <!-- ESPESOR -->
+          <div>
+            <label class="text-slate-600 font-medium block text-[11px] mb-1">ESPESOR (mm):</label>
+            <div class="relative flex items-center">
+              <input type="number" id="tablero-espesor" value="18" step="0.5" min="1" oninput="revalidarTodo()" class="w-full bg-white border border-emerald-200 rounded px-2.5 py-1 font-bold text-orange-600 focus:ring-1 focus:ring-emerald-500 outline-none">
+              <span class="absolute right-2.5 text-xs text-slate-400 font-medium pointer-events-none">mm</span>
+            </div>
+          </div>
+
+          <!-- MATERIAL -->
+          <div>
+            <label class="text-slate-600 font-medium block text-[11px] mb-1">MATERIAL:</label>
+            <select id="tablero-material" class="w-full bg-white border border-slate-200 rounded px-2.5 py-1 font-semibold text-slate-800 focus:ring-1 focus:ring-emerald-500 outline-none select-print">
+              <option value="Melamina" selected>Melamina</option>
+              <option value="MDF RH">MDF RH (Hidrófugo)</option>
+              <option value="MDF Estándar">MDF Estándar</option>
+              <option value="MDP Aglomerado">MDP Aglomerado</option>
+              <option value="Triplay">Triplay</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner de Alerta para Exportación (oculto por defecto) -->
+    <div id="alerta-exportacion" class="hidden no-print mb-4 bg-rose-50 border border-rose-300 text-rose-800 px-4 py-2.5 rounded-lg text-xs sm:text-sm flex items-center justify-between">
+      <div class="flex items-center gap-2 font-medium">
+        <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+        <span id="mensaje-alerta-exportacion"></span>
+      </div>
+      <button onclick="document.getElementById('alerta-exportacion').classList.add('hidden')" class="text-rose-500 hover:text-rose-700">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Toolbar de Acciones (Solo pantalla) -->
+    <div class="no-print bg-white p-2.5 rounded-lg border border-slate-200 mb-4 flex flex-wrap gap-3 items-center justify-between">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="agregarFila(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm">
+          <i class="fa-solid fa-plus"></i> Agregar Fila
+        </button>
+        <button onclick="limpiarTabla()" class="bg-white hover:bg-orange-50 text-slate-600 hover:text-orange-600 border border-slate-200 hover:border-orange-200 font-medium py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm">
+          <i class="fa-solid fa-eraser"></i> Limpiar Todo
+        </button>
+      </div>
+
+      <!-- Leyenda de Atajos y Botones de Exportación -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="text-xs bg-emerald-50/60 border border-emerald-200 px-3 py-1.5 rounded-md flex flex-wrap items-center gap-3 text-slate-700">
+          <span><kbd class="bg-white border border-slate-300 text-slate-700 font-bold px-1.5 py-0.5 rounded">Enter</kbd> Avanzar</span>
+          <span class="text-slate-300">|</span>
+          <span>Cantos: <kbd class="bg-white border border-emerald-300 text-emerald-700 font-bold px-1.5 py-0.5 rounded">D</kbd> Delgado · <kbd class="bg-white border border-orange-300 text-orange-600 font-bold px-1.5 py-0.5 rounded">G</kbd> Grueso</span>
+        </div>
+
+        <button onclick="exportarExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm">
+          <i class="fa-solid fa-file-excel"></i> Descargar Excel
+        </button>
+
+        <button onclick="window.print()" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm">
+          <i class="fa-solid fa-print"></i> Imprimir / PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabla Principal de Despiece -->
+    <div class="overflow-x-auto rounded-lg border border-emerald-200">
+      <table id="tabla-despiece" class="w-full grid-table text-center text-xs sm:text-sm">
+        <thead>
+          <!-- Fila Superior de Módulos Encabezados -->
+          <tr class="bg-emerald-700 text-white font-bold text-[11px] tracking-wider uppercase">
+            <th class="py-2 px-1 w-8 border-r border-emerald-600">Nº</th>
+            <th colspan="3" class="py-2 px-2 border-r border-emerald-600">PIEZAS A CORTAR (mm)</th>
+            <th class="py-2 px-1 w-11 border-r border-emerald-600 bg-emerald-800">VETA</th>
+            <th colspan="4" class="py-2 px-2 border-r border-emerald-600">CANTOS</th>
+            <th colspan="2" class="py-2 px-2 border-r border-emerald-600 bg-emerald-800">PERFORACIÓN</th>
+            <th colspan="4" class="py-2 px-2 border-r border-emerald-600">RANURAS</th>
+            <th colspan="2" class="py-2 px-2 bg-emerald-800">DESCRIPCIÓN</th>
+          </tr>
+          
+          <!-- Fila de Sub-Encabezados Detallados -->
+          <tr class="bg-emerald-600 text-white text-[10px] sm:text-xs font-semibold">
+            <th class="py-1.5 px-1 bg-emerald-700">#</th>
+            
+            <!-- PIEZAS A CORTAR -->
+            <th class="py-1.5 px-1 w-14">CANT.</th>
+            <th class="py-1.5 px-1 w-20">LARGO</th>
+            <th class="py-1.5 px-1 w-20">ANCHO</th>
+
+            <!-- VETA (1 o 0) -->
+            <th class="py-1.5 px-1 w-11 bg-emerald-700" title="1 = Con veta | 0 = Sin veta">1 / 0</th>
+
+            <!-- CANTO (Delgado / Grueso) -->
+            <th class="py-1.5 px-1 w-20" title="Largo 1">L1</th>
+            <th class="py-1.5 px-1 w-20" title="Largo 2">L2</th>
+            <th class="py-1.5 px-1 w-20" title="Ancho 1">A1</th>
+            <th class="py-1.5 px-1 w-20" title="Ancho 2">A2</th>
+
+            <!-- PERFORACIÓN -->
+            <th class="py-1.5 px-1 w-14 bg-emerald-700">CANT.</th>
+            <th class="py-1.5 px-1 w-20 bg-emerald-700">LADO</th>
+
+            <!-- RANURAS -->
+            <th class="py-1.5 px-1 w-20">LADO</th>
+            <th class="py-1.5 px-1 w-14" title="Distancia">DIST.</th>
+            <th class="py-1.5 px-1 w-14" title="Profundidad">PROF.</th>
+            <th class="py-1.5 px-1 w-14" title="Espesor de ranura">ES.</th>
+
+            <!-- DESCRIPCIONES -->
+            <th class="py-1.5 px-2 w-36 bg-emerald-700">DESCRIPCION I</th>
+            <th class="py-1.5 px-2 w-36 bg-emerald-700">DESCRIPCIÓN II</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-body" class="divide-y divide-slate-200 bg-white">
+          <!-- Filas generadas dinámicamente -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Casillero Global de Prioridad de Ranura (Fuera de la tabla, activado al detectar ranuras) -->
+    <div id="bloque-prioridad-ranura" class="mt-4 p-3.5 rounded-xl border-2 border-dashed border-emerald-200 bg-emerald-50/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-layer-group text-sm"></i>
+        </div>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-900 block">
+            Orden de Proceso para Ranuras (Todo el Despiece)
+          </span>
+          <span id="estado-prioridad-ranura" class="text-[11px] text-slate-500">
+            Se activa automáticamente cuando ingresas datos en las casillas de ranura.
+          </span>
+        </div>
+      </div>
+
+      <div class="w-full sm:w-64">
+        <select
+          id="prioridad-ranura-global"
+          onchange="validarPrioridadRanuraGlobal()"
+          class="select-print w-full bg-white border border-emerald-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold text-emerald-900 focus:ring-2 focus:ring-emerald-500 outline-none cursor-pointer">
+          <option value="" selected>-- Seleccionar orden --</option>
+          <option value="Primero Ranura">Primero Ranura</option>
+          <option value="Primero Canto">Primero Canto</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Panel Inferior: Cuadros Vistosos de Cálculo y Resultados -->
+    <div class="mt-5 pt-4 border-t border-slate-200">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+
+        <!-- Cuadro 1: Total de Piezas -->
+        <div class="relative bg-gradient-to-br from-emerald-50 to-white border border-emerald-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
+          <span class="absolute top-2.5 right-2.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">
+            Filas: <span id="filas-activas">0</span>/<span id="total-filas">0</span>
+          </span>
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 block mb-1">
+              <i class="fa-solid fa-cubes mr-1"></i>Total Piezas
+            </span>
+            <div class="text-2xl xl:text-3xl font-extrabold text-emerald-900" id="total-piezas">0</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-600/10 text-emerald-700 flex items-center justify-center text-lg self-end">
+            <i class="fa-solid fa-border-all"></i>
+          </div>
+        </div>
+
+        <!-- Cuadro 2: Canto Delgado (+12%) -->
+        <div class="relative bg-gradient-to-br from-emerald-50/70 to-white border border-emerald-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
+          <span title="Metraje neto sin el 12% adicional" class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">
+            Neto: <span id="canto-delgado-neto">0.00</span> m
+          </span>
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-1">
+              <i class="fa-solid fa-tape mr-1 text-emerald-600"></i>Canto Delgado
+            </span>
+            <div class="flex items-baseline gap-1">
+              <span class="text-2xl xl:text-3xl font-extrabold text-emerald-700" id="total-canto-delgado">0.00</span>
+              <span class="text-xs font-bold text-emerald-800">m</span>
+            </div>
+            <span class="text-[10px] text-slate-500">Incluye +12% adicional</span>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg self-end">
+            <i class="fa-solid fa-ruler"></i>
+          </div>
+        </div>
+
+        <!-- Cuadro 3: Canto Grueso (+12%) -->
+        <div class="relative bg-gradient-to-br from-orange-50/70 to-white border border-orange-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
+          <span title="Metraje neto sin el 12% adicional" class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full border border-orange-200">
+            Neto: <span id="canto-grueso-neto">0.00</span> m
+          </span>
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 block mb-1">
+              <i class="fa-solid fa-tape mr-1 text-orange-500"></i>Canto Grueso
+            </span>
+            <div class="flex items-baseline gap-1">
+              <span class="text-2xl xl:text-3xl font-extrabold text-orange-600" id="total-canto-grueso">0.00</span>
+              <span class="text-xs font-bold text-orange-700">m</span>
+            </div>
+            <span class="text-[10px] text-slate-500">Incluye +12% adicional</span>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg self-end">
+            <i class="fa-solid fa-ruler-combined"></i>
+          </div>
+        </div>
+
+        <!-- Cuadro 4: Cálculo de Perforaciones -->
+        <div class="relative bg-gradient-to-br from-white to-emerald-50/40 border border-emerald-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
+          <span title="Cantidad de piezas que tienen perforación" class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-emerald-700 text-white px-2 py-0.5 rounded-full shadow-2xs">
+            Piezas perf.: <span id="piezas-con-perforacion">0</span>
+          </span>
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-1">
+              <i class="fa-solid fa-circle-dot mr-1 text-emerald-600"></i>Perforaciones
+            </span>
+            <div class="text-2xl xl:text-3xl font-extrabold text-emerald-700" id="total-perforaciones">0</div>
+            <span class="text-[10px] text-slate-500">Cant. piezas × Perf. fila</span>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg self-end">
+            <i class="fa-solid fa-bullseye"></i>
+          </div>
+        </div>
+
+        <!-- Cuadro 5: Cálculo de Ranuras (Metros Lineales) -->
+        <div class="relative bg-gradient-to-br from-orange-50/70 to-white border border-orange-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
+          <span title="Cantidad de piezas que tienen ranura" class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-orange-500 text-white px-2 py-0.5 rounded-full shadow-2xs">
+            Piezas ran.: <span id="piezas-con-ranura">0</span>
+          </span>
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 block mb-1">
+              <i class="fa-solid fa-ruler-horizontal mr-1 text-orange-500"></i>Ranuras
+            </span>
+            <div class="flex items-baseline gap-1">
+              <span class="text-2xl xl:text-3xl font-extrabold text-orange-600" id="total-metros-ranura">0.00</span>
+              <span class="text-xs font-bold text-orange-700">m</span>
+            </div>
+            <span class="text-[10px] text-slate-500">Piezas × Medida lado ranura</span>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg self-end">
+            <i class="fa-solid fa-grip-lines"></i>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const DESCUENTO_REFILADO = 15;
+    const FACTOR_MERMA_CANTO = 1.12; // +12% adicional de canto
+    let estadoRefilado = true; // true = Refilado (-15 mm), false = Sin Refilar
+
+    // Iniciar con 8 filas completamente en blanco listas para digitar
+    window.onload = function() {
+      for (let i = 0; i < 8; i++) {
+        agregarFila(false);
+      }
+      actualizarEstadoBotonesFormato();
+      actualizarEstiloBotonRefilado();
+      actualizarIndicadorLimites();
+      validarPrioridadRanuraGlobal();
+      const primerInput = document.querySelector('#tabla-body .nav-cell');
+      if (primerInput) primerInput.focus();
+    };
+
+    // Seleccionar formato desde la barra superior
+    function seleccionarFormatoPlancha(largoMm, anchoMm) {
+      document.getElementById('tablero-largo').value = largoMm;
+      document.getElementById('tablero-ancho').value = anchoMm;
+      actualizarEstadoBotonesFormato();
+      revalidarTodo();
+    }
+
+    // Resaltar el botón activo en la barra superior de formatos
+    function actualizarEstadoBotonesFormato() {
+      const largoActual = parseInt(document.getElementById('tablero-largo').value);
+      const anchoActual = parseInt(document.getElementById('tablero-ancho').value);
+      const botones = document.querySelectorAll('#barra-formatos .btn-formato');
+
+      botones.forEach(btn => {
+        const bLargo = parseInt(btn.dataset.largo);
+        const bAncho = parseInt(btn.dataset.ancho);
+        const coincide =
+          (largoActual === bLargo && anchoActual === bAncho) ||
+          (largoActual === bAncho && anchoActual === bLargo);
+
+        if (coincide) {
+          btn.className = 'btn-formato px-3 py-1 rounded-md text-xs font-bold border transition-all cursor-pointer bg-emerald-600 text-white border-emerald-700 shadow-2xs';
+        } else {
+          btn.className = 'btn-formato px-3 py-1 rounded-md text-xs font-bold border transition-all cursor-pointer bg-emerald-50/60 hover:bg-emerald-100 text-emerald-900 border-emerald-200';
+        }
+      });
+    }
+
+    // Alternar entre Refilado y Sin Refilar mediante botón
+    function alternarRefilado() {
+      estadoRefilado = !estadoRefilado;
+      actualizarEstiloBotonRefilado();
+      revalidarTodo();
+    }
+
+    function actualizarEstiloBotonRefilado() {
+      const btn = document.getElementById('btn-refilado');
+      const texto = document.getElementById('texto-refilado');
+      const badge = document.getElementById('badge-refilado');
+
+      if (estadoRefilado) {
+        btn.className = 'w-full py-1 px-3 rounded border font-bold text-xs sm:text-sm transition-all flex items-center justify-between bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 shadow-2xs cursor-pointer';
+        texto.innerHTML = '<i class="fa-solid fa-scissors mr-1.5"></i>Refilado';
+        badge.textContent = '-15 mm';
+      } else {
+        btn.className = 'w-full py-1 px-3 rounded border font-bold text-xs sm:text-sm transition-all flex items-center justify-between bg-white hover:bg-orange-50 text-orange-700 border-orange-300 shadow-2xs cursor-pointer';
+        texto.innerHTML = '<i class="fa-solid fa-ban mr-1.5"></i>Sin Refilar';
+        badge.textContent = '0 mm';
+      }
+    }
+
+    // Navegación global con tecla ENTER dentro de la tabla de despiece
+    document.getElementById('tabla-body').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const celdasNavegables = Array.from(document.querySelectorAll('#tabla-body .nav-cell'));
+        const indiceActual = celdasNavegables.indexOf(e.target);
+
+        if (indiceActual > -1) {
+          if (indiceActual < celdasNavegables.length - 1) {
+            const siguiente = celdasNavegables[indiceActual + 1];
+            siguiente.focus();
+            if (siguiente.tagName === 'INPUT') {
+              siguiente.select();
+            }
+          } else {
+            agregarFila(true);
+          }
+        }
+      }
+    });
+
+    // Obtener límites máximos calculados del tablero según botón Refilado / Sin Refilar
+    function obtenerLimitesTablero() {
+      const tableroLargo = parseFloat(document.getElementById('tablero-largo').value);
+      const tableroAncho = parseFloat(document.getElementById('tablero-ancho').value);
+      const tableroEspesor = parseFloat(document.getElementById('tablero-espesor').value);
+      const descuento = estadoRefilado ? DESCUENTO_REFILADO : 0;
+
+      return {
+        maxLargo: !isNaN(tableroLargo) && tableroLargo > 0 ? tableroLargo - descuento : null,
+        maxAncho: !isNaN(tableroAncho) && tableroAncho > 0 ? tableroAncho - descuento : null,
+        espesor: !isNaN(tableroEspesor) ? tableroEspesor : null,
+        refilado: estadoRefilado
+      };
+    }
+
+    function actualizarIndicadorLimites() {
+      const { maxLargo, maxAncho, refilado } = obtenerLimitesTablero();
+      const etiquetaRefilado = refilado ? 'Refilado (-15 mm)' : 'Sin refilar';
+      const textoMax = (maxLargo !== null && maxAncho !== null)
+        ? `${etiquetaRefilado} · Máx: ${maxLargo} × ${maxAncho} mm · Mín: 250 × 50 mm`
+        : `Mín: 250 × 50 mm`;
+      document.getElementById('info-limites-tablero').textContent = textoMax;
+    }
+
+    // Detectar si alguna fila tiene datos de ranura ingresados
+    function hayRanurasEnDespiece() {
+      const filas = document.querySelectorAll('#tabla-body tr');
+      for (const fila of filas) {
+        const lado = fila.querySelector('td:nth-child(12) select')?.value || '';
+        const dist = fila.querySelector('td:nth-child(13) input')?.value.trim() || '';
+        const prof = fila.querySelector('td:nth-child(14) input')?.value.trim() || '';
+        const es = fila.querySelector('td:nth-child(15) input')?.value.trim() || '';
+        if (lado !== '' || dist !== '' || prof !== '' || es !== '') {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // Validar y destacar el casillero global de prioridad de ranuras
+    function validarPrioridadRanuraGlobal() {
+      const bloque = document.getElementById('bloque-prioridad-ranura');
+      const selectGlobal = document.getElementById('prioridad-ranura-global');
+      const textoEstado = document.getElementById('estado-prioridad-ranura');
+
+      const tieneRanuras = hayRanurasEnDespiece();
+      bloque.classList.remove('alerta-bloque-obligatorio');
+      selectGlobal.classList.remove('alerta-medida');
+
+      if (tieneRanuras) {
+        if (selectGlobal.value === '') {
+          bloque.classList.add('alerta-bloque-obligatorio');
+          selectGlobal.classList.add('alerta-medida');
+          textoEstado.innerHTML = '<strong class="text-rose-700">Obligatorio:</strong> Se detectaron ranuras. Elige "Primero Ranura" o "Primero Canto" antes de descargar Excel.';
+        } else {
+          textoEstado.innerHTML = `<span class="text-emerald-700 font-semibold">Configurado para todo el despiece:</span> ${selectGlobal.value}.`;
+        }
+      } else {
+        textoEstado.textContent = 'Se activa automáticamente cuando ingresas datos en las casillas de ranura.';
+      }
+
+      return !(tieneRanuras && selectGlobal.value === '');
+    }
+
+    // Revalidar todas las filas y recalcular totales
+    function revalidarTodo() {
+      actualizarIndicadorLimites();
+      document.querySelectorAll('#tabla-body tr').forEach(fila => {
+        validarFila(fila);
+      });
+      validarPrioridadRanuraGlobal();
+      actualizarTotales();
+    }
+
+    // Helpers de medidas mínimas y orientaciones
+    function cumpleMinimo250x50(largo, ancho) {
+      if (largo === null || ancho === null || isNaN(largo) || isNaN(ancho)) return true;
+      return (largo >= 250 && ancho >= 50) || (ancho >= 250 && largo >= 50);
+    }
+
+    function esMedidaExacta250x50(largo, ancho) {
+      if (largo === null || ancho === null || isNaN(largo) || isNaN(ancho)) return false;
+      return (largo === 250 && ancho === 50) || (largo === 50 && ancho === 250);
+    }
+
+    function cumpleMinimo250x70(largo, ancho) {
+      if (largo === null || ancho === null || isNaN(largo) || isNaN(ancho)) return false;
+      return (largo >= 250 && ancho >= 70) || (ancho >= 250 && largo >= 70);
+    }
+
+    // Rango de alerta amarilla para canto grueso: lado menor entre 70 y 140 mm (con lado mayor >= 250 mm)
+    function estaEnRangoCantoGrueso70a140(largo, ancho) {
+      if (largo === null || ancho === null || isNaN(largo) || isNaN(ancho)) return false;
+      const ladoMayor = Math.max(largo, ancho);
+      const ladoMenor = Math.min(largo, ancho);
+      return ladoMayor >= 250 && ladoMenor >= 70 && ladoMenor <= 140;
+    }
+
+    // Sincronizar automáticamente "DESCRIPCION I" cuando se llenan o borran Ranuras o Perforaciones
+    function sincronizarDescripcion1(fila) {
+      const perfCant = fila.querySelector('td:nth-child(10) input')?.value.trim() || '';
+      const perfLado = fila.querySelector('td:nth-child(11) select')?.value || '';
+
+      const ranLado = fila.querySelector('td:nth-child(12) select')?.value || '';
+      const ranDist = fila.querySelector('td:nth-child(13) input')?.value.trim() || '';
+      const ranProf = fila.querySelector('td:nth-child(14) input')?.value.trim() || '';
+      const ranEs = fila.querySelector('td:nth-child(15) input')?.value.trim() || '';
+
+      const inputDesc1 = fila.querySelector('td:nth-child(16) input');
+      if (!inputDesc1) return;
+
+      const tienePerf = perfCant !== '' || perfLado !== '';
+      const tieneRan = ranLado !== '' || ranDist !== '' || ranProf !== '' || ranEs !== '';
+
+      let textoAuto = '';
+      if (tieneRan && tienePerf) {
+        textoAuto = 'RANURA + PERFORACIÓN';
+      } else if (tieneRan) {
+        textoAuto = 'RANURA';
+      } else if (tienePerf) {
+        textoAuto = 'PERFORACIÓN';
+      }
+
+      if (textoAuto !== '') {
+        if (inputDesc1.value.trim() === '' || inputDesc1.dataset.autoDesc1 === 'true') {
+          inputDesc1.value = textoAuto;
+          inputDesc1.dataset.autoDesc1 = 'true';
+        }
+      } else {
+        if (inputDesc1.dataset.autoDesc1 === 'true') {
+          inputDesc1.value = '';
+          inputDesc1.dataset.autoDesc1 = 'false';
+        }
+      }
+    }
+
+    // Validación integral por fila (limpia colores previos y reaplica reglas en medidas y cantos)
+    function validarFila(fila) {
+      const { maxLargo, maxAncho, espesor } = obtenerLimitesTablero();
+
+      const inputLargo = fila.querySelector('td:nth-child(3) input');
+      const inputAncho = fila.querySelector('td:nth-child(4) input');
+
+      const cL1 = fila.querySelector('td:nth-child(6) select');
+      const cL2 = fila.querySelector('td:nth-child(7) select');
+      const cA1 = fila.querySelector('td:nth-child(8) select');
+      const cA2 = fila.querySelector('td:nth-child(9) select');
+
+      const inputPerfCant = fila.querySelector('td:nth-child(10) input');
+      const selectPerfLado = fila.querySelector('td:nth-child(11) select');
+
+      const selectRanLado = fila.querySelector('td:nth-child(12) select');
+      const inputRanProf = fila.querySelector('td:nth-child(14) input');
+      const inputRanEs = fila.querySelector('td:nth-child(15) input');
+
+      const selectsCantoLargo = [cL1, cL2];
+      const selectsCantoAncho = [cA1, cA2];
+      const todosSelectsCanto = [cL1, cL2, cA1, cA2];
+
+      // 1. Limpiar color rojo previo de medidas, cantos y fila amarilla antes de reevaluar
+      fila.classList.remove('fila-amarilla-suave');
+      [
+        inputLargo, inputAncho,
+        ...todosSelectsCanto,
+        inputPerfCant, selectPerfLado,
+        selectRanLado, inputRanProf, inputRanEs
+      ].forEach(el => {
+        if (el) el.classList.remove('alerta-medida');
+      });
+
+      const tieneLargo = inputLargo && inputLargo.value.trim() !== '';
+      const tieneAncho = inputAncho && inputAncho.value.trim() !== '';
+      const largo = tieneLargo ? parseFloat(inputLargo.value) : null;
+      const ancho = tieneAncho ? parseFloat(inputAncho.value) : null;
+
+      const tieneCantoGrueso = todosSelectsCanto.some(sel => sel && sel.value === 'Grueso');
+      const tieneAlgunCanto = todosSelectsCanto.some(sel => sel && sel.value !== '');
+
+      let medidasEnRojo = false;
+
+      // Regla 1: Medida mínima general 250 x 50 (o 50 x 250)
+      if (tieneLargo && tieneAncho && largo > 0 && ancho > 0) {
+        if (!cumpleMinimo250x50(largo, ancho)) {
+          medidasEnRojo = true;
+          todosSelectsCanto.forEach(sel => {
+            if (sel && sel.value !== '') {
+              sel.classList.add('alerta-medida');
+            }
+          });
+        }
+      }
+
+      // Límite máximo del tablero (según Refilado o Sin Refilar)
+      if (largo !== null && maxLargo !== null && largo > maxLargo) {
+        if (inputLargo) inputLargo.classList.add('alerta-medida');
+      }
+      if (ancho !== null && maxAncho !== null && ancho > maxAncho) {
+        if (inputAncho) inputAncho.classList.add('alerta-medida');
+      }
+
+      // Regla 2: Restricción 250 x 50 (o 50 x 250) con cantos
+      if (tieneLargo && tieneAncho && esMedidaExacta250x50(largo, ancho) && tieneAlgunCanto) {
+        let cantoObservadoEn250x50 = false;
+
+        // Prohibido canto grueso en cualquiera de los lados
+        todosSelectsCanto.forEach(sel => {
+          if (sel && sel.value === 'Grueso') {
+            sel.classList.add('alerta-medida');
+            cantoObservadoEn250x50 = true;
+          }
+        });
+
+        // Prohibido cualquier canto en el lado de 50 mm
+        if (largo === 50) {
+          selectsCantoLargo.forEach(sel => {
+            if (sel && sel.value !== '') {
+              sel.classList.add('alerta-medida');
+              cantoObservadoEn250x50 = true;
+            }
+          });
+        }
+        if (ancho === 50) {
+          selectsCantoAncho.forEach(sel => {
+            if (sel && sel.value !== '') {
+              sel.classList.add('alerta-medida');
+              cantoObservadoEn250x50 = true;
+            }
+          });
+        }
+
+        if (cantoObservadoEn250x50) {
+          medidasEnRojo = true;
+        }
+      }
+
+      // Regla 3: Canto grueso (mínimo 250 x 70) y resaltado amarillo en rango de 70 a 140 mm
+      if (tieneCantoGrueso) {
+        const cumple250x70 = tieneLargo && tieneAncho && largo > 0 && ancho > 0 && cumpleMinimo250x70(largo, ancho);
+        if (!cumple250x70) {
+          medidasEnRojo = true;
+          todosSelectsCanto.forEach(sel => {
+            if (sel && sel.value === 'Grueso') {
+              sel.classList.add('alerta-medida');
+            }
+          });
+        } else if (estaEnRangoCantoGrueso70a140(largo, ancho)) {
+          fila.classList.add('fila-amarilla-suave');
+        }
+      }
+
+      // Aplicar rojo a las celdas de medidas si corresponde
+      if (medidasEnRojo) {
+        if (inputLargo) inputLargo.classList.add('alerta-medida');
+        if (inputAncho) inputAncho.classList.add('alerta-medida');
+      }
+
+      // Perforaciones: mínimo 2
+      if (inputPerfCant && inputPerfCant.value.trim() !== '') {
+        const cantPerf = parseFloat(inputPerfCant.value);
+        if (!isNaN(cantPerf) && cantPerf < 2) {
+          inputPerfCant.classList.add('alerta-medida');
+        }
+      }
+
+      // Perforaciones: deben ir en el lado más largo
+      if (selectPerfLado && selectPerfLado.value !== '' && largo !== null && ancho !== null && largo > 0 && ancho > 0) {
+        const ladoPerf = selectPerfLado.value;
+        const esLadoLargo = ['L1', 'L2', 'L1-L2'].includes(ladoPerf);
+        const esLadoAncho = ['A1', 'A2', 'A1-A2'].includes(ladoPerf);
+
+        if (esLadoLargo && ancho > largo) {
+          selectPerfLado.classList.add('alerta-medida');
+          if (inputAncho) inputAncho.classList.add('alerta-medida');
+        } else if (esLadoAncho && largo > ancho) {
+          selectPerfLado.classList.add('alerta-medida');
+          if (inputLargo) inputLargo.classList.add('alerta-medida');
+        }
+      }
+
+      // Ranuras: deben ir en la medida más grande
+      if (selectRanLado && selectRanLado.value !== '' && largo !== null && ancho !== null && largo > 0 && ancho > 0) {
+        const ladoRan = selectRanLado.value;
+        const esLadoLargo = ['L1', 'L2', 'L1-L2'].includes(ladoRan);
+        const esLadoAncho = ['A1', 'A2', 'A1-A2'].includes(ladoRan);
+
+        if (esLadoLargo && ancho > largo) {
+          selectRanLado.classList.add('alerta-medida');
+          if (inputAncho) inputAncho.classList.add('alerta-medida');
+        } else if (esLadoAncho && largo > ancho) {
+          selectRanLado.classList.add('alerta-medida');
+          if (inputLargo) inputLargo.classList.add('alerta-medida');
+        }
+      }
+
+      // Ranuras - Profundidad: en tablero de 18 mm, si profundidad > 10 mm -> rojo
+      if (inputRanProf && inputRanProf.value.trim() !== '') {
+        const prof = parseFloat(inputRanProf.value);
+        if (!isNaN(prof) && espesor === 18 && prof > 10) {
+          inputRanProf.classList.add('alerta-medida');
+        }
+      }
+
+      // Ranuras - Espesor: se pinta de rojo de 3 a 0, contando el número 3
+      if (inputRanEs && inputRanEs.value.trim() !== '') {
+        const esRanura = parseFloat(inputRanEs.value);
+        if (!isNaN(esRanura) && esRanura >= 0 && esRanura <= 3) {
+          inputRanEs.classList.add('alerta-medida');
+        }
+      }
+
+      // Regla 4: Actualizar Descripción 1 según Ranuras y Perforaciones
+      sincronizarDescripcion1(fila);
+    }
+
+    // Plantilla HTML de fila limpia
+    function crearFilaHTML(numItem) {
+      return `
+        <tr class="transition-colors">
+          <!-- 1. Nº Correlativo -->
+          <td class="py-1 px-1 font-semibold text-slate-400 bg-slate-50/60 text-center select-none">
+            ${numItem}
+          </td>
+
+          <!-- 2. PIEZAS A CORTAR -->
+          <td class="p-0.5">
+            <input type="number" min="1" onchange="actualizarTotales()" oninput="actualizarTotales(); validarFila(this.closest('tr'))" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-bold text-emerald-900 outline-none transition-colors">
+          </td>
+          <td class="p-0.5">
+            <input type="number" step="1" min="1" oninput="validarFila(this.closest('tr')); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-semibold text-slate-800 outline-none transition-colors">
+          </td>
+          <td class="p-0.5">
+            <input type="number" step="1" min="1" oninput="validarFila(this.closest('tr')); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-semibold text-slate-800 outline-none transition-colors">
+          </td>
+
+          <!-- 3. VETA (Solo 1 o 0) -->
+          <td class="p-0.5">
+            <select 
+              onkeydown="manejarTeclaVeta(event, this)"
+              title="Presione 1 o 0"
+              class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/70 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded cursor-pointer font-bold text-slate-800 outline-none appearance-none">
+              <option value="" selected></option>
+              <option value="1">1</option>
+              <option value="0">0</option>
+            </select>
+          </td>
+
+          <!-- 4. CANTO (L1, L2, A1, A2) -> D = Delgado, G = Grueso -->
+          <td class="p-0.5">${crearSelectCanto()}</td>
+          <td class="p-0.5">${crearSelectCanto()}</td>
+          <td class="p-0.5">${crearSelectCanto()}</td>
+          <td class="p-0.5">${crearSelectCanto()}</td>
+
+          <!-- 5. PERFORACIÓN -->
+          <td class="p-0.5">
+            <input type="number" min="0" onchange="actualizarTotales()" oninput="actualizarTotales(); validarFila(this.closest('tr'))" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-semibold outline-none transition-colors">
+          </td>
+          <td class="p-0.5">
+            ${crearSelectLado('perf')}
+          </td>
+
+          <!-- 6. RANURAS -->
+          <td class="p-0.5">
+            ${crearSelectLado('ran')}
+          </td>
+          <td class="p-0.5">
+            <input type="number" step="0.5" oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-xs text-slate-700 outline-none transition-colors">
+          </td>
+          <td class="p-0.5">
+            <input type="number" step="0.5" oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-xs text-slate-700 outline-none transition-colors">
+          </td>
+          <td class="p-0.5">
+            <input type="number" step="0.5" oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-xs text-slate-700 outline-none transition-colors">
+          </td>
+
+          <!-- 7. DESCRIPCION I y DESCRIPCIÓN II -->
+          <td class="p-0.5">
+            <input type="text" data-auto-desc1="false" oninput="this.dataset.autoDesc1 = 'false'" class="nav-cell w-full text-left px-2 bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-xs text-slate-800 font-medium outline-none">
+          </td>
+          <td class="p-0.5">
+            <input type="text" class="nav-cell w-full text-left px-2 bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-xs text-slate-800 font-medium outline-none">
+          </td>
+        </tr>
+      `;
+    }
+
+    // Control de teclado para Veta (solo acepta 1, 0 o borrar)
+    function manejarTeclaVeta(event, selectEl) {
+      if (event.key === '1') {
+        event.preventDefault();
+        selectEl.value = '1';
+      } else if (event.key === '0') {
+        event.preventDefault();
+        selectEl.value = '0';
+      } else if (event.key === 'Backspace' || event.key === 'Delete' || event.key === ' ') {
+        event.preventDefault();
+        selectEl.value = '';
+      }
+    }
+
+    // Selector de Cantos: soporta teclas D (Delgado) y G (Grueso)
+    function crearSelectCanto() {
+      return `
+        <select 
+          onchange="aplicarEstiloCanto(this); validarFila(this.closest('tr')); actualizarTotales()" 
+          onkeydown="manejarTeclaCanto(event, this)"
+          title="Presione D (Delgado) o G (Grueso)"
+          class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/70 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded cursor-pointer font-semibold text-xs outline-none appearance-none">
+          <option value="" selected></option>
+          <option value="Delgado" class="text-emerald-700 font-semibold">Delgado</option>
+          <option value="Grueso" class="text-orange-600 font-semibold">Grueso</option>
+        </select>
+      `;
+    }
+
+    function manejarTeclaCanto(event, selectEl) {
+      const tecla = event.key.toUpperCase();
+      if (tecla === 'D') {
+        event.preventDefault();
+        selectEl.value = 'Delgado';
+        aplicarEstiloCanto(selectEl);
+        validarFila(selectEl.closest('tr'));
+        actualizarTotales();
+      } else if (tecla === 'G') {
+        event.preventDefault();
+        selectEl.value = 'Grueso';
+        aplicarEstiloCanto(selectEl);
+        validarFila(selectEl.closest('tr'));
+        actualizarTotales();
+      } else if (event.key === 'Backspace' || event.key === 'Delete' || event.key === ' ') {
+        event.preventDefault();
+        selectEl.value = '';
+        aplicarEstiloCanto(selectEl);
+        validarFila(selectEl.closest('tr'));
+        actualizarTotales();
+      }
+    }
+
+    function aplicarEstiloCanto(selectEl) {
+      selectEl.classList.remove('text-emerald-700', 'text-orange-600', 'bg-emerald-50/40', 'bg-orange-50/40');
+      if (selectEl.value === 'Delgado') {
+        selectEl.classList.add('text-emerald-700', 'bg-emerald-50/40');
+      } else if (selectEl.value === 'Grueso') {
+        selectEl.classList.add('text-orange-600', 'bg-orange-50/40');
+      }
+    }
+
+    function crearSelectLado(tipo) {
+      const extraValidacion = tipo === 'ran' ? 'validarPrioridadRanuraGlobal();' : '';
+      return `
+        <select onchange="validarFila(this.closest('tr')); ${extraValidacion} actualizarTotales()" class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded text-xs font-semibold text-slate-800 outline-none appearance-none cursor-pointer transition-colors">
+          <option value="" selected></option>
+          <option value="L1">L1</option>
+          <option value="L2">L2</option>
+          <option value="A1">A1</option>
+          <option value="A2">A2</option>
+          <option value="L1-L2">L1-L2</option>
+          <option value="A1-A2">A1-A2</option>
+        </select>
+      `;
+    }
+
+    function agregarFila(enfocar = false) {
+      const tbody = document.getElementById('tabla-body');
+      const numNuevaFila = tbody.querySelectorAll('tr').length + 1;
+      tbody.insertAdjacentHTML('beforeend', crearFilaHTML(numNuevaFila));
+      actualizarTotales();
+
+      if (enfocar) {
+        const ultimaFila = tbody.lastElementChild;
+        const primerCasillero = ultimaFila.querySelector('.nav-cell');
+        if (primerCasillero) primerCasillero.focus();
+      }
+    }
+
+    function limpiarTabla() {
+      const tbody = document.getElementById('tabla-body');
+      tbody.innerHTML = '';
+      document.getElementById('prioridad-ranura-global').value = '';
+      document.getElementById('alerta-exportacion').classList.add('hidden');
+      for (let i = 0; i < 8; i++) {
+        agregarFila(false);
+      }
+      validarPrioridadRanuraGlobal();
+      actualizarTotales();
+      const primerCasillero = tbody.querySelector('.nav-cell');
+      if (primerCasillero) primerCasillero.focus();
+    }
+
+    // Cálculo en tiempo real de piezas, cantos (+12%), perforaciones y metros lineales de ranura
+    function actualizarTotales() {
+      const filas = document.querySelectorAll('#tabla-body tr');
+      let totalPiezas = 0;
+      let filasActivas = 0;
+      let totalMmCantoDelgado = 0;
+      let totalMmCantoGrueso = 0;
+      let totalPerforaciones = 0;
+      let piezasConPerforacion = 0;
+      let totalMilimetrosRanura = 0;
+      let piezasConRanura = 0;
+
+      filas.forEach(fila => {
+        const inputCant = fila.querySelector('td:nth-child(2) input');
+        const inputLargo = fila.querySelector('td:nth-child(3) input');
+        const inputAncho = fila.querySelector('td:nth-child(4) input');
+
+        const cL1 = fila.querySelector('td:nth-child(6) select')?.value || '';
+        const cL2 = fila.querySelector('td:nth-child(7) select')?.value || '';
+        const cA1 = fila.querySelector('td:nth-child(8) select')?.value || '';
+        const cA2 = fila.querySelector('td:nth-child(9) select')?.value || '';
+
+        const inputPerfCant = fila.querySelector('td:nth-child(10) input');
+        const selectPerfLado = fila.querySelector('td:nth-child(11) select');
+        const selectRanLado = fila.querySelector('td:nth-child(12) select');
+
+        const cantPiezas = inputCant && parseInt(inputCant.value) > 0 ? parseInt(inputCant.value) : 0;
+        const largo = inputLargo && parseFloat(inputLargo.value) > 0 ? parseFloat(inputLargo.value) : 0;
+        const ancho = inputAncho && parseFloat(inputAncho.value) > 0 ? parseFloat(inputAncho.value) : 0;
+
+        if (cantPiezas > 0) {
+          totalPiezas += cantPiezas;
+          filasActivas++;
+
+          // Cálculo de metraje de cantos por lado
+          const ladosCanto = [
+            { tipo: cL1, medida: largo },
+            { tipo: cL2, medida: largo },
+            { tipo: cA1, medida: ancho },
+            { tipo: cA2, medida: ancho }
+          ];
+
+          ladosCanto.forEach(item => {
+            if (item.tipo === 'Delgado') {
+              totalMmCantoDelgado += cantPiezas * item.medida;
+            } else if (item.tipo === 'Grueso') {
+              totalMmCantoGrueso += cantPiezas * item.medida;
+            }
+          });
+        }
+
+        const cantPerfFila = inputPerfCant && parseInt(inputPerfCant.value) > 0 ? parseInt(inputPerfCant.value) : 0;
+        const tienePerf = cantPerfFila > 0 || (selectPerfLado && selectPerfLado.value !== '');
+        if (cantPiezas > 0 && tienePerf) {
+          piezasConPerforacion += cantPiezas;
+        }
+        if (cantPiezas > 0 && cantPerfFila > 0) {
+          totalPerforaciones += (cantPiezas * cantPerfFila);
+        }
+
+        const ladoRan = selectRanLado ? selectRanLado.value : '';
+        if (cantPiezas > 0 && ladoRan !== '') {
+          piezasConRanura += cantPiezas;
+          let medidaRanuraMm = 0;
+
+          if (ladoRan === 'L1' || ladoRan === 'L2') {
+            medidaRanuraMm = largo;
+          } else if (ladoRan === 'A1' || ladoRan === 'A2') {
+            medidaRanuraMm = ancho;
+          } else if (ladoRan === 'L1-L2') {
+            medidaRanuraMm = largo * 2;
+          } else if (ladoRan === 'A1-A2') {
+            medidaRanuraMm = ancho * 2;
+          }
+
+          totalMilimetrosRanura += (cantPiezas * medidaRanuraMm);
+        }
+      });
+
+      const netoDelgadoM = totalMmCantoDelgado / 1000;
+      const netoGruesoM = totalMmCantoGrueso / 1000;
+      const totalDelgadoConMerma = (netoDelgadoM * FACTOR_MERMA_CANTO).toFixed(2);
+      const totalGruesoConMerma = (netoGruesoM * FACTOR_MERMA_CANTO).toFixed(2);
+      const totalMetrosRanura = (totalMilimetrosRanura / 1000).toFixed(2);
+
+      document.getElementById('total-filas').textContent = filas.length;
+      document.getElementById('filas-activas').textContent = filasActivas;
+      document.getElementById('total-piezas').textContent = totalPiezas;
+
+      document.getElementById('canto-delgado-neto').textContent = netoDelgadoM.toFixed(2);
+      document.getElementById('total-canto-delgado').textContent = totalDelgadoConMerma;
+      document.getElementById('canto-grueso-neto').textContent = netoGruesoM.toFixed(2);
+      document.getElementById('total-canto-grueso').textContent = totalGruesoConMerma;
+
+      document.getElementById('total-perforaciones').textContent = totalPerforaciones;
+      document.getElementById('piezas-con-perforacion').textContent = piezasConPerforacion;
+      document.getElementById('total-metros-ranura').textContent = totalMetrosRanura;
+      document.getElementById('piezas-con-ranura').textContent = piezasConRanura;
+
+      validarPrioridadRanuraGlobal();
+    }
+
+    // Exportar planilla completa a archivo Excel (.xlsx)
+    function exportarExcel() {
+      if (typeof XLSX === 'undefined') {
+        alert('No se pudo cargar la librería de Excel. Verifica tu conexión a internet.');
+        return;
+      }
+
+      const prioridadGlobal = document.getElementById('prioridad-ranura-global').value;
+      const prioridadValida = validarPrioridadRanuraGlobal();
+      const bannerAlerta = document.getElementById('alerta-exportacion');
+
+      if (!prioridadValida) {
+        document.getElementById('mensaje-alerta-exportacion').textContent =
+          'No se puede descargar el Excel: se detectaron ranuras y debes seleccionar "Primero Ranura" o "Primero Canto" en la parte inferior.';
+        bannerAlerta.classList.remove('hidden');
+        document.getElementById('prioridad-ranura-global').focus();
+        return;
+      } else {
+        bannerAlerta.classList.add('hidden');
+      }
+
+      const tableroLargo = document.getElementById('tablero-largo').value || '';
+      const tableroAncho = document.getElementById('tablero-ancho').value || '';
+      const tableroRefilado = estadoRefilado ? 'Refilado (-15 mm)' : 'Sin Refilar';
+      const tableroEspesor = document.getElementById('tablero-espesor').value || '';
+      const tableroMaterial = document.getElementById('tablero-material').value || '';
+
+      const datosHoja = [
+        ['DATOS DEL TABLERO', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+        [
+          'FORMATO LARGO (mm)', tableroLargo,
+          'FORMATO ANCHO (mm)', tableroAncho,
+          'CONDICIÓN DE CORTE', tableroRefilado,
+          'ESPESOR (mm)', tableroEspesor,
+          'MATERIAL', tableroMaterial,
+          'ORDEN RANURA', prioridadGlobal
+        ],
+        [],
+        [
+          'Nº', 'CANT.', 'LARGO (mm)', 'ANCHO (mm)', 'VETA (1/0)',
+          'CANTO L1', 'CANTO L2', 'CANTO A1', 'CANTO A2',
+          'PERF. CANT.', 'PERF. LADO',
+          'RANURA LADO', 'RANURA DIST.', 'RANURA PROF.', 'RANURA ES.',
+          'DESCRIPCION I', 'DESCRIPCIÓN II'
+        ]
+      ];
+
+      const filas = document.querySelectorAll('#tabla-body tr');
+      let contadorExportadas = 0;
+
+      filas.forEach((fila) => {
+        const celdas = fila.querySelectorAll('td');
+        const obtenerValor = (idx) => {
+          const control = celdas[idx]?.querySelector('input, select');
+          return control ? control.value.trim() : '';
+        };
+
+        const cant = obtenerValor(1);
+        const largo = obtenerValor(2);
+        const ancho = obtenerValor(3);
+        const veta = obtenerValor(4);
+        const l1 = obtenerValor(5);
+        const l2 = obtenerValor(6);
+        const a1 = obtenerValor(7);
+        const a2 = obtenerValor(8);
+        const perfCant = obtenerValor(9);
+        const perfLado = obtenerValor(10);
+        const ranLado = obtenerValor(11);
+        const ranDist = obtenerValor(12);
+        const ranProf = obtenerValor(13);
+        const ranEs = obtenerValor(14);
+        const desc1 = obtenerValor(15);
+        const desc2 = obtenerValor(16);
+
+        const tieneDatos = [
+          cant, largo, ancho, veta, l1, l2, a1, a2,
+          perfCant, perfLado, ranLado, ranDist, ranProf, ranEs, desc1, desc2
+        ].some(v => v !== '');
+
+        if (tieneDatos) {
+          contadorExportadas++;
+          datosHoja.push([
+            contadorExportadas,
+            cant !== '' ? Number(cant) : '',
+            largo !== '' ? Number(largo) : '',
+            ancho !== '' ? Number(ancho) : '',
+            veta !== '' ? Number(veta) : '',
+            l1, l2, a1, a2,
+            perfCant !== '' ? Number(perfCant) : '',
+            perfLado,
+            ranLado,
+            ranDist !== '' ? Number(ranDist) : '',
+            ranProf !== '' ? Number(ranProf) : '',
+            ranEs !== '' ? Number(ranEs) : '',
+            desc1,
+            desc2
+          ]);
+        }
+      });
+
+      datosHoja.push([]);
+      datosHoja.push([
+        'RESUMEN', '',
+        'Total Piezas:', Number(document.getElementById('total-piezas').textContent),
+        'Canto Delgado (+12% m):', Number(document.getElementById('total-canto-delgado').textContent),
+        'Canto Grueso (+12% m):', Number(document.getElementById('total-canto-grueso').textContent),
+        'Total Perforaciones:', Number(document.getElementById('total-perforaciones').textContent),
+        'Metros Lineales Ranura (m):', Number(document.getElementById('total-metros-ranura').textContent)
+      ]);
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(datosHoja);
+
+      ws['!cols'] = [
+        { wch: 6 },  // Nº
+        { wch: 8 },  // CANT.
+        { wch: 12 }, // LARGO
+        { wch: 12 }, // ANCHO
+        { wch: 11 }, // VETA
+        { wch: 11 }, // L1
+        { wch: 11 }, // L2
+        { wch: 11 }, // A1
+        { wch: 11 }, // A2
+        { wch: 12 }, // PERF. CANT.
+        { wch: 12 }, // PERF. LADO
+        { wch: 13 }, // RANURA LADO
+        { wch: 13 }, // RANURA DIST.
+        { wch: 13 }, // RANURA PROF.
+        { wch: 12 }, // RANURA ES.
+        { wch: 24 }, // DESCRIPCION I
+        { wch: 24 }  // DESCRIPCIÓN II
+      ];
+
+      XLSX.utils.book_append_sheet(wb, ws, 'Despiece');
+
+      const fecha = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `Optiplanning_Despiece_${fecha}.xlsx`);
+    }
+  </script>
+</body>
+</html>
