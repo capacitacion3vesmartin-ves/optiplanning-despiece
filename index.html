@@ -108,10 +108,14 @@
       box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.2);
     }
 
-    @keyframes popVentana {
+    @keyframes popCute {
       0% {
         opacity: 0;
-        transform: translateY(14px) scale(0.95);
+        transform: translateY(14px) scale(0.92);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(-2px) scale(1.02);
       }
       100% {
         opacity: 1;
@@ -119,34 +123,49 @@
       }
     }
 
-    .ventana-copiado-anim {
-      animation: popVentana 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    @keyframes salidaCute {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.96);
+      }
+    }
+
+    .ventana-cute-anim {
+      animation: popCute 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .ventana-cute-salida {
+      animation: salidaCute 0.25s ease-in forwards;
     }
   </style>
 </head>
 <body class="bg-slate-50 min-h-screen text-slate-700 p-2 sm:p-5">
 
-  <!-- Ventanita creativa emergente al copiar -->
-  <div id="ventana-copiado" class="hidden no-print fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100vw-2.5rem)] bg-white border-2 border-emerald-500 rounded-2xl shadow-xl p-4 ventana-copiado-anim">
-    <div class="flex items-start gap-3">
-      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-orange-500 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">
-        <i class="fa-solid fa-wand-magic-sparkles"></i>
+  <!-- Ventanita Cute Auto-Desaparecible al Copiar -->
+  <div id="ventana-copiado" class="hidden no-print fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+    <div id="caja-ventana-copiado" class="pointer-events-auto relative max-w-xs w-full bg-gradient-to-b from-emerald-50/95 via-white to-orange-50/70 border-2 border-emerald-300 rounded-[2rem] shadow-2xl p-6 text-center ventana-cute-anim">
+      <div class="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-emerald-400 via-teal-400 to-amber-300 text-white flex items-center justify-center text-3xl shadow-md mb-3">
+        <i class="fa-solid fa-heart"></i>
       </div>
-      <div class="flex-1 min-w-0">
-        <div class="flex items-center justify-between gap-2">
-          <h4 class="text-sm font-extrabold text-emerald-900 tracking-tight">
-            ¡Despegue listo a Optiplanning!
-          </h4>
-          <button type="button" onclick="ocultarVentanaCopiado()" class="text-slate-400 hover:text-slate-600 cursor-pointer">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-        <p id="texto-ventana-copiado" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
-        <div class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold text-orange-600 bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full">
-          <i class="fa-solid fa-clipboard-check"></i>
-          <span>Formato TSV copiado al portapapeles</span>
-        </div>
-      </div>
+
+      <span class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 bg-orange-100/80 px-3 py-1 rounded-full mb-2">
+        <i class="fa-solid fa-sparkles"></i>
+        <span>¡Qué bonito quedó!</span>
+      </span>
+
+      <h3 id="titulo-ventana-copiado" class="text-lg font-extrabold text-emerald-900">
+        ¡Ya lo tienes copiadito!
+      </h3>
+
+      <p id="texto-ventana-copiado" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+
+      <p class="mt-3 text-xs font-semibold text-emerald-700">
+        ¡A pegar y disfrutar! ✨
+      </p>
     </div>
   </div>
 
@@ -257,11 +276,11 @@
           <span>Cantos: <kbd class="bg-white border border-emerald-300 text-emerald-700 font-bold px-1.5 py-0.5 rounded">D</kbd> DELGADO · <kbd class="bg-white border border-orange-300 text-orange-600 font-bold px-1.5 py-0.5 rounded">G</kbd> GRUESO</span>
         </div>
 
-        <button onclick="copiarPortapapelesOptiplanning()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+        <button type="button" onclick="copiarPortapapelesOptiplanning()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
           <i class="fa-solid fa-copy"></i> Copiar Optiplanning
         </button>
 
-        <button onclick="window.print()" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm">
+        <button type="button" onclick="window.print()" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm">
           <i class="fa-solid fa-print"></i> Imprimir / PDF
         </button>
       </div>
@@ -456,8 +475,8 @@
     const FACTOR_MERMA_CANTO = 1.205; // +20.5% adicional de canto
     let estadoRefilado = true; // true = Refilado (-15 mm), false = Sin Refilar
     let temporizadorVentanaCopiado = null;
+    let temporizadorOcultarVentana = null;
 
-    // Iniciar con 8 filas completamente en blanco listas para digitar
     window.onload = function() {
       for (let i = 0; i < 8; i++) {
         agregarFila(false);
@@ -470,7 +489,6 @@
       if (primerInput) primerInput.focus();
     };
 
-    // Seleccionar formato desde la barra superior
     function seleccionarFormatoPlancha(largoMm, anchoMm) {
       document.getElementById('tablero-largo').value = largoMm;
       document.getElementById('tablero-ancho').value = anchoMm;
@@ -478,7 +496,6 @@
       revalidarTodo();
     }
 
-    // Resaltar el botón activo en la barra superior de formatos
     function actualizarEstadoBotonesFormato() {
       const largoActual = parseInt(document.getElementById('tablero-largo').value);
       const anchoActual = parseInt(document.getElementById('tablero-ancho').value);
@@ -499,7 +516,6 @@
       });
     }
 
-    // Alternar entre Refilado y Sin Refilar mediante botón
     function alternarRefilado() {
       estadoRefilado = !estadoRefilado;
       actualizarEstiloBotonRefilado();
@@ -522,7 +538,6 @@
       }
     }
 
-    // Obtener la cantidad de piezas ingresada en una fila (0 si está vacía o no válida)
     function obtenerCantidadFila(fila) {
       if (!fila) return 0;
       const inputCant = fila.querySelector('td:nth-child(2) input');
@@ -531,7 +546,6 @@
       return !isNaN(num) && num > 0 ? num : 0;
     }
 
-    // Autocompletar veta en una fila copiando de la fila superior SOLO si hay cantidad en la fila actual
     function autocompletarVetaDesdeArriba(filaDestino) {
       if (!filaDestino) return;
       const selectDestino = filaDestino.querySelector('td:nth-child(5) select');
@@ -551,7 +565,6 @@
       }
     }
 
-    // Sincronizar veta cuando cambia la cantidad de una fila
     function alCambiarCantidadFila(inputCant) {
       const fila = inputCant.closest('tr');
       if (!fila) return;
@@ -565,7 +578,6 @@
       validarFila(fila);
     }
 
-    // Vaciar por completo un casillero (select o input) y recalcular
     function vaciarCasillero(elemento) {
       if (!elemento) return;
       const fila = elemento.closest('tr');
@@ -593,11 +605,9 @@
       actualizarTotales();
     }
 
-    // Navegación y atajos globales dentro de la tabla de despiece
     document.getElementById('tabla-body').addEventListener('keydown', function(e) {
       const target = e.target;
 
-      // Borrado con Suprimir (Delete) o Retroceso (Backspace)
       if (e.key === 'Delete' || e.key === 'Backspace') {
         if (target.tagName === 'SELECT') {
           e.preventDefault();
@@ -612,7 +622,6 @@
         }
       }
 
-      // Atajo con tecla '+' del teclado numérico (o tecla '+') para saltar a la siguiente fila
       if (e.code === 'NumpadAdd' || e.key === '+') {
         e.preventDefault();
         const filaActual = target.closest('tr');
@@ -656,7 +665,6 @@
       }
     });
 
-    // Obtener límites máximos calculados del tablero según botón Refilado / Sin Refilar
     function obtenerLimitesTablero() {
       const tableroLargo = parseFloat(document.getElementById('tablero-largo').value);
       const tableroAncho = parseFloat(document.getElementById('tablero-ancho').value);
@@ -680,7 +688,6 @@
       document.getElementById('info-limites-tablero').textContent = textoMax;
     }
 
-    // Detectar si alguna fila tiene datos de ranura ingresados
     function hayRanurasEnDespiece() {
       const filas = document.querySelectorAll('#tabla-body tr');
       for (const fila of filas) {
@@ -695,7 +702,6 @@
       return false;
     }
 
-    // Validar y destacar el casillero global de prioridad de ranuras
     function validarPrioridadRanuraGlobal() {
       const bloque = document.getElementById('bloque-prioridad-ranura');
       const selectGlobal = document.getElementById('prioridad-ranura-global');
@@ -720,7 +726,6 @@
       return !(tieneRanuras && selectGlobal.value === '');
     }
 
-    // Revalidar todas las filas y recalcular totales
     function revalidarTodo() {
       actualizarIndicadorLimites();
       document.querySelectorAll('#tabla-body tr').forEach(fila => {
@@ -730,7 +735,6 @@
       actualizarTotales();
     }
 
-    // Helpers de medidas mínimas y orientaciones
     function cumpleMinimo250x50(largo, ancho) {
       if (largo === null || ancho === null || isNaN(largo) || isNaN(ancho)) return true;
       return (largo >= 250 && ancho >= 50) || (ancho >= 250 && largo >= 50);
@@ -740,7 +744,6 @@
       return valor !== null && !isNaN(valor) && valor >= 70 && valor <= 139;
     }
 
-    // Obtener la medida de la pieza (70 a 139 mm) donde se colocó canto grueso
     function obtenerMedidaGrueso70a139(largo, ancho, cL1, cL2, cA1, cA2) {
       const candidatos = [];
       const tieneGruesoLargo = (cL1 && cL1.value === 'GRUESO') || (cL2 && cL2.value === 'GRUESO');
@@ -753,8 +756,6 @@
       return Math.min(...candidatos);
     }
 
-    // Perforaciones esperadas según longitud de la pieza (en mm):
-    // < 1 m (< 1000 mm) -> 2 | 1 a 1.5 m (1000..1500 mm) -> 3 | 1.5 a 2 m (> 1500..2000 mm) -> 4
     function obtenerPerforacionesEsperadasPorLongitud(longitudMm) {
       if (longitudMm === null || isNaN(longitudMm) || longitudMm <= 0) return null;
       if (longitudMm < 1000) return 2;
@@ -763,7 +764,6 @@
       return null;
     }
 
-    // Sincronizar automáticamente "DESCRIPCION I" según Ranuras, Perforaciones y Partir/Cortar A <medida>
     function sincronizarDescripcion1(fila, aplicaPartirOCortar, medida70a139) {
       const cantPiezas = obtenerCantidadFila(fila);
 
@@ -804,7 +804,6 @@
       }
     }
 
-    // Validación integral por fila
     function validarFila(fila) {
       const { maxLargo, maxAncho, espesor } = obtenerLimitesTablero();
 
@@ -828,7 +827,6 @@
       const selectsCantoAncho = [cA1, cA2];
       const todosSelectsCanto = [cL1, cL2, cA1, cA2];
 
-      // 1. Limpiar colores previos antes de reevaluar
       fila.classList.remove('fila-amarilla-suave');
       [
         inputLargo, inputAncho,
@@ -852,7 +850,6 @@
       let aplicaPartirOCortar = false;
       let medida70a139 = null;
 
-      // Regla 1: Medida mínima general 250 x 50 (o 50 x 250)
       if (tieneLargo && tieneAncho && largo > 0 && ancho > 0) {
         if (!cumpleMinimo250x50(largo, ancho)) {
           pintarLargoEnRojo = true;
@@ -860,7 +857,6 @@
         }
       }
 
-      // Límite máximo del tablero (según Refilado o Sin Refilar)
       if (largo !== null && maxLargo !== null && largo > maxLargo) {
         pintarLargoEnRojo = true;
       }
@@ -868,7 +864,6 @@
         pintarAnchoEnRojo = true;
       }
 
-      // Regla 2: Canto Delgado cuando una medida es de 5 a 57 mm
       if (largo !== null && largo >= 5 && largo <= 57) {
         const tieneDelgadoEnLargo = selectsCantoLargo.some(sel => sel && sel.value === 'DELGADO');
         if (tieneDelgadoEnLargo) {
@@ -893,7 +888,6 @@
         }
       }
 
-      // Regla 3: Canto grueso solo aplica restricción, pintura amarilla y partir/cortar cuando la medida es de 70 a 139 mm
       const medidaGruesoDetectada = obtenerMedidaGrueso70a139(largo, ancho, cL1, cL2, cA1, cA2);
       if (medidaGruesoDetectada !== null) {
         fila.classList.add('fila-amarilla-suave');
@@ -901,7 +895,6 @@
         medida70a139 = medidaGruesoDetectada;
       }
 
-      // Aplicar rojo individualmente a Largo y/o Ancho según corresponda
       if (pintarLargoEnRojo && inputLargo) {
         inputLargo.classList.add('alerta-medida');
       }
@@ -909,7 +902,6 @@
         inputAncho.classList.add('alerta-medida');
       }
 
-      // Perforaciones: solo si se coloca alguna cantidad en el casillero, se evalúa y se pinta de azul si no cumple
       if (inputPerfCant && inputPerfCant.value.trim() !== '') {
         const cantPerfActual = parseFloat(inputPerfCant.value);
         const longitudPieza = (largo !== null && ancho !== null && largo > 0 && ancho > 0)
@@ -927,7 +919,6 @@
         }
       }
 
-      // Perforaciones: deben ir en el lado más largo
       if (selectPerfLado && selectPerfLado.value !== '' && largo !== null && ancho !== null && largo > 0 && ancho > 0) {
         const ladoPerf = selectPerfLado.value;
         const esLadoLargo = ['L1', 'L2'].includes(ladoPerf);
@@ -942,7 +933,6 @@
         }
       }
 
-      // Ranuras: deben ir en la medida más grande
       if (selectRanLado && selectRanLado.value !== '' && largo !== null && ancho !== null && largo > 0 && ancho > 0) {
         const ladoRan = selectRanLado.value;
         const esLadoLargo = ['L1', 'L2'].includes(ladoRan);
@@ -957,7 +947,6 @@
         }
       }
 
-      // Ranuras + Canto Grueso: pintar de rojo si se pone canto grueso en el mismo lado de la ranura
       if (selectRanLado && selectRanLado.value !== '') {
         const mapaCantosPorLado = {
           'L1': cL1,
@@ -972,7 +961,6 @@
         }
       }
 
-      // Ranuras - Distancia: mínima de 6 mm -> si baja de 6 mm se pinta de rojo
       if (inputRanDist && inputRanDist.value.trim() !== '') {
         const dist = parseFloat(inputRanDist.value);
         if (!isNaN(dist) && dist < 6) {
@@ -980,7 +968,6 @@
         }
       }
 
-      // Ranuras - Profundidad: mínima de 5 mm -> si baja de 5 mm se pinta de rojo (y en tablero de 18 mm, si > 10 mm -> rojo)
       if (inputRanProf && inputRanProf.value.trim() !== '') {
         const prof = parseFloat(inputRanProf.value);
         if (!isNaN(prof) && (prof < 5 || (espesor === 18 && prof > 10))) {
@@ -988,7 +975,6 @@
         }
       }
 
-      // Ranuras - Espesor: de 3 a 0, contando el número 3 -> rojo
       if (inputRanEs && inputRanEs.value.trim() !== '') {
         const esRanura = parseFloat(inputRanEs.value);
         if (!isNaN(esRanura) && esRanura >= 0 && esRanura <= 3) {
@@ -996,20 +982,16 @@
         }
       }
 
-      // Regla 4: Actualizar Descripción 1 según Ranuras, Perforaciones y Partir/Cortar A <medida>
       sincronizarDescripcion1(fila, aplicaPartirOCortar, medida70a139);
     }
 
-    // Plantilla HTML de fila limpia
     function crearFilaHTML(numItem) {
       return `
         <tr class="transition-colors">
-          <!-- 1. Nº Correlativo -->
           <td class="py-1 px-1 font-semibold text-slate-400 bg-slate-50/60 text-center select-none">
             ${numItem}
           </td>
 
-          <!-- 2. PIEZAS A CORTAR -->
           <td class="p-0.5">
             <input type="number" min="1" onchange="alCambiarCantidadFila(this)" oninput="alCambiarCantidadFila(this)" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-bold text-emerald-900 outline-none transition-colors">
           </td>
@@ -1020,7 +1002,6 @@
             <input type="number" step="1" min="1" oninput="validarFila(this.closest('tr')); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-semibold text-slate-800 outline-none transition-colors">
           </td>
 
-          <!-- 3. VETA (Solo 1 o 0) -->
           <td class="p-0.5">
             <select 
               onkeydown="manejarTeclaVeta(event, this)"
@@ -1032,13 +1013,11 @@
             </select>
           </td>
 
-          <!-- 4. CANTO (L1, L2, A1, A2) -> D = DELGADO, G = GRUESO -->
           <td class="p-0.5">${crearSelectCanto()}</td>
           <td class="p-0.5">${crearSelectCanto()}</td>
           <td class="p-0.5">${crearSelectCanto()}</td>
           <td class="p-0.5">${crearSelectCanto()}</td>
 
-          <!-- 5. PERFORACIÓN -->
           <td class="p-0.5">
             <input type="number" min="0" onchange="actualizarTotales(); validarFila(this.closest('tr'))" oninput="actualizarTotales(); validarFila(this.closest('tr'))" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-semibold outline-none transition-colors">
           </td>
@@ -1046,7 +1025,6 @@
             ${crearSelectLado('perf')}
           </td>
 
-          <!-- 6. RANURAS -->
           <td class="p-0.5">
             ${crearSelectLado('ran')}
           </td>
@@ -1060,7 +1038,6 @@
             <input type="number" step="0.5" oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-xs text-slate-700 outline-none transition-colors">
           </td>
 
-          <!-- 7. DESCRIPCION I y DESCRIPCIÓN II -->
           <td class="p-0.5">
             <input type="text" data-auto-desc1="false" oninput="this.dataset.autoDesc1 = 'false'" class="nav-cell w-full text-left px-2 bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-xs text-slate-800 font-medium outline-none">
           </td>
@@ -1071,7 +1048,6 @@
       `;
     }
 
-    // Control de teclado para Veta (solo acepta 1, 0 o borrar)
     function manejarTeclaVeta(event, selectEl) {
       if (event.key === '1') {
         event.preventDefault();
@@ -1085,7 +1061,6 @@
       }
     }
 
-    // Selector de Cantos en MAYÚSCULAS: soporta teclas D (DELGADO), G (GRUESO) y Suprimir/Retroceso
     function crearSelectCanto() {
       return `
         <select 
@@ -1171,7 +1146,6 @@
       if (primerCasillero) primerCasillero.focus();
     }
 
-    // Cálculo en tiempo real de piezas, cantos (+20.5%), perforaciones y metros lineales de ranura
     function actualizarTotales() {
       const filas = document.querySelectorAll('#tabla-body tr');
       let totalPiezas = 0;
@@ -1292,41 +1266,116 @@
 
     function ocultarVentanaCopiado() {
       const vent = document.getElementById('ventana-copiado');
-      if (vent) vent.classList.add('hidden');
-      if (temporizadorVentanaCopiado) {
-        clearTimeout(temporizadorVentanaCopiado);
-        temporizadorVentanaCopiado = null;
+      const caja = document.getElementById('caja-ventana-copiado');
+      if (!vent || vent.classList.contains('hidden')) return;
+
+      if (caja) {
+        caja.classList.remove('ventana-cute-anim');
+        caja.classList.add('ventana-cute-salida');
       }
+
+      if (temporizadorOcultarVentana) {
+        clearTimeout(temporizadorOcultarVentana);
+      }
+      temporizadorOcultarVentana = setTimeout(() => {
+        vent.classList.add('hidden');
+        if (caja) {
+          caja.classList.remove('ventana-cute-salida');
+        }
+      }, 240);
     }
 
     function mostrarVentanaCopiadoCreativa(cantidadFilas) {
       const vent = document.getElementById('ventana-copiado');
+      const caja = document.getElementById('caja-ventana-copiado');
+      const titulo = document.getElementById('titulo-ventana-copiado');
       const texto = document.getElementById('texto-ventana-copiado');
       if (!vent || !texto) return;
 
-      const frases = [
-        `¡Chispas y precisión! Se copiaron ${cantidadFilas} ${cantidadFilas === 1 ? 'pieza/fila' : 'piezas/filas'} con su doble encabezado listas para aterrizar en Optiplanning.`,
-        `¡Misión cumplida, maestro! ${cantidadFilas} ${cantidadFilas === 1 ? 'fila' : 'filas'} de puro despiece ya están en tu portapapeles. ¡Solo pega y a cortar!`,
-        `¡Enchufado al portapapeles! ${cantidadFilas} ${cantidadFilas === 1 ? 'línea' : 'líneas'} formateadas en mayúsculas para Optiplanning sin un solo tropiezo.`
+      const mensajes = [
+        {
+          titulo: '¡Ya lo tienes copiadito!',
+          cuerpo: `Guardé ${cantidadFilas} ${cantidadFilas === 1 ? 'pieza lista' : 'piezas listas'} para que pases directo a cortar sin complicaciones.`
+        },
+        {
+          titulo: '¡Todo listo para el taller!',
+          cuerpo: `Se copiaron ${cantidadFilas} ${cantidadFilas === 1 ? 'fila' : 'filas'} con cariño y orden para que sigas avanzando súper rápido.`
+        },
+        {
+          titulo: '¡Qué buen ritmo llevas!',
+          cuerpo: `Listo: ${cantidadFilas} ${cantidadFilas === 1 ? 'línea copiada' : 'líneas copiadas'} y esperando a que la pegues donde necesites.`
+        }
       ];
-      const elegida = frases[Math.floor(Math.random() * frases.length)];
-
-      texto.textContent = elegida;
-      vent.classList.remove('hidden');
-      vent.classList.remove('ventana-copiado-anim');
-      void vent.offsetWidth;
-      vent.classList.add('ventana-copiado-anim');
+      const elegida = mensajes[Math.floor(Math.random() * mensajes.length)];
 
       if (temporizadorVentanaCopiado) {
         clearTimeout(temporizadorVentanaCopiado);
       }
+      if (temporizadorOcultarVentana) {
+        clearTimeout(temporizadorOcultarVentana);
+      }
+
+      if (titulo) titulo.textContent = elegida.titulo;
+      texto.textContent = elegida.cuerpo;
+
+      vent.classList.remove('hidden');
+      if (caja) {
+        caja.classList.remove('ventana-cute-salida', 'ventana-cute-anim');
+        void caja.offsetWidth;
+        caja.classList.add('ventana-cute-anim');
+      }
+
       temporizadorVentanaCopiado = setTimeout(() => {
         ocultarVentanaCopiado();
-      }, 4500);
+      }, 3200);
     }
 
-    // Copiar al portapapeles en el formato exacto de dos filas de cabecera para Optiplanning (TSV / tabulaciones)
-    async function copiarPortapapelesOptiplanning() {
+    function copiarTextoConfiable(texto) {
+      let copiadoOk = false;
+
+      const textarea = document.createElement('textarea');
+      textarea.value = texto;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '0';
+      textarea.style.left = '-9999px';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+
+      const seleccionPrevia = document.getSelection();
+      const rangoPrevio = seleccionPrevia && seleccionPrevia.rangeCount > 0
+        ? seleccionPrevia.getRangeAt(0)
+        : null;
+
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+
+      try {
+        copiadoOk = document.execCommand('copy');
+      } catch (e) {
+        copiadoOk = false;
+      }
+
+      document.body.removeChild(textarea);
+
+      if (rangoPrevio && seleccionPrevia) {
+        seleccionPrevia.removeAllRanges();
+        seleccionPrevia.addRange(rangoPrevio);
+      }
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(texto).catch(() => {});
+        if (!copiadoOk && window.isSecureContext) {
+          return true;
+        }
+      }
+
+      return copiadoOk;
+    }
+
+    // Copiar al portapapeles con formato exacto TSV de hoja de cálculo (CRLF + salto de línea final para incluir la última fila)
+    function copiarPortapapelesOptiplanning() {
       const prioridadValida = validarPrioridadRanuraGlobal();
 
       if (!prioridadValida) {
@@ -1337,6 +1386,8 @@
         document.getElementById('prioridad-ranura-global').focus();
         return;
       }
+
+      document.getElementById('alerta-exportacion').classList.add('hidden');
 
       const filaCodigosOptiplanning = [
         '[P_MINQ]',
@@ -1419,20 +1470,16 @@
         }
       });
 
-      const textoCopiar = lineas.join('\n');
+      // Terminar con \r\n (igual que Calc/Excel al copiar celdas) para que la última fila no quede truncada al pegar
+      const textoCopiar = lineas.join('\r\n') + '\r\n';
+      const exito = copiarTextoConfiable(textoCopiar);
 
-      try {
-        await navigator.clipboard.writeText(textoCopiar);
-      } catch (err) {
-        const textarea = document.createElement('textarea');
-        textarea.value = textoCopiar;
-        textarea.setAttribute('readonly', '');
-        textarea.style.position = 'absolute';
-        textarea.style.left = '-9999px';
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
+      if (!exito) {
+        mostrarBannerEstado(
+          'error',
+          'Tu navegador bloqueó el acceso automático al portapapeles. Permite el portapapeles en el sitio o abre el HTML desde un servidor/GitHub Pages.'
+        );
+        return;
       }
 
       mostrarVentanaCopiadoCreativa(contadorFilas);
@@ -1440,3 +1487,4 @@
   </script>
 </body>
 </html>
+```[cite: 4]
