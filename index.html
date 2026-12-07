@@ -142,7 +142,7 @@
           <span id="info-limites-tablero" class="text-[11px] text-orange-600 font-semibold no-print"></span>
         </div>
         
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
           <!-- FORMATO (Largo y Ancho) -->
           <div>
             <label class="text-slate-600 font-medium block text-[11px] mb-1">FORMATO (Largo x Ancho mm):</label>
@@ -174,18 +174,6 @@
               <span class="absolute right-2.5 text-xs text-slate-400 font-medium pointer-events-none">mm</span>
             </div>
           </div>
-
-          <!-- MATERIAL -->
-          <div>
-            <label class="text-slate-600 font-medium block text-[11px] mb-1">MATERIAL:</label>
-            <select id="tablero-material" class="w-full bg-white border border-slate-200 rounded px-2.5 py-1 font-semibold text-slate-800 focus:ring-1 focus:ring-emerald-500 outline-none select-print">
-              <option value="Melamina" selected>Melamina</option>
-              <option value="MDF RH">MDF RH (Hidrófugo)</option>
-              <option value="MDF Estándar">MDF Estándar</option>
-              <option value="MDP Aglomerado">MDP Aglomerado</option>
-              <option value="Triplay">Triplay</option>
-            </select>
-          </div>
         </div>
       </div>
     </div>
@@ -215,7 +203,9 @@
       <!-- Leyenda de Atajos y Botones de Exportación -->
       <div class="flex flex-wrap items-center gap-2.5">
         <div class="text-xs bg-emerald-50/60 border border-emerald-200 px-3 py-1.5 rounded-md flex flex-wrap items-center gap-3 text-slate-700">
-          <span><kbd class="bg-white border border-slate-300 text-slate-700 font-bold px-1.5 py-0.5 rounded">Enter</kbd> Avanzar</span>
+          <span><kbd class="bg-white border border-slate-300 text-slate-700 font-bold px-1.5 py-0.5 rounded">Enter</kbd> Celda</span>
+          <span class="text-slate-300">|</span>
+          <span><kbd class="bg-white border border-slate-300 text-slate-700 font-bold px-1.5 py-0.5 rounded">+</kbd> Siguiente fila</span>
           <span class="text-slate-300">|</span>
           <span>Cantos: <kbd class="bg-white border border-emerald-300 text-emerald-700 font-bold px-1.5 py-0.5 rounded">D</kbd> Delgado · <kbd class="bg-white border border-orange-300 text-orange-600 font-bold px-1.5 py-0.5 rounded">G</kbd> Grueso</span>
         </div>
@@ -332,9 +322,9 @@
           </div>
         </div>
 
-        <!-- Cuadro 2: Canto Delgado (+12%) -->
+        <!-- Cuadro 2: Canto Delgado (+40%) -->
         <div class="relative bg-gradient-to-br from-emerald-50/70 to-white border border-emerald-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
-          <span title="Metraje neto sin el 12% adicional" class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">
+          <span title="Metraje neto sin el 40% adicional" class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">
             Neto: <span id="canto-delgado-neto">0.00</span> m
           </span>
           <div>
@@ -345,16 +335,16 @@
               <span class="text-2xl xl:text-3xl font-extrabold text-emerald-700" id="total-canto-delgado">0.00</span>
               <span class="text-xs font-bold text-emerald-800">m</span>
             </div>
-            <span class="text-[10px] text-slate-500">Incluye +12% adicional</span>
+            <span class="text-[10px] text-slate-500">Incluye +40% adicional</span>
           </div>
           <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg self-end">
             <i class="fa-solid fa-ruler"></i>
           </div>
         </div>
 
-        <!-- Cuadro 3: Canto Grueso (+12%) -->
+        <!-- Cuadro 3: Canto Grueso (+40%) -->
         <div class="relative bg-gradient-to-br from-orange-50/70 to-white border border-orange-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
-          <span title="Metraje neto sin el 12% adicional" class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full border border-orange-200">
+          <span title="Metraje neto sin el 40% adicional" class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full border border-orange-200">
             Neto: <span id="canto-grueso-neto">0.00</span> m
           </span>
           <div>
@@ -365,7 +355,7 @@
               <span class="text-2xl xl:text-3xl font-extrabold text-orange-600" id="total-canto-grueso">0.00</span>
               <span class="text-xs font-bold text-orange-700">m</span>
             </div>
-            <span class="text-[10px] text-slate-500">Incluye +12% adicional</span>
+            <span class="text-[10px] text-slate-500">Incluye +40% adicional</span>
           </div>
           <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg self-end">
             <i class="fa-solid fa-ruler-combined"></i>
@@ -416,7 +406,7 @@
 
   <script>
     const DESCUENTO_REFILADO = 15;
-    const FACTOR_MERMA_CANTO = 1.12; // +12% adicional de canto
+    const FACTOR_MERMA_CANTO = 1.40; // +40% adicional de canto
     let estadoRefilado = true; // true = Refilado (-15 mm), false = Sin Refilar
 
     // Iniciar con 8 filas completamente en blanco listas para digitar
@@ -484,8 +474,29 @@
       }
     }
 
-    // Navegación global con tecla ENTER dentro de la tabla de despiece
+    // Navegación global con teclas ENTER (siguiente celda) y '+' del teclado numérico (siguiente fila)
     document.getElementById('tabla-body').addEventListener('keydown', function(e) {
+      // Atajo con tecla '+' del teclado numérico (o tecla '+') para saltar a la siguiente fila
+      if (e.code === 'NumpadAdd' || e.key === '+') {
+        e.preventDefault();
+        const filaActual = e.target.closest('tr');
+        if (filaActual) {
+          const siguienteFila = filaActual.nextElementSibling;
+          if (siguienteFila) {
+            const primerInputSiguiente = siguienteFila.querySelector('.nav-cell');
+            if (primerInputSiguiente) {
+              primerInputSiguiente.focus();
+              if (primerInputSiguiente.tagName === 'INPUT') {
+                primerInputSiguiente.select();
+              }
+            }
+          } else {
+            agregarFila(true);
+          }
+        }
+        return;
+      }
+
       if (e.key === 'Enter') {
         e.preventDefault();
         const celdasNavegables = Array.from(document.querySelectorAll('#tabla-body .nav-cell'));
@@ -585,11 +596,6 @@
       return (largo >= 250 && ancho >= 50) || (ancho >= 250 && largo >= 50);
     }
 
-    function esMedidaExacta250x50(largo, ancho) {
-      if (largo === null || ancho === null || isNaN(largo) || isNaN(ancho)) return false;
-      return (largo === 250 && ancho === 50) || (largo === 50 && ancho === 250);
-    }
-
     function cumpleMinimo250x70(largo, ancho) {
       if (largo === null || ancho === null || isNaN(largo) || isNaN(ancho)) return false;
       return (largo >= 250 && ancho >= 70) || (ancho >= 250 && largo >= 70);
@@ -681,14 +687,15 @@
       const ancho = tieneAncho ? parseFloat(inputAncho.value) : null;
 
       const tieneCantoGrueso = todosSelectsCanto.some(sel => sel && sel.value === 'Grueso');
-      const tieneAlgunCanto = todosSelectsCanto.some(sel => sel && sel.value !== '');
 
-      let medidasEnRojo = false;
+      let pintarLargoEnRojo = false;
+      let pintarAnchoEnRojo = false;
 
       // Regla 1: Medida mínima general 250 x 50 (o 50 x 250)
       if (tieneLargo && tieneAncho && largo > 0 && ancho > 0) {
         if (!cumpleMinimo250x50(largo, ancho)) {
-          medidasEnRojo = true;
+          pintarLargoEnRojo = true;
+          pintarAnchoEnRojo = true;
           todosSelectsCanto.forEach(sel => {
             if (sel && sel.value !== '') {
               sel.classList.add('alerta-medida');
@@ -699,44 +706,35 @@
 
       // Límite máximo del tablero (según Refilado o Sin Refilar)
       if (largo !== null && maxLargo !== null && largo > maxLargo) {
-        if (inputLargo) inputLargo.classList.add('alerta-medida');
+        pintarLargoEnRojo = true;
       }
       if (ancho !== null && maxAncho !== null && ancho > maxAncho) {
-        if (inputAncho) inputAncho.classList.add('alerta-medida');
+        pintarAnchoEnRojo = true;
       }
 
-      // Regla 2: Restricción 250 x 50 (o 50 x 250) con cantos
-      if (tieneLargo && tieneAncho && esMedidaExacta250x50(largo, ancho) && tieneAlgunCanto) {
-        let cantoObservadoEn250x50 = false;
-
-        // Prohibido canto grueso en cualquiera de los lados
-        todosSelectsCanto.forEach(sel => {
-          if (sel && sel.value === 'Grueso') {
-            sel.classList.add('alerta-medida');
-            cantoObservadoEn250x50 = true;
-          }
-        });
-
-        // Prohibido cualquier canto en el lado de 50 mm
-        if (largo === 50) {
+      // Regla 2: Canto Delgado cuando una medida es 50 mm o menor de 57 mm (rango 5 a 57 mm)
+      // Se pinta de rojo los cantos observados y SOLO la medida observada (5 a 57 mm), no la medida más grande.
+      if (largo !== null && largo >= 5 && largo <= 57) {
+        const tieneDelgadoEnLargo = selectsCantoLargo.some(sel => sel && sel.value === 'Delgado');
+        if (tieneDelgadoEnLargo) {
           selectsCantoLargo.forEach(sel => {
-            if (sel && sel.value !== '') {
+            if (sel && sel.value === 'Delgado') {
               sel.classList.add('alerta-medida');
-              cantoObservadoEn250x50 = true;
             }
           });
+          pintarLargoEnRojo = true;
         }
-        if (ancho === 50) {
-          selectsCantoAncho.forEach(sel => {
-            if (sel && sel.value !== '') {
-              sel.classList.add('alerta-medida');
-              cantoObservadoEn250x50 = true;
-            }
-          });
-        }
+      }
 
-        if (cantoObservadoEn250x50) {
-          medidasEnRojo = true;
+      if (ancho !== null && ancho >= 5 && ancho <= 57) {
+        const tieneDelgadoEnAncho = selectsCantoAncho.some(sel => sel && sel.value === 'Delgado');
+        if (tieneDelgadoEnAncho) {
+          selectsCantoAncho.forEach(sel => {
+            if (sel && sel.value === 'Delgado') {
+              sel.classList.add('alerta-medida');
+            }
+          });
+          pintarAnchoEnRojo = true;
         }
       }
 
@@ -744,7 +742,8 @@
       if (tieneCantoGrueso) {
         const cumple250x70 = tieneLargo && tieneAncho && largo > 0 && ancho > 0 && cumpleMinimo250x70(largo, ancho);
         if (!cumple250x70) {
-          medidasEnRojo = true;
+          pintarLargoEnRojo = true;
+          pintarAnchoEnRojo = true;
           todosSelectsCanto.forEach(sel => {
             if (sel && sel.value === 'Grueso') {
               sel.classList.add('alerta-medida');
@@ -755,10 +754,12 @@
         }
       }
 
-      // Aplicar rojo a las celdas de medidas si corresponde
-      if (medidasEnRojo) {
-        if (inputLargo) inputLargo.classList.add('alerta-medida');
-        if (inputAncho) inputAncho.classList.add('alerta-medida');
+      // Aplicar rojo individualmente a Largo y/o Ancho según corresponda
+      if (pintarLargoEnRojo && inputLargo) {
+        inputLargo.classList.add('alerta-medida');
+      }
+      if (pintarAnchoEnRojo && inputAncho) {
+        inputAncho.classList.add('alerta-medida');
       }
 
       // Perforaciones: mínimo 2
@@ -769,33 +770,48 @@
         }
       }
 
-      // Perforaciones: deben ir en el lado más largo
+      // Perforaciones: deben ir en el lado más largo (resalta solo la medida observada, no donde debería ir)
       if (selectPerfLado && selectPerfLado.value !== '' && largo !== null && ancho !== null && largo > 0 && ancho > 0) {
         const ladoPerf = selectPerfLado.value;
-        const esLadoLargo = ['L1', 'L2', 'L1-L2'].includes(ladoPerf);
-        const esLadoAncho = ['A1', 'A2', 'A1-A2'].includes(ladoPerf);
+        const esLadoLargo = ['L1', 'L2'].includes(ladoPerf);
+        const esLadoAncho = ['A1', 'A2'].includes(ladoPerf);
 
         if (esLadoLargo && ancho > largo) {
           selectPerfLado.classList.add('alerta-medida');
-          if (inputAncho) inputAncho.classList.add('alerta-medida');
+          if (inputLargo) inputLargo.classList.add('alerta-medida');
         } else if (esLadoAncho && largo > ancho) {
           selectPerfLado.classList.add('alerta-medida');
-          if (inputLargo) inputLargo.classList.add('alerta-medida');
+          if (inputAncho) inputAncho.classList.add('alerta-medida');
         }
       }
 
-      // Ranuras: deben ir en la medida más grande
+      // Ranuras: deben ir en la medida más grande (resalta solo la medida observada, no donde debería ir)
       if (selectRanLado && selectRanLado.value !== '' && largo !== null && ancho !== null && largo > 0 && ancho > 0) {
         const ladoRan = selectRanLado.value;
-        const esLadoLargo = ['L1', 'L2', 'L1-L2'].includes(ladoRan);
-        const esLadoAncho = ['A1', 'A2', 'A1-A2'].includes(ladoRan);
+        const esLadoLargo = ['L1', 'L2'].includes(ladoRan);
+        const esLadoAncho = ['A1', 'A2'].includes(ladoRan);
 
         if (esLadoLargo && ancho > largo) {
           selectRanLado.classList.add('alerta-medida');
-          if (inputAncho) inputAncho.classList.add('alerta-medida');
+          if (inputLargo) inputLargo.classList.add('alerta-medida');
         } else if (esLadoAncho && largo > ancho) {
           selectRanLado.classList.add('alerta-medida');
-          if (inputLargo) inputLargo.classList.add('alerta-medida');
+          if (inputAncho) inputAncho.classList.add('alerta-medida');
+        }
+      }
+
+      // Ranuras + Canto Grueso: pintar de rojo si se pone canto grueso en el mismo lado de la ranura
+      if (selectRanLado && selectRanLado.value !== '') {
+        const mapaCantosPorLado = {
+          'L1': cL1,
+          'L2': cL2,
+          'A1': cA1,
+          'A2': cA2
+        };
+        const selectCantoMismoLado = mapaCantosPorLado[selectRanLado.value];
+        if (selectCantoMismoLado && selectCantoMismoLado.value === 'Grueso') {
+          selectCantoMismoLado.classList.add('alerta-medida');
+          selectRanLado.classList.add('alerta-medida');
         }
       }
 
@@ -960,8 +976,6 @@
           <option value="L2">L2</option>
           <option value="A1">A1</option>
           <option value="A2">A2</option>
-          <option value="L1-L2">L1-L2</option>
-          <option value="A1-A2">A1-A2</option>
         </select>
       `;
     }
@@ -993,7 +1007,7 @@
       if (primerCasillero) primerCasillero.focus();
     }
 
-    // Cálculo en tiempo real de piezas, cantos (+12%), perforaciones y metros lineales de ranura
+    // Cálculo en tiempo real de piezas, cantos (+40%), perforaciones y metros lineales de ranura
     function actualizarTotales() {
       const filas = document.querySelectorAll('#tabla-body tr');
       let totalPiezas = 0;
@@ -1062,10 +1076,6 @@
             medidaRanuraMm = largo;
           } else if (ladoRan === 'A1' || ladoRan === 'A2') {
             medidaRanuraMm = ancho;
-          } else if (ladoRan === 'L1-L2') {
-            medidaRanuraMm = largo * 2;
-          } else if (ladoRan === 'A1-A2') {
-            medidaRanuraMm = ancho * 2;
           }
 
           totalMilimetrosRanura += (cantPiezas * medidaRanuraMm);
@@ -1120,7 +1130,6 @@
       const tableroAncho = document.getElementById('tablero-ancho').value || '';
       const tableroRefilado = estadoRefilado ? 'Refilado (-15 mm)' : 'Sin Refilar';
       const tableroEspesor = document.getElementById('tablero-espesor').value || '';
-      const tableroMaterial = document.getElementById('tablero-material').value || '';
 
       const datosHoja = [
         ['DATOS DEL TABLERO', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
@@ -1129,7 +1138,6 @@
           'FORMATO ANCHO (mm)', tableroAncho,
           'CONDICIÓN DE CORTE', tableroRefilado,
           'ESPESOR (mm)', tableroEspesor,
-          'MATERIAL', tableroMaterial,
           'ORDEN RANURA', prioridadGlobal
         ],
         [],
@@ -1199,8 +1207,8 @@
       datosHoja.push([
         'RESUMEN', '',
         'Total Piezas:', Number(document.getElementById('total-piezas').textContent),
-        'Canto Delgado (+12% m):', Number(document.getElementById('total-canto-delgado').textContent),
-        'Canto Grueso (+12% m):', Number(document.getElementById('total-canto-grueso').textContent),
+        'Canto Delgado (+40% m):', Number(document.getElementById('total-canto-delgado').textContent),
+        'Canto Grueso (+40% m):', Number(document.getElementById('total-canto-grueso').textContent),
         'Total Perforaciones:', Number(document.getElementById('total-perforaciones').textContent),
         'Metros Lineales Ranura (m):', Number(document.getElementById('total-metros-ranura').textContent)
       ]);
