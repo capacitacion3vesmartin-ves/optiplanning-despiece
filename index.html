@@ -96,8 +96,9 @@
       box-shadow: inset 0 0 0 1px #60a5fa;
     }
 
-    /* Resaltado amarillo claro/transparente para fila con canto grueso entre 70 y 139 mm */
-    .fila-amarilla-suave {
+    /* Resaltado amarillo claro/transparente para toda la fila con canto grueso entre 70 y 139 mm */
+    .fila-amarilla-suave,
+    .fila-amarilla-suave td {
       background-color: #FFF9C4 !important;
     }
 
@@ -521,38 +522,51 @@
       }
     }
 
-    // Autocompletar veta en una fila copiando el valor de la fila inmediatamente superior si está vacía
+    // Obtener la cantidad de piezas ingresada en una fila (0 si está vacía o no válida)
+    function obtenerCantidadFila(fila) {
+      if (!fila) return 0;
+      const inputCant = fila.querySelector('td:nth-child(2) input');
+      if (!inputCant || inputCant.value.trim() === '') return 0;
+      const num = parseInt(inputCant.value, 10);
+      return !isNaN(num) && num > 0 ? num : 0;
+    }
+
+    // Autocompletar veta en una fila copiando de la fila superior SOLO si hay cantidad en la fila actual
     function autocompletarVetaDesdeArriba(filaDestino) {
       if (!filaDestino) return;
+      const selectDestino = filaDestino.querySelector('td:nth-child(5) select');
+      if (!selectDestino) return;
+
+      if (obtenerCantidadFila(filaDestino) <= 0) {
+        selectDestino.value = '';
+        return;
+      }
+
       const filaAnterior = filaDestino.previousElementSibling;
       if (!filaAnterior) return;
 
-      const selectDestino = filaDestino.querySelector('td:nth-child(5) select');
       const selectArriba = filaAnterior.querySelector('td:nth-child(5) select');
-
-      if (selectDestino && selectArriba && selectDestino.value === '' && selectArriba.value !== '') {
+      if (selectArriba && selectDestino.value === '' && selectArriba.value !== '') {
         selectDestino.value = selectArriba.value;
       }
     }
 
-    // Mover el foco a una fila específica (o crear una nueva al final) aplicando autocompletado de veta
-    function irAFila(filaDestino) {
-      if (filaDestino) {
-        autocompletarVetaDesdeArriba(filaDestino);
-        const primerInputSiguiente = filaDestino.querySelector('.nav-cell');
-        if (primerInputSiguiente) {
-          primerInputSiguiente.focus();
-          if (primerInputSiguiente.tagName === 'INPUT') {
-            primerInputSiguiente.select();
-          }
-        }
-      } else {
-        agregarFila(true);
+    // Sincronizar veta cuando cambia la cantidad de una fila
+    function alCambiarCantidadFila(inputCant) {
+      const fila = inputCant.closest('tr');
+      if (!fila) return;
+      const selectVeta = fila.querySelector('td:nth-child(5) select');
+      if (obtenerCantidadFila(fila) > 0) {
+        autocompletarVetaDesdeArriba(fila);
+      } else if (selectVeta) {
+        selectVeta.value = '';
       }
+      actualizarTotales();
+      validarFila(fila);
     }
 
-    // Limpiar por completo el casillero enfocado (select o input) y recalcular
-    function limpiarCasillero(elemento) {
+    // Vaciar por completo un casillero (select o input) y recalcular
+    function vaciarCasillero(elemento) {
       if (!elemento) return;
       const fila = elemento.closest('tr');
 
@@ -565,6 +579,10 @@
         elemento.value = '';
         if (elemento.dataset.autoDesc1 !== undefined) {
           elemento.dataset.autoDesc1 = 'false';
+        }
+        if (fila && elemento.closest('td')?.cellIndex === 1) {
+          const selectVeta = fila.querySelector('td:nth-child(5) select');
+          if (selectVeta) selectVeta.value = '';
         }
       }
 
@@ -579,36 +597,18 @@
     document.getElementById('tabla-body').addEventListener('keydown', function(e) {
       const target = e.target;
 
-      // Borrado rápido con Suprimir (Delete) o Retroceso (Backspace)
+      // Borrado con Suprimir (Delete) o Retroceso (Backspace)
       if (e.key === 'Delete' || e.key === 'Backspace') {
         if (target.tagName === 'SELECT') {
           e.preventDefault();
-          limpiarCasillero(target);
+          vaciarCasillero(target);
           return;
         }
 
-        if (target.tagName === 'INPUT') {
-          if (e.key === 'Delete') {
-            e.preventDefault();
-            limpiarCasillero(target);
-            return;
-          }
-
-          let todoSeleccionado = false;
-          try {
-            todoSeleccionado =
-              target.selectionStart !== null &&
-              target.selectionStart === 0 &&
-              target.selectionEnd === target.value.length;
-          } catch (err) {
-            todoSeleccionado = false;
-          }
-
-          if (todoSeleccionado || target.value === '') {
-            e.preventDefault();
-            limpiarCasillero(target);
-            return;
-          }
+        if (target.tagName === 'INPUT' && e.key === 'Delete' && target.value === '') {
+          e.preventDefault();
+          vaciarCasillero(target);
+          return;
         }
       }
 
@@ -616,8 +616,18 @@
       if (e.code === 'NumpadAdd' || e.key === '+') {
         e.preventDefault();
         const filaActual = target.closest('tr');
-        if (filaActual) {
-          irAFila(filaActual.nextElementSibling);
+        const filaSiguiente = filaActual ? filaActual.nextElementSibling : null;
+        if (filaSiguiente) {
+          autocompletarVetaDesdeArriba(filaSiguiente);
+          const primerInputSiguiente = filaSiguiente.querySelector('.nav-cell');
+          if (primerInputSiguiente) {
+            primerInputSiguiente.focus();
+            if (primerInputSiguiente.tagName === 'INPUT') {
+              primerInputSiguiente.select();
+            }
+          }
+        } else {
+          agregarFila(true);
         }
         return;
       }
@@ -726,22 +736,19 @@
       return (largo >= 250 && ancho >= 50) || (ancho >= 250 && largo >= 50);
     }
 
-    function cumpleMinimo250x70(largo, ancho) {
-      if (largo === null || ancho === null || isNaN(largo) || isNaN(ancho)) return false;
-      return (largo >= 250 && ancho >= 70) || (ancho >= 250 && largo >= 70);
+    function esMedida70a139(valor) {
+      return valor !== null && !isNaN(valor) && valor >= 70 && valor <= 139;
     }
 
-    // Rango de alerta amarilla / partir o cortar: lado menor entre 70 y 139 mm (con lado mayor >= 250 mm)
-    function estaEnRangoCantoGrueso70a139(largo, ancho) {
-      if (largo === null || ancho === null || isNaN(largo) || isNaN(ancho)) return false;
-      const ladoMayor = Math.max(largo, ancho);
-      const ladoMenor = Math.min(largo, ancho);
-      return ladoMayor >= 250 && ladoMenor >= 70 && ladoMenor <= 139;
-    }
+    // Obtener la medida de la pieza (70 a 139 mm) donde se colocó canto grueso
+    function obtenerMedidaGrueso70a139(largo, ancho, cL1, cL2, cA1, cA2) {
+      const candidatos = [];
+      const tieneGruesoLargo = (cL1 && cL1.value === 'GRUESO') || (cL2 && cL2.value === 'GRUESO');
+      const tieneGruesoAncho = (cA1 && cA1.value === 'GRUESO') || (cA2 && cA2.value === 'GRUESO');
 
-    // Obtener la medida de la pieza que está en el rango de 70 a 139 mm
-    function obtenerMedidaEnRango70a139(largo, ancho) {
-      const candidatos = [largo, ancho].filter(v => v !== null && !isNaN(v) && v >= 70 && v <= 139);
+      if (tieneGruesoLargo && esMedida70a139(largo)) candidatos.push(largo);
+      if (tieneGruesoAncho && esMedida70a139(ancho)) candidatos.push(ancho);
+
       if (candidatos.length === 0) return null;
       return Math.min(...candidatos);
     }
@@ -758,8 +765,7 @@
 
     // Sincronizar automáticamente "DESCRIPCION I" según Ranuras, Perforaciones y Partir/Cortar A <medida>
     function sincronizarDescripcion1(fila, aplicaPartirOCortar, medida70a139) {
-      const inputCant = fila.querySelector('td:nth-child(2) input');
-      const cantPiezas = inputCant && parseInt(inputCant.value, 10) > 0 ? parseInt(inputCant.value, 10) : 0;
+      const cantPiezas = obtenerCantidadFila(fila);
 
       const perfCant = fila.querySelector('td:nth-child(10) input')?.value.trim() || '';
       const perfLado = fila.querySelector('td:nth-child(11) select')?.value || '';
@@ -798,7 +804,7 @@
       }
     }
 
-    // Validación integral por fila (limpia colores previos y reaplica reglas en medidas, cantos y perforaciones)
+    // Validación integral por fila
     function validarFila(fila) {
       const { maxLargo, maxAncho, espesor } = obtenerLimitesTablero();
 
@@ -841,8 +847,6 @@
       const largo = tieneLargo ? parseFloat(inputLargo.value) : null;
       const ancho = tieneAncho ? parseFloat(inputAncho.value) : null;
 
-      const tieneCantoGrueso = todosSelectsCanto.some(sel => sel && sel.value === 'GRUESO');
-
       let pintarLargoEnRojo = false;
       let pintarAnchoEnRojo = false;
       let aplicaPartirOCortar = false;
@@ -853,11 +857,6 @@
         if (!cumpleMinimo250x50(largo, ancho)) {
           pintarLargoEnRojo = true;
           pintarAnchoEnRojo = true;
-          todosSelectsCanto.forEach(sel => {
-            if (sel && sel.value !== '') {
-              sel.classList.add('alerta-medida');
-            }
-          });
         }
       }
 
@@ -869,7 +868,7 @@
         pintarAnchoEnRojo = true;
       }
 
-      // Regla 2: Canto Delgado cuando una medida es 50 mm o menor de 57 mm (rango 5 a 57 mm)
+      // Regla 2: Canto Delgado cuando una medida es de 5 a 57 mm
       if (largo !== null && largo >= 5 && largo <= 57) {
         const tieneDelgadoEnLargo = selectsCantoLargo.some(sel => sel && sel.value === 'DELGADO');
         if (tieneDelgadoEnLargo) {
@@ -894,22 +893,12 @@
         }
       }
 
-      // Regla 3: Canto grueso (mínimo 250 x 70) y resaltado amarillo / partir o cortar en rango 70 a 139 mm
-      if (tieneCantoGrueso) {
-        const cumple250x70 = tieneLargo && tieneAncho && largo > 0 && ancho > 0 && cumpleMinimo250x70(largo, ancho);
-        if (!cumple250x70) {
-          pintarLargoEnRojo = true;
-          pintarAnchoEnRojo = true;
-          todosSelectsCanto.forEach(sel => {
-            if (sel && sel.value === 'GRUESO') {
-              sel.classList.add('alerta-medida');
-            }
-          });
-        } else if (estaEnRangoCantoGrueso70a139(largo, ancho)) {
-          fila.classList.add('fila-amarilla-suave');
-          aplicaPartirOCortar = true;
-          medida70a139 = obtenerMedidaEnRango70a139(largo, ancho);
-        }
+      // Regla 3: Canto grueso solo aplica restricción, pintura amarilla y partir/cortar cuando la medida es de 70 a 139 mm
+      const medidaGruesoDetectada = obtenerMedidaGrueso70a139(largo, ancho, cL1, cL2, cA1, cA2);
+      if (medidaGruesoDetectada !== null) {
+        fila.classList.add('fila-amarilla-suave');
+        aplicaPartirOCortar = true;
+        medida70a139 = medidaGruesoDetectada;
       }
 
       // Aplicar rojo individualmente a Largo y/o Ancho según corresponda
@@ -938,7 +927,7 @@
         }
       }
 
-      // Perforaciones: deben ir en el lado más largo (resalta solo la medida observada, no donde debería ir)
+      // Perforaciones: deben ir en el lado más largo
       if (selectPerfLado && selectPerfLado.value !== '' && largo !== null && ancho !== null && largo > 0 && ancho > 0) {
         const ladoPerf = selectPerfLado.value;
         const esLadoLargo = ['L1', 'L2'].includes(ladoPerf);
@@ -953,7 +942,7 @@
         }
       }
 
-      // Ranuras: deben ir en la medida más grande (resalta solo la medida observada, no donde debería ir)
+      // Ranuras: deben ir en la medida más grande
       if (selectRanLado && selectRanLado.value !== '' && largo !== null && ancho !== null && largo > 0 && ancho > 0) {
         const ladoRan = selectRanLado.value;
         const esLadoLargo = ['L1', 'L2'].includes(ladoRan);
@@ -999,7 +988,7 @@
         }
       }
 
-      // Ranuras - Espesor: se mantiene su restricción (de 3 a 0, contando el número 3 -> rojo)
+      // Ranuras - Espesor: de 3 a 0, contando el número 3 -> rojo
       if (inputRanEs && inputRanEs.value.trim() !== '') {
         const esRanura = parseFloat(inputRanEs.value);
         if (!isNaN(esRanura) && esRanura >= 0 && esRanura <= 3) {
@@ -1022,7 +1011,7 @@
 
           <!-- 2. PIEZAS A CORTAR -->
           <td class="p-0.5">
-            <input type="number" min="1" onchange="actualizarTotales(); validarFila(this.closest('tr'))" oninput="actualizarTotales(); validarFila(this.closest('tr'))" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-bold text-emerald-900 outline-none transition-colors">
+            <input type="number" min="1" onchange="alCambiarCantidadFila(this)" oninput="alCambiarCantidadFila(this)" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-bold text-emerald-900 outline-none transition-colors">
           </td>
           <td class="p-0.5">
             <input type="number" step="1" min="1" oninput="validarFila(this.closest('tr')); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-semibold text-slate-800 outline-none transition-colors">
@@ -1128,7 +1117,7 @@
         actualizarTotales();
       } else if (event.key === 'Backspace' || event.key === 'Delete' || event.key === ' ') {
         event.preventDefault();
-        limpiarCasillero(selectEl);
+        vaciarCasillero(selectEl);
       }
     }
 
@@ -1392,7 +1381,8 @@
         const cant = obtenerValor(1);
         const largo = obtenerValor(2);
         const ancho = obtenerValor(3);
-        const veta = obtenerValor(4);
+        const tieneCantidad = cant !== '' && parseInt(cant, 10) > 0;
+        const veta = tieneCantidad ? obtenerValor(4) : '';
         const l1 = obtenerValor(5);
         const l2 = obtenerValor(6);
         const a1 = obtenerValor(7);
