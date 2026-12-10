@@ -10,9 +10,21 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    
+
+    :root {
+      --escala-fuente: 1;
+    }
+
     body {
       font-family: 'Inter', sans-serif;
+      font-size: calc(16px * var(--escala-fuente));
+    }
+
+    .escala-tabla input,
+    .escala-tabla select,
+    .escala-tabla td,
+    .escala-tabla th {
+      font-size: calc(0.82rem * var(--escala-fuente));
     }
 
     /* Estilos de Impresión */
@@ -25,6 +37,7 @@
         color: black !important;
         padding: 0 !important;
         margin: 0 !important;
+        font-size: 10pt !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
@@ -169,7 +182,139 @@
     </div>
   </div>
 
-  <div class="max-w-[1460px] mx-auto print-container bg-white rounded-xl shadow-sm border border-emerald-200 p-4 sm:p-6">
+  <!-- Modal Vista Previa 3D de Pieza -->
+  <div id="modal-3d" class="hidden no-print fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5" onclick="if(event.target === this) cerrarModal3D()">
+    <div class="bg-white border border-emerald-200 rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col max-h-[93vh]">
+      <div class="bg-emerald-700 text-white px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-cube text-amber-300"></i>
+          <h3 id="titulo-modal-3d" class="font-bold text-sm sm:text-base">Vista 3D de Pieza</h3>
+        </div>
+        <button type="button" onclick="cerrarModal3D()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 rounded-xl px-3 py-2 text-xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="setCamara3D('iso')" class="px-2.5 py-1 rounded bg-white border border-slate-300 font-semibold hover:bg-emerald-50 cursor-pointer">Iso 3D</button>
+              <button type="button" onclick="setCamara3D('top')" class="px-2.5 py-1 rounded bg-white border border-slate-300 font-semibold hover:bg-emerald-50 cursor-pointer">Superior</button>
+              <button type="button" onclick="setCamara3D('bottom')" class="px-2.5 py-1 rounded bg-white border border-slate-300 font-semibold hover:bg-emerald-50 cursor-pointer">Inferior</button>
+              <button type="button" onclick="resetRotacion3D()" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-semibold hover:bg-emerald-700 cursor-pointer">Reset</button>
+            </div>
+            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="m3d-mostrar-cotas" checked onchange="dibujarPieza3D()" class="rounded accent-emerald-600">
+              <span>Cotas en lados</span>
+            </label>
+          </div>
+
+          <canvas id="canvas-3d-pieza" width="820" height="460" class="w-full h-[340px] sm:h-[430px] rounded-xl border border-slate-700 bg-slate-950 cursor-grab active:cursor-grabbing"></canvas>
+
+          <div class="flex flex-wrap gap-3 text-[11px] text-slate-600 bg-emerald-50/60 border border-emerald-200 rounded-lg px-3 py-2">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Canto Delgado</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-orange-500 inline-block"></span> Canto Grueso</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span> Perforación</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-300 border border-amber-600 inline-block"></span> Ranura</span>
+          </div>
+        </div>
+
+        <!-- Panel lateral para colocar/probar ranura y ver resumen -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between gap-3 text-xs">
+          <div class="space-y-3">
+            <div class="font-bold text-emerald-900 uppercase tracking-wider border-b border-slate-200 pb-1.5">
+              Colocar / Ajustar Ranura en Pieza
+            </div>
+
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Tono de Madera (Vista)</label>
+              <select id="m3d-tono" onchange="regenerarTexturaMadera(); dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
+                <option value="roble">Roble Natural</option>
+                <option value="nogal">Nogal Oscuro</option>
+                <option value="haya">Haya Clara</option>
+                <option value="ceniza">Ceniza / Gris</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Lado de Ranura</label>
+              <select id="m3d-ran-lado" onchange="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
+                <option value="">Sin ranura</option>
+                <option value="L1">L1 (Largo 1)</option>
+                <option value="L2">L2 (Largo 2)</option>
+                <option value="A1">A1 (Ancho 1)</option>
+                <option value="A2">A2 (Ancho 2)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-slate-600 font-semibold mb-1">Dist. (mm)</label>
+                <input type="number" id="m3d-ran-dist" step="0.5" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-semibold mb-1">Prof. (mm)</label>
+                <input type="number" id="m3d-ran-prof" step="0.5" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-semibold mb-1">Esp. (mm)</label>
+                <input type="number" id="m3d-ran-es" step="0.5" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
+              </div>
+            </div>
+
+            <div id="m3d-resumen" class="bg-white border border-emerald-200 rounded-lg p-2.5 space-y-1 text-[11px] text-slate-700"></div>
+          </div>
+
+          <div class="flex gap-2 pt-2 border-t border-slate-200">
+            <button type="button" onclick="aplicarRanuraDesdeModal3D()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-lg cursor-pointer">
+              <i class="fa-solid fa-check mr-1"></i>Guardar Ranura en Fila
+            </button>
+            <button type="button" onclick="cerrarModal3D()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2 px-3 rounded-lg cursor-pointer">
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Configuración de Atajos -->
+  <div id="modal-atajos" class="hidden no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5" onclick="if(event.target === this) cerrarModalAtajos()">
+    <div class="bg-white border border-emerald-200 rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden">
+      <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-keyboard text-amber-400"></i>
+          <h3 class="font-bold text-sm sm:text-base">Personalizar Atajos de Teclado</h3>
+        </div>
+        <button type="button" onclick="cerrarModalAtajos()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 space-y-3 text-xs">
+        <p class="text-slate-600">Haz clic en la casilla de un atajo y presiona la tecla que prefieras (soporta teclas normales y del teclado numérico).</p>
+
+        <div id="lista-atajos-config" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+        <div class="flex flex-wrap justify-between gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="restablecerAtajosDefecto()" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold cursor-pointer">
+            <i class="fa-solid fa-rotate-left mr-1"></i>Restablecer
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="cerrarModalAtajos()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
+              Cancelar
+            </button>
+            <button type="button" onclick="guardarAtajosPersonalizados()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
+              <i class="fa-solid fa-floppy-disk mr-1"></i>Guardar Atajos
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-[1540px] mx-auto print-container bg-white rounded-xl shadow-sm border border-emerald-200 p-4 sm:p-6">
     
     <!-- Encabezado: Barra de Formatos + Ficha del Tablero -->
     <div class="border-b-2 border-emerald-600 pb-4 mb-5">
@@ -255,39 +400,45 @@
 
     <!-- Toolbar de Acciones (Solo pantalla) -->
     <div class="no-print bg-white p-2.5 rounded-lg border border-slate-200 mb-4 flex flex-wrap gap-3 items-center justify-between">
-      <div class="flex flex-wrap gap-2">
-        <button onclick="agregarFila(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm">
+      <div class="flex flex-wrap gap-2 items-center">
+        <button onclick="agregarFila(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
           <i class="fa-solid fa-plus"></i> Agregar Fila
         </button>
-        <button onclick="limpiarTabla()" class="bg-white hover:bg-orange-50 text-slate-600 hover:text-orange-600 border border-slate-200 hover:border-orange-200 font-medium py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm">
+        <button onclick="eliminarUltimaFila()" class="bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-300 font-semibold py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-minus"></i> Quitar Fila
+        </button>
+        <button onclick="limpiarTabla()" class="bg-white hover:bg-orange-50 text-slate-600 hover:text-orange-600 border border-slate-200 hover:border-orange-200 font-medium py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
           <i class="fa-solid fa-eraser"></i> Limpiar Todo
         </button>
+
+        <!-- Control de tamaño de letras y números -->
+        <div class="inline-flex items-center bg-slate-100 border border-slate-300 rounded-md overflow-hidden text-xs font-bold">
+          <button type="button" onclick="ajustarEscalaFuente(-0.1)" title="Reducir tamaño de letras y números" class="px-2.5 py-1.5 hover:bg-slate-200 text-slate-700 cursor-pointer">A-</button>
+          <button type="button" id="badge-escala-fuente" onclick="ajustarEscalaFuente(0, true)" title="Restablecer tamaño 100%" class="px-2.5 py-1.5 bg-white text-emerald-800 border-x border-slate-300 cursor-pointer">100%</button>
+          <button type="button" onclick="ajustarEscalaFuente(0.1)" title="Agrandar tamaño de letras y números" class="px-2.5 py-1.5 hover:bg-slate-200 text-slate-700 cursor-pointer">A+</button>
+        </div>
       </div>
 
       <!-- Leyenda de Atajos y Botones de Acción -->
       <div class="flex flex-wrap items-center gap-2.5">
-        <div class="text-xs bg-emerald-50/60 border border-emerald-200 px-3 py-1.5 rounded-md flex flex-wrap items-center gap-3 text-slate-700">
-          <span><kbd class="bg-white border border-slate-300 text-slate-700 font-bold px-1.5 py-0.5 rounded">Enter</kbd> Celda</span>
-          <span class="text-slate-300">|</span>
-          <span><kbd class="bg-white border border-slate-300 text-slate-700 font-bold px-1.5 py-0.5 rounded">+</kbd> Siguiente fila</span>
-          <span class="text-slate-300">|</span>
-          <span><kbd class="bg-white border border-slate-300 text-slate-700 font-bold px-1.5 py-0.5 rounded">Supr</kbd> / <kbd class="bg-white border border-slate-300 text-slate-700 font-bold px-1.5 py-0.5 rounded">⌫</kbd> Borrar</span>
-          <span class="text-slate-300">|</span>
-          <span>Cantos: <kbd class="bg-white border border-emerald-300 text-emerald-700 font-bold px-1.5 py-0.5 rounded">D</kbd> DELGADO · <kbd class="bg-white border border-orange-300 text-orange-600 font-bold px-1.5 py-0.5 rounded">G</kbd> GRUESO</span>
-        </div>
+        <div id="leyenda-atajos" class="text-xs bg-emerald-50/60 border border-emerald-200 px-3 py-1.5 rounded-md flex flex-wrap items-center gap-2.5 text-slate-700"></div>
+
+        <button type="button" onclick="abrirModalAtajos()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-1.5 px-3 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-sliders"></i> Atajos
+        </button>
 
         <button type="button" onclick="copiarPortapapelesOptiplanning()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
           <i class="fa-solid fa-copy"></i> Copiar Optiplanning
         </button>
 
-        <button type="button" onclick="window.print()" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm">
+        <button type="button" onclick="window.print()" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
           <i class="fa-solid fa-print"></i> Imprimir / PDF
         </button>
       </div>
     </div>
 
     <!-- Tabla Principal de Despiece -->
-    <div class="overflow-x-auto rounded-lg border border-emerald-200">
+    <div class="overflow-x-auto rounded-lg border border-emerald-200 escala-tabla">
       <table id="tabla-despiece" class="w-full grid-table text-center text-xs sm:text-sm">
         <thead>
           <!-- Fila Superior de Módulos Encabezados -->
@@ -298,7 +449,8 @@
             <th colspan="4" class="py-2 px-2 border-r border-emerald-600">CANTOS</th>
             <th colspan="2" class="py-2 px-2 border-r border-emerald-600 bg-emerald-800">PERFORACIÓN</th>
             <th colspan="4" class="py-2 px-2 border-r border-emerald-600">RANURAS</th>
-            <th colspan="2" class="py-2 px-2 bg-emerald-800">DESCRIPCIÓN</th>
+            <th colspan="2" class="py-2 px-2 border-r border-emerald-600 bg-emerald-800">DESCRIPCIÓN</th>
+            <th class="py-2 px-1 w-12 bg-slate-800 no-print">3D</th>
           </tr>
           
           <!-- Fila de Sub-Encabezados Detallados -->
@@ -311,7 +463,7 @@
             <th class="py-1.5 px-1 w-20">ANCHO</th>
 
             <!-- VETA (1 o 0) -->
-            <th class="py-1.5 px-1 w-11 bg-emerald-700" title="1 = Con veta | 0 = Sin veta">1 / 0</th>
+            <th class="py-1.5 px-1 w-11 bg-emerald-700" title="1 = Veta en LARGO | 0 = Veta en ANCHO (transversal al LARGO)">1 / 0</th>
 
             <!-- CANTO (DELGADO / GRUESO) -->
             <th class="py-1.5 px-1 w-20" title="Largo 1">L1</th>
@@ -332,6 +484,9 @@
             <!-- DESCRIPCIONES -->
             <th class="py-1.5 px-2 w-36 bg-emerald-700">DESCRIPCION I</th>
             <th class="py-1.5 px-2 w-36 bg-emerald-700">DESCRIPCIÓN II</th>
+
+            <!-- VISTA 3D -->
+            <th class="py-1.5 px-1 w-12 bg-slate-900 no-print" title="Ver pieza en 3D">3D</th>
           </tr>
         </thead>
         <tbody id="tabla-body" class="divide-y divide-slate-200 bg-white">
@@ -472,22 +627,218 @@
 
   <script>
     const DESCUENTO_REFILADO = 15;
-    const FACTOR_MERMA_CANTO = 1.205; // +20.5% adicional de canto
-    let estadoRefilado = true; // true = Refilado (-15 mm), false = Sin Refilar
+    const FACTOR_MERMA_CANTO = 1.205;
+    const STORAGE_ATAJOS_KEY = 'optiplanning_atajos_v1';
+    const STORAGE_ESCALA_KEY = 'optiplanning_escala_v1';
+
+    const ATAJOS_DEFECTO = {
+      siguienteFila: 'NumpadAdd',
+      eliminarFila: 'NumpadSubtract',
+      borrarCelda: 'Delete',
+      vetaUno: 'Digit1',
+      vetaCero: 'Digit0',
+      cantoDelgado: 'KeyD',
+      cantoGrueso: 'KeyG'
+    };
+
+    const ETIQUETAS_ATAJOS = {
+      siguienteFila: 'Siguiente / Agregar fila',
+      eliminarFila: 'Eliminar fila (-)',
+      borrarCelda: 'Borrar celda',
+      vetaUno: 'Veta = 1 (Largo)',
+      vetaCero: 'Veta = 0 (Ancho)',
+      cantoDelgado: 'Canto DELGADO',
+      cantoGrueso: 'Canto GRUESO'
+    };
+
+    const PALETAS_MADERA = {
+      roble: { base: '#caa06e', claro: '#e2be91', oscuro: '#8e6234', poro: '#6f4820' },
+      nogal: { base: '#6a4730', claro: '#8b6145', oscuro: '#3e2516', poro: '#2b180e' },
+      haya:  { base: '#dfb98e', claro: '#f0d4b2', oscuro: '#b08355', poro: '#8f653c' },
+      ceniza:{ base: '#9ca3af', claro: '#cbd5e1', oscuro: '#52525b', poro: '#334155' }
+    };
+
+    let atajos = cargarAtajos();
+    let escalaFuente = cargarEscalaFuente();
+    let estadoRefilado = true;
     let temporizadorVentanaCopiado = null;
     let temporizadorOcultarVentana = null;
+    let texturaMaderaCanvas = null;
+
+    // Estado del visor 3D
+    let filaActiva3D = null;
+    let rotX3D = 0.96;
+    let rotZ3D = -0.62;
+    let zoom3D = 1.0;
+    let arrastrando3D = false;
+    let ultimoMouse3D = { x: 0, y: 0 };
+
+    function cargarAtajos() {
+      try {
+        const guardado = JSON.parse(localStorage.getItem(STORAGE_ATAJOS_KEY) || '{}');
+        return { ...ATAJOS_DEFECTO, ...guardado };
+      } catch (e) {
+        return { ...ATAJOS_DEFECTO };
+      }
+    }
+
+    function cargarEscalaFuente() {
+      const val = parseFloat(localStorage.getItem(STORAGE_ESCALA_KEY) || '1');
+      return isNaN(val) ? 1 : Math.max(0.85, Math.min(1.6, val));
+    }
+
+    function aplicarEscalaFuente() {
+      document.documentElement.style.setProperty('--escala-fuente', escalaFuente.toFixed(2));
+      const badge = document.getElementById('badge-escala-fuente');
+      if (badge) badge.textContent = `${Math.round(escalaFuente * 100)}%`;
+    }
+
+    function ajustarEscalaFuente(delta, reset = false) {
+      escalaFuente = reset ? 1 : Math.max(0.85, Math.min(1.6, +(escalaFuente + delta).toFixed(2)));
+      localStorage.setItem(STORAGE_ESCALA_KEY, String(escalaFuente));
+      aplicarEscalaFuente();
+    }
+
+    function formatearCodeTecla(code) {
+      const mapa = {
+        NumpadAdd: 'Num +',
+        NumpadSubtract: 'Num -',
+        Minus: '-',
+        Equal: '+',
+        Delete: 'Supr',
+        Backspace: 'Retroceso'
+      };
+      if (mapa[code]) return mapa[code];
+      if (code.startsWith('Key')) return code.slice(3);
+      if (code.startsWith('Digit')) return code.slice(5);
+      if (code.startsWith('Numpad')) return 'Num ' + code.slice(6);
+      return code;
+    }
+
+    function renderizarLeyendaAtajos() {
+      const el = document.getElementById('leyenda-atajos');
+      if (!el) return;
+      el.innerHTML = `
+        <span><kbd class="bg-white border border-slate-300 font-bold px-1.5 py-0.5 rounded">Enter</kbd> Celda</span>
+        <span class="text-slate-300">|</span>
+        <span><kbd class="bg-white border border-slate-300 font-bold px-1.5 py-0.5 rounded">${formatearCodeTecla(atajos.siguienteFila)}</kbd> +Fila</span>
+        <span class="text-slate-300">|</span>
+        <span><kbd class="bg-white border border-rose-300 text-rose-700 font-bold px-1.5 py-0.5 rounded">${formatearCodeTecla(atajos.eliminarFila)}</kbd> -Fila</span>
+        <span class="text-slate-300">|</span>
+        <span><kbd class="bg-white border border-emerald-300 text-emerald-700 font-bold px-1.5 py-0.5 rounded">${formatearCodeTecla(atajos.cantoDelgado)}</kbd> / <kbd class="bg-white border border-orange-300 text-orange-600 font-bold px-1.5 py-0.5 rounded">${formatearCodeTecla(atajos.cantoGrueso)}</kbd> Cantos</span>
+      `;
+    }
+
+    function abrirModalAtajos() {
+      const cont = document.getElementById('lista-atajos-config');
+      cont.innerHTML = '';
+      Object.keys(ATAJOS_DEFECTO).forEach(clave => {
+        const div = document.createElement('div');
+        div.className = 'bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex items-center justify-between gap-2';
+        div.innerHTML = `
+          <span class="font-semibold text-slate-700">${ETIQUETAS_ATAJOS[clave]}</span>
+          <input
+            type="text"
+            readonly
+            data-atajo-key="${clave}"
+            value="${formatearCodeTecla(atajos[clave])}"
+            data-code="${atajos[clave]}"
+            title="Haz clic y pulsa una tecla"
+            class="w-24 text-center bg-white border border-emerald-300 rounded px-2 py-1 font-bold text-emerald-900 cursor-pointer focus:ring-2 focus:ring-emerald-500 outline-none">
+        `;
+        const input = div.querySelector('input');
+        input.addEventListener('keydown', function(ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (ev.code === 'Escape') return;
+          this.dataset.code = ev.code;
+          this.value = formatearCodeTecla(ev.code);
+        });
+        cont.appendChild(div);
+      });
+      document.getElementById('modal-atajos').classList.remove('hidden');
+    }
+
+    function cerrarModalAtajos() {
+      document.getElementById('modal-atajos').classList.add('hidden');
+    }
+
+    function restablecerAtajosDefecto() {
+      document.querySelectorAll('#lista-atajos-config input[data-atajo-key]').forEach(inp => {
+        const k = inp.dataset.atajoKey;
+        inp.dataset.code = ATAJOS_DEFECTO[k];
+        inp.value = formatearCodeTecla(ATAJOS_DEFECTO[k]);
+      });
+    }
+
+    function guardarAtajosPersonalizados() {
+      const nuevos = { ...ATAJOS_DEFECTO };
+      document.querySelectorAll('#lista-atajos-config input[data-atajo-key]').forEach(inp => {
+        nuevos[inp.dataset.atajoKey] = inp.dataset.code || ATAJOS_DEFECTO[inp.dataset.atajoKey];
+      });
+      atajos = nuevos;
+      localStorage.setItem(STORAGE_ATAJOS_KEY, JSON.stringify(atajos));
+      renderizarLeyendaAtajos();
+      cerrarModalAtajos();
+    }
+
+    function coincideAtajo(event, clave) {
+      const esperado = atajos[clave];
+      if (!esperado) return false;
+      if (event.code === esperado) return true;
+      if (clave === 'borrarCelda' && event.key === 'Delete') return true;
+      if (clave === 'eliminarFila' && esperado === 'NumpadSubtract' && event.key === '-') return true;
+      if (clave === 'siguienteFila' && esperado === 'NumpadAdd' && event.key === '+') return true;
+      return false;
+    }
 
     window.onload = function() {
       for (let i = 0; i < 8; i++) {
         agregarFila(false);
       }
+      aplicarEscalaFuente();
+      renderizarLeyendaAtajos();
       actualizarEstadoBotonesFormato();
       actualizarEstiloBotonRefilado();
       actualizarIndicadorLimites();
       validarPrioridadRanuraGlobal();
+      regenerarTexturaMadera();
+      initInteraccion3D();
       const primerInput = document.querySelector('#tabla-body .nav-cell');
       if (primerInput) primerInput.focus();
     };
+
+    function renumerarFilas() {
+      const filas = document.querySelectorAll('#tabla-body tr');
+      filas.forEach((fila, idx) => {
+        const celdaNum = fila.querySelector('td:first-child');
+        if (celdaNum) celdaNum.textContent = idx + 1;
+      });
+    }
+
+    function eliminarFilaEspecifica(fila) {
+      const tbody = document.getElementById('tabla-body');
+      const filas = tbody.querySelectorAll('tr');
+      if (!fila || filas.length <= 1) return;
+
+      const anterior = fila.previousElementSibling || fila.nextElementSibling;
+      fila.remove();
+      renumerarFilas();
+      revalidarTodo();
+
+      if (anterior) {
+        const foco = anterior.querySelector('.nav-cell');
+        if (foco) foco.focus();
+      }
+    }
+
+    function eliminarUltimaFila() {
+      const tbody = document.getElementById('tabla-body');
+      const ultima = tbody.lastElementChild;
+      if (ultima && tbody.querySelectorAll('tr').length > 1) {
+        eliminarFilaEspecifica(ultima);
+      }
+    }
 
     function seleccionarFormatoPlancha(largoMm, anchoMm) {
       document.getElementById('tablero-largo').value = largoMm;
@@ -598,42 +949,58 @@
         }
       }
 
-      if (fila) {
-        validarFila(fila);
-      }
+      if (fila) validarFila(fila);
       validarPrioridadRanuraGlobal();
       actualizarTotales();
     }
 
+    // Listener global en captura para que Supr / borrarCelda nunca quede atrapado en un <select> abierto o enfocado
+    document.addEventListener('keydown', function(e) {
+      if (!document.getElementById('modal-3d').classList.contains('hidden') || !document.getElementById('modal-atajos').classList.contains('hidden')) {
+        return;
+      }
+      const activo = document.activeElement;
+      if (!activo || !activo.closest('#tabla-body')) return;
+
+      if (coincideAtajo(e, 'borrarCelda') && activo.tagName === 'SELECT') {
+        e.preventDefault();
+        e.stopPropagation();
+        vaciarCasillero(activo);
+      }
+    }, true);
+
     document.getElementById('tabla-body').addEventListener('keydown', function(e) {
       const target = e.target;
+      const filaActual = target.closest('tr');
 
-      if (e.key === 'Delete' || e.key === 'Backspace') {
+      if (coincideAtajo(e, 'eliminarFila')) {
+        e.preventDefault();
+        if (filaActual) eliminarFilaEspecifica(filaActual);
+        return;
+      }
+
+      if (coincideAtajo(e, 'borrarCelda') || e.key === 'Backspace') {
         if (target.tagName === 'SELECT') {
           e.preventDefault();
           vaciarCasillero(target);
           return;
         }
-
-        if (target.tagName === 'INPUT' && e.key === 'Delete' && target.value === '') {
+        if (target.tagName === 'INPUT' && coincideAtajo(e, 'borrarCelda') && target.value === '') {
           e.preventDefault();
           vaciarCasillero(target);
           return;
         }
       }
 
-      if (e.code === 'NumpadAdd' || e.key === '+') {
+      if (coincideAtajo(e, 'siguienteFila')) {
         e.preventDefault();
-        const filaActual = target.closest('tr');
         const filaSiguiente = filaActual ? filaActual.nextElementSibling : null;
         if (filaSiguiente) {
           autocompletarVetaDesdeArriba(filaSiguiente);
           const primerInputSiguiente = filaSiguiente.querySelector('.nav-cell');
           if (primerInputSiguiente) {
             primerInputSiguiente.focus();
-            if (primerInputSiguiente.tagName === 'INPUT') {
-              primerInputSiguiente.select();
-            }
+            if (primerInputSiguiente.tagName === 'INPUT') primerInputSiguiente.select();
           }
         } else {
           agregarFila(true);
@@ -643,7 +1010,6 @@
 
       if (e.key === 'Enter') {
         e.preventDefault();
-        const filaActual = target.closest('tr');
         const celdasNavegables = Array.from(document.querySelectorAll('#tabla-body .nav-cell'));
         const indiceActual = celdasNavegables.indexOf(target);
 
@@ -655,9 +1021,7 @@
               autocompletarVetaDesdeArriba(filaSiguiente);
             }
             siguiente.focus();
-            if (siguiente.tagName === 'INPUT') {
-              siguiente.select();
-            }
+            if (siguiente.tagName === 'INPUT') siguiente.select();
           } else {
             agregarFila(true);
           }
@@ -695,9 +1059,7 @@
         const dist = fila.querySelector('td:nth-child(13) input')?.value.trim() || '';
         const prof = fila.querySelector('td:nth-child(14) input')?.value.trim() || '';
         const es = fila.querySelector('td:nth-child(15) input')?.value.trim() || '';
-        if (lado !== '' || dist !== '' || prof !== '' || es !== '') {
-          return true;
-        }
+        if (lado !== '' || dist !== '' || prof !== '' || es !== '') return true;
       }
       return false;
     }
@@ -728,9 +1090,7 @@
 
     function revalidarTodo() {
       actualizarIndicadorLimites();
-      document.querySelectorAll('#tabla-body tr').forEach(fila => {
-        validarFila(fila);
-      });
+      document.querySelectorAll('#tabla-body tr').forEach(fila => validarFila(fila));
       validarPrioridadRanuraGlobal();
       actualizarTotales();
     }
@@ -766,15 +1126,12 @@
 
     function sincronizarDescripcion1(fila, aplicaPartirOCortar, medida70a139) {
       const cantPiezas = obtenerCantidadFila(fila);
-
       const perfCant = fila.querySelector('td:nth-child(10) input')?.value.trim() || '';
       const perfLado = fila.querySelector('td:nth-child(11) select')?.value || '';
-
       const ranLado = fila.querySelector('td:nth-child(12) select')?.value || '';
       const ranDist = fila.querySelector('td:nth-child(13) input')?.value.trim() || '';
       const ranProf = fila.querySelector('td:nth-child(14) input')?.value.trim() || '';
       const ranEs = fila.querySelector('td:nth-child(15) input')?.value.trim() || '';
-
       const inputDesc1 = fila.querySelector('td:nth-child(16) input');
       if (!inputDesc1) return;
 
@@ -783,41 +1140,33 @@
 
       const partes = [];
       if (aplicaPartirOCortar && cantPiezas > 0 && medida70a139 !== null) {
-        const accion = cantPiezas >= 2 ? 'PARTIR' : 'CORTAR';
-        partes.push(`${accion} A ${medida70a139}`);
+        partes.push(`${cantPiezas >= 2 ? 'PARTIR' : 'CORTAR'} A ${medida70a139}`);
       }
       if (tieneRan) partes.push('RANURA');
       if (tienePerf) partes.push('PERFORACIÓN');
 
       const textoAuto = partes.join(' + ');
-
       if (textoAuto !== '') {
         if (inputDesc1.value.trim() === '' || inputDesc1.dataset.autoDesc1 === 'true') {
           inputDesc1.value = textoAuto;
           inputDesc1.dataset.autoDesc1 = 'true';
         }
-      } else {
-        if (inputDesc1.dataset.autoDesc1 === 'true') {
-          inputDesc1.value = '';
-          inputDesc1.dataset.autoDesc1 = 'false';
-        }
+      } else if (inputDesc1.dataset.autoDesc1 === 'true') {
+        inputDesc1.value = '';
+        inputDesc1.dataset.autoDesc1 = 'false';
       }
     }
 
     function validarFila(fila) {
       const { maxLargo, maxAncho, espesor } = obtenerLimitesTablero();
-
       const inputLargo = fila.querySelector('td:nth-child(3) input');
       const inputAncho = fila.querySelector('td:nth-child(4) input');
-
       const cL1 = fila.querySelector('td:nth-child(6) select');
       const cL2 = fila.querySelector('td:nth-child(7) select');
       const cA1 = fila.querySelector('td:nth-child(8) select');
       const cA2 = fila.querySelector('td:nth-child(9) select');
-
       const inputPerfCant = fila.querySelector('td:nth-child(10) input');
       const selectPerfLado = fila.querySelector('td:nth-child(11) select');
-
       const selectRanLado = fila.querySelector('td:nth-child(12) select');
       const inputRanDist = fila.querySelector('td:nth-child(13) input');
       const inputRanProf = fila.querySelector('td:nth-child(14) input');
@@ -828,17 +1177,10 @@
       const todosSelectsCanto = [cL1, cL2, cA1, cA2];
 
       fila.classList.remove('fila-amarilla-suave');
-      [
-        inputLargo, inputAncho,
-        ...todosSelectsCanto,
-        selectPerfLado,
-        selectRanLado, inputRanDist, inputRanProf, inputRanEs
-      ].forEach(el => {
+      [inputLargo, inputAncho, ...todosSelectsCanto, selectPerfLado, selectRanLado, inputRanDist, inputRanProf, inputRanEs].forEach(el => {
         if (el) el.classList.remove('alerta-medida');
       });
-      if (inputPerfCant) {
-        inputPerfCant.classList.remove('alerta-medida', 'alerta-perf-azul');
-      }
+      if (inputPerfCant) inputPerfCant.classList.remove('alerta-medida', 'alerta-perf-azul');
 
       const tieneLargo = inputLargo && inputLargo.value.trim() !== '';
       const tieneAncho = inputAncho && inputAncho.value.trim() !== '';
@@ -850,42 +1192,20 @@
       let aplicaPartirOCortar = false;
       let medida70a139 = null;
 
-      if (tieneLargo && tieneAncho && largo > 0 && ancho > 0) {
-        if (!cumpleMinimo250x50(largo, ancho)) {
-          pintarLargoEnRojo = true;
-          pintarAnchoEnRojo = true;
-        }
-      }
-
-      if (largo !== null && maxLargo !== null && largo > maxLargo) {
+      if (tieneLargo && tieneAncho && largo > 0 && ancho > 0 && !cumpleMinimo250x50(largo, ancho)) {
         pintarLargoEnRojo = true;
-      }
-      if (ancho !== null && maxAncho !== null && ancho > maxAncho) {
         pintarAnchoEnRojo = true;
       }
+      if (largo !== null && maxLargo !== null && largo > maxLargo) pintarLargoEnRojo = true;
+      if (ancho !== null && maxAncho !== null && ancho > maxAncho) pintarAnchoEnRojo = true;
 
-      if (largo !== null && largo >= 5 && largo <= 57) {
-        const tieneDelgadoEnLargo = selectsCantoLargo.some(sel => sel && sel.value === 'DELGADO');
-        if (tieneDelgadoEnLargo) {
-          selectsCantoLargo.forEach(sel => {
-            if (sel && sel.value === 'DELGADO') {
-              sel.classList.add('alerta-medida');
-            }
-          });
-          pintarLargoEnRojo = true;
-        }
+      if (largo !== null && largo >= 5 && largo <= 57 && selectsCantoLargo.some(s => s && s.value === 'DELGADO')) {
+        selectsCantoLargo.forEach(s => { if (s && s.value === 'DELGADO') s.classList.add('alerta-medida'); });
+        pintarLargoEnRojo = true;
       }
-
-      if (ancho !== null && ancho >= 5 && ancho <= 57) {
-        const tieneDelgadoEnAncho = selectsCantoAncho.some(sel => sel && sel.value === 'DELGADO');
-        if (tieneDelgadoEnAncho) {
-          selectsCantoAncho.forEach(sel => {
-            if (sel && sel.value === 'DELGADO') {
-              sel.classList.add('alerta-medida');
-            }
-          });
-          pintarAnchoEnRojo = true;
-        }
+      if (ancho !== null && ancho >= 5 && ancho <= 57 && selectsCantoAncho.some(s => s && s.value === 'DELGADO')) {
+        selectsCantoAncho.forEach(s => { if (s && s.value === 'DELGADO') s.classList.add('alerta-medida'); });
+        pintarAnchoEnRojo = true;
       }
 
       const medidaGruesoDetectada = obtenerMedidaGrueso70a139(largo, ancho, cL1, cL2, cA1, cA2);
@@ -895,91 +1215,62 @@
         medida70a139 = medidaGruesoDetectada;
       }
 
-      if (pintarLargoEnRojo && inputLargo) {
-        inputLargo.classList.add('alerta-medida');
-      }
-      if (pintarAnchoEnRojo && inputAncho) {
-        inputAncho.classList.add('alerta-medida');
-      }
+      if (pintarLargoEnRojo && inputLargo) inputLargo.classList.add('alerta-medida');
+      if (pintarAnchoEnRojo && inputAncho) inputAncho.classList.add('alerta-medida');
 
       if (inputPerfCant && inputPerfCant.value.trim() !== '') {
         const cantPerfActual = parseFloat(inputPerfCant.value);
-        const longitudPieza = (largo !== null && ancho !== null && largo > 0 && ancho > 0)
-          ? Math.max(largo, ancho)
-          : (largo && largo > 0 ? largo : (ancho && ancho > 0 ? ancho : null));
-
+        const ladoPerf = selectPerfLado ? selectPerfLado.value : '';
+        const longitudPieza = (ladoPerf === 'A1' || ladoPerf === 'A2')
+          ? (ancho || largo)
+          : (largo || ancho);
         const perfEsperadas = obtenerPerforacionesEsperadasPorLongitud(longitudPieza);
-
-        if (perfEsperadas !== null) {
-          if (isNaN(cantPerfActual) || cantPerfActual !== perfEsperadas) {
-            inputPerfCant.classList.add('alerta-perf-azul');
-          }
+        if (perfEsperadas !== null && (isNaN(cantPerfActual) || cantPerfActual !== perfEsperadas)) {
+          inputPerfCant.classList.add('alerta-perf-azul');
         } else if (!isNaN(cantPerfActual) && cantPerfActual < 2) {
           inputPerfCant.classList.add('alerta-perf-azul');
         }
       }
 
-      if (selectPerfLado && selectPerfLado.value !== '' && largo !== null && ancho !== null && largo > 0 && ancho > 0) {
-        const ladoPerf = selectPerfLado.value;
-        const esLadoLargo = ['L1', 'L2'].includes(ladoPerf);
-        const esLadoAncho = ['A1', 'A2'].includes(ladoPerf);
-
-        if (esLadoLargo && ancho > largo) {
+      if (selectPerfLado && selectPerfLado.value !== '' && largo > 0 && ancho > 0) {
+        if (['L1', 'L2'].includes(selectPerfLado.value) && ancho > largo) {
           selectPerfLado.classList.add('alerta-medida');
-          if (inputLargo) inputLargo.classList.add('alerta-medida');
-        } else if (esLadoAncho && largo > ancho) {
+          inputLargo.classList.add('alerta-medida');
+        } else if (['A1', 'A2'].includes(selectPerfLado.value) && largo > ancho) {
           selectPerfLado.classList.add('alerta-medida');
-          if (inputAncho) inputAncho.classList.add('alerta-medida');
+          inputAncho.classList.add('alerta-medida');
         }
       }
 
-      if (selectRanLado && selectRanLado.value !== '' && largo !== null && ancho !== null && largo > 0 && ancho > 0) {
-        const ladoRan = selectRanLado.value;
-        const esLadoLargo = ['L1', 'L2'].includes(ladoRan);
-        const esLadoAncho = ['A1', 'A2'].includes(ladoRan);
-
-        if (esLadoLargo && ancho > largo) {
+      if (selectRanLado && selectRanLado.value !== '' && largo > 0 && ancho > 0) {
+        if (['L1', 'L2'].includes(selectRanLado.value) && ancho > largo) {
           selectRanLado.classList.add('alerta-medida');
-          if (inputLargo) inputLargo.classList.add('alerta-medida');
-        } else if (esLadoAncho && largo > ancho) {
+          inputLargo.classList.add('alerta-medida');
+        } else if (['A1', 'A2'].includes(selectRanLado.value) && largo > ancho) {
           selectRanLado.classList.add('alerta-medida');
-          if (inputAncho) inputAncho.classList.add('alerta-medida');
+          inputAncho.classList.add('alerta-medida');
         }
       }
 
       if (selectRanLado && selectRanLado.value !== '') {
-        const mapaCantosPorLado = {
-          'L1': cL1,
-          'L2': cL2,
-          'A1': cA1,
-          'A2': cA2
-        };
-        const selectCantoMismoLado = mapaCantosPorLado[selectRanLado.value];
-        if (selectCantoMismoLado && selectCantoMismoLado.value === 'GRUESO') {
-          selectCantoMismoLado.classList.add('alerta-medida');
+        const mapa = { L1: cL1, L2: cL2, A1: cA1, A2: cA2 };
+        const cantoMismo = mapa[selectRanLado.value];
+        if (cantoMismo && cantoMismo.value === 'GRUESO') {
+          cantoMismo.classList.add('alerta-medida');
           selectRanLado.classList.add('alerta-medida');
         }
       }
 
-      if (inputRanDist && inputRanDist.value.trim() !== '') {
-        const dist = parseFloat(inputRanDist.value);
-        if (!isNaN(dist) && dist < 6) {
-          inputRanDist.classList.add('alerta-medida');
-        }
+      if (inputRanDist && inputRanDist.value.trim() !== '' && parseFloat(inputRanDist.value) < 6) {
+        inputRanDist.classList.add('alerta-medida');
       }
-
       if (inputRanProf && inputRanProf.value.trim() !== '') {
-        const prof = parseFloat(inputRanProf.value);
-        if (!isNaN(prof) && (prof < 5 || (espesor === 18 && prof > 10))) {
-          inputRanProf.classList.add('alerta-medida');
-        }
+        const p = parseFloat(inputRanProf.value);
+        if (!isNaN(p) && (p < 5 || (espesor === 18 && p > 10))) inputRanProf.classList.add('alerta-medida');
       }
-
       if (inputRanEs && inputRanEs.value.trim() !== '') {
-        const esRanura = parseFloat(inputRanEs.value);
-        if (!isNaN(esRanura) && esRanura >= 0 && esRanura <= 3) {
-          inputRanEs.classList.add('alerta-medida');
-        }
+        const esR = parseFloat(inputRanEs.value);
+        if (!isNaN(esR) && esR >= 0 && esR <= 3) inputRanEs.classList.add('alerta-medida');
       }
 
       sincronizarDescripcion1(fila, aplicaPartirOCortar, medida70a139);
@@ -988,87 +1279,45 @@
     function crearFilaHTML(numItem) {
       return `
         <tr class="transition-colors">
-          <td class="py-1 px-1 font-semibold text-slate-400 bg-slate-50/60 text-center select-none">
-            ${numItem}
-          </td>
-
+          <td class="py-1 px-1 font-semibold text-slate-400 bg-slate-50/60 text-center select-none">${numItem}</td>
+          <td class="p-0.5"><input type="number" min="1" onchange="alCambiarCantidadFila(this)" oninput="alCambiarCantidadFila(this)" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-bold text-emerald-900 outline-none"></td>
+          <td class="p-0.5"><input type="number" step="1" min="1" oninput="validarFila(this.closest('tr')); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-semibold text-slate-800 outline-none"></td>
+          <td class="p-0.5"><input type="number" step="1" min="1" oninput="validarFila(this.closest('tr')); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-semibold text-slate-800 outline-none"></td>
           <td class="p-0.5">
-            <input type="number" min="1" onchange="alCambiarCantidadFila(this)" oninput="alCambiarCantidadFila(this)" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-bold text-emerald-900 outline-none transition-colors">
-          </td>
-          <td class="p-0.5">
-            <input type="number" step="1" min="1" oninput="validarFila(this.closest('tr')); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-semibold text-slate-800 outline-none transition-colors">
-          </td>
-          <td class="p-0.5">
-            <input type="number" step="1" min="1" oninput="validarFila(this.closest('tr')); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 font-semibold text-slate-800 outline-none transition-colors">
-          </td>
-
-          <td class="p-0.5">
-            <select 
-              onkeydown="manejarTeclaVeta(event, this)"
-              title="Presione 1 o 0 (Supr/Retroceso para borrar)"
-              class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/70 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded cursor-pointer font-bold text-slate-800 outline-none appearance-none">
-              <option value="" selected></option>
-              <option value="1">1</option>
-              <option value="0">0</option>
+            <select onkeydown="manejarTeclaVeta(event, this)" class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/70 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded cursor-pointer font-bold text-slate-800 outline-none appearance-none">
+              <option value="" selected></option><option value="1">1</option><option value="0">0</option>
             </select>
           </td>
-
           <td class="p-0.5">${crearSelectCanto()}</td>
           <td class="p-0.5">${crearSelectCanto()}</td>
           <td class="p-0.5">${crearSelectCanto()}</td>
           <td class="p-0.5">${crearSelectCanto()}</td>
-
-          <td class="p-0.5">
-            <input type="number" min="0" onchange="actualizarTotales(); validarFila(this.closest('tr'))" oninput="actualizarTotales(); validarFila(this.closest('tr'))" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-semibold outline-none transition-colors">
-          </td>
-          <td class="p-0.5">
-            ${crearSelectLado('perf')}
-          </td>
-
-          <td class="p-0.5">
-            ${crearSelectLado('ran')}
-          </td>
-          <td class="p-0.5">
-            <input type="number" step="0.5" oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-xs text-slate-700 outline-none transition-colors">
-          </td>
-          <td class="p-0.5">
-            <input type="number" step="0.5" oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-xs text-slate-700 outline-none transition-colors">
-          </td>
-          <td class="p-0.5">
-            <input type="number" step="0.5" oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-xs text-slate-700 outline-none transition-colors">
-          </td>
-
-          <td class="p-0.5">
-            <input type="text" data-auto-desc1="false" oninput="this.dataset.autoDesc1 = 'false'" class="nav-cell w-full text-left px-2 bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-xs text-slate-800 font-medium outline-none">
-          </td>
-          <td class="p-0.5">
-            <input type="text" class="nav-cell w-full text-left px-2 bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-xs text-slate-800 font-medium outline-none">
+          <td class="p-0.5"><input type="number" min="0" onchange="actualizarTotales(); validarFila(this.closest('tr'))" oninput="actualizarTotales(); validarFila(this.closest('tr'))" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-semibold outline-none"></td>
+          <td class="p-0.5">${crearSelectLado('perf')}</td>
+          <td class="p-0.5">${crearSelectLado('ran')}</td>
+          <td class="p-0.5"><input type="number" step="0.5" oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
+          <td class="p-0.5"><input type="number" step="0.5" oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
+          <td class="p-0.5"><input type="number" step="0.5" oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
+          <td class="p-0.5"><input type="text" data-auto-desc1="false" oninput="this.dataset.autoDesc1 = 'false'" class="nav-cell w-full text-left px-2 bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-medium outline-none"></td>
+          <td class="p-0.5"><input type="text" class="nav-cell w-full text-left px-2 bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-medium outline-none"></td>
+          <td class="p-0.5 text-center no-print">
+            <button type="button" onclick="abrirModal3D(this.closest('tr'))" title="Ver pieza en 3D" class="px-2 py-1 rounded bg-slate-800 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer transition-colors">
+              <i class="fa-solid fa-cube"></i>
+            </button>
           </td>
         </tr>
       `;
     }
 
     function manejarTeclaVeta(event, selectEl) {
-      if (event.key === '1') {
-        event.preventDefault();
-        selectEl.value = '1';
-      } else if (event.key === '0') {
-        event.preventDefault();
-        selectEl.value = '0';
-      } else if (event.key === 'Backspace' || event.key === 'Delete' || event.key === ' ') {
-        event.preventDefault();
-        selectEl.value = '';
-      }
+      if (coincideAtajo(event, 'vetaUno')) { event.preventDefault(); selectEl.value = '1'; }
+      else if (coincideAtajo(event, 'vetaCero')) { event.preventDefault(); selectEl.value = '0'; }
+      else if (coincideAtajo(event, 'borrarCelda') || event.key === 'Backspace' || event.key === ' ') { event.preventDefault(); selectEl.value = ''; }
     }
 
     function crearSelectCanto() {
       return `
-        <select 
-          data-tipo="canto"
-          onchange="aplicarEstiloCanto(this); validarFila(this.closest('tr')); actualizarTotales()" 
-          onkeydown="manejarTeclaCanto(event, this)"
-          title="Presione D (DELGADO), G (GRUESO) o Supr/Retroceso para borrar"
-          class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/70 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded cursor-pointer font-semibold text-xs uppercase outline-none appearance-none">
+        <select data-tipo="canto" onchange="aplicarEstiloCanto(this); validarFila(this.closest('tr')); actualizarTotales()" onkeydown="manejarTeclaCanto(event, this)" class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/70 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded cursor-pointer font-semibold uppercase outline-none appearance-none">
           <option value="" selected></option>
           <option value="DELGADO" class="text-emerald-700 font-semibold">DELGADO</option>
           <option value="GRUESO" class="text-orange-600 font-semibold">GRUESO</option>
@@ -1077,58 +1326,39 @@
     }
 
     function manejarTeclaCanto(event, selectEl) {
-      const tecla = event.key.toUpperCase();
-      if (tecla === 'D') {
-        event.preventDefault();
-        selectEl.value = 'DELGADO';
-        aplicarEstiloCanto(selectEl);
-        validarFila(selectEl.closest('tr'));
-        actualizarTotales();
-      } else if (tecla === 'G') {
-        event.preventDefault();
-        selectEl.value = 'GRUESO';
-        aplicarEstiloCanto(selectEl);
-        validarFila(selectEl.closest('tr'));
-        actualizarTotales();
-      } else if (event.key === 'Backspace' || event.key === 'Delete' || event.key === ' ') {
-        event.preventDefault();
-        vaciarCasillero(selectEl);
+      if (coincideAtajo(event, 'cantoDelgado')) {
+        event.preventDefault(); selectEl.value = 'DELGADO'; aplicarEstiloCanto(selectEl); validarFila(selectEl.closest('tr')); actualizarTotales();
+      } else if (coincideAtajo(event, 'cantoGrueso')) {
+        event.preventDefault(); selectEl.value = 'GRUESO'; aplicarEstiloCanto(selectEl); validarFila(selectEl.closest('tr')); actualizarTotales();
+      } else if (coincideAtajo(event, 'borrarCelda') || event.key === 'Backspace' || event.key === ' ') {
+        event.preventDefault(); vaciarCasillero(selectEl);
       }
     }
 
     function aplicarEstiloCanto(selectEl) {
       selectEl.classList.remove('text-emerald-700', 'text-orange-600', 'bg-emerald-50/40', 'bg-orange-50/40');
-      if (selectEl.value === 'DELGADO') {
-        selectEl.classList.add('text-emerald-700', 'bg-emerald-50/40');
-      } else if (selectEl.value === 'GRUESO') {
-        selectEl.classList.add('text-orange-600', 'bg-orange-50/40');
-      }
+      if (selectEl.value === 'DELGADO') selectEl.classList.add('text-emerald-700', 'bg-emerald-50/40');
+      else if (selectEl.value === 'GRUESO') selectEl.classList.add('text-orange-600', 'bg-orange-50/40');
     }
 
     function crearSelectLado(tipo) {
-      const extraValidacion = tipo === 'ran' ? 'validarPrioridadRanuraGlobal();' : '';
+      const extra = tipo === 'ran' ? 'validarPrioridadRanuraGlobal();' : '';
       return `
-        <select onchange="validarFila(this.closest('tr')); ${extraValidacion} actualizarTotales()" class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded text-xs font-semibold text-slate-800 outline-none appearance-none cursor-pointer transition-colors">
-          <option value="" selected></option>
-          <option value="L1">L1</option>
-          <option value="L2">L2</option>
-          <option value="A1">A1</option>
-          <option value="A2">A2</option>
+        <select onchange="validarFila(this.closest('tr')); ${extra} actualizarTotales()" class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded font-semibold text-slate-800 outline-none appearance-none cursor-pointer transition-colors">
+          <option value="" selected></option><option value="L1">L1</option><option value="L2">L2</option><option value="A1">A1</option><option value="A2">A2</option>
         </select>
       `;
     }
 
     function agregarFila(enfocar = false) {
       const tbody = document.getElementById('tabla-body');
-      const numNuevaFila = tbody.querySelectorAll('tr').length + 1;
-      tbody.insertAdjacentHTML('beforeend', crearFilaHTML(numNuevaFila));
-      const ultimaFila = tbody.lastElementChild;
-      autocompletarVetaDesdeArriba(ultimaFila);
+      tbody.insertAdjacentHTML('beforeend', crearFilaHTML(tbody.querySelectorAll('tr').length + 1));
+      const ultima = tbody.lastElementChild;
+      autocompletarVetaDesdeArriba(ultima);
       actualizarTotales();
-
       if (enfocar) {
-        const primerCasillero = ultimaFila.querySelector('.nav-cell');
-        if (primerCasillero) primerCasillero.focus();
+        const c = ultima.querySelector('.nav-cell');
+        if (c) c.focus();
       }
     }
 
@@ -1137,123 +1367,385 @@
       tbody.innerHTML = '';
       document.getElementById('prioridad-ranura-global').value = '';
       document.getElementById('alerta-exportacion').classList.add('hidden');
-      for (let i = 0; i < 8; i++) {
-        agregarFila(false);
-      }
+      for (let i = 0; i < 8; i++) agregarFila(false);
       validarPrioridadRanuraGlobal();
       actualizarTotales();
-      const primerCasillero = tbody.querySelector('.nav-cell');
-      if (primerCasillero) primerCasillero.focus();
+      const primer = tbody.querySelector('.nav-cell');
+      if (primer) primer.focus();
     }
 
     function actualizarTotales() {
       const filas = document.querySelectorAll('#tabla-body tr');
-      let totalPiezas = 0;
-      let filasActivas = 0;
-      let totalMmCantoDelgado = 0;
-      let totalMmCantoGrueso = 0;
-      let totalPerforaciones = 0;
-      let piezasConPerforacion = 0;
-      let totalMilimetrosRanura = 0;
-      let piezasConRanura = 0;
+      let totalPiezas = 0, filasActivas = 0, mmDelgado = 0, mmGrueso = 0, totalPerf = 0, piezasPerf = 0, mmRanura = 0, piezasRan = 0;
 
       filas.forEach(fila => {
-        const inputCant = fila.querySelector('td:nth-child(2) input');
-        const inputLargo = fila.querySelector('td:nth-child(3) input');
-        const inputAncho = fila.querySelector('td:nth-child(4) input');
-
+        const cant = parseInt(fila.querySelector('td:nth-child(2) input')?.value) || 0;
+        const largo = parseFloat(fila.querySelector('td:nth-child(3) input')?.value) || 0;
+        const ancho = parseFloat(fila.querySelector('td:nth-child(4) input')?.value) || 0;
         const cL1 = fila.querySelector('td:nth-child(6) select')?.value || '';
         const cL2 = fila.querySelector('td:nth-child(7) select')?.value || '';
         const cA1 = fila.querySelector('td:nth-child(8) select')?.value || '';
         const cA2 = fila.querySelector('td:nth-child(9) select')?.value || '';
+        const cantPerf = parseInt(fila.querySelector('td:nth-child(10) input')?.value) || 0;
+        const ladoPerf = fila.querySelector('td:nth-child(11) select')?.value || '';
+        const ladoRan = fila.querySelector('td:nth-child(12) select')?.value || '';
 
-        const inputPerfCant = fila.querySelector('td:nth-child(10) input');
-        const selectPerfLado = fila.querySelector('td:nth-child(11) select');
-        const selectRanLado = fila.querySelector('td:nth-child(12) select');
-
-        const cantPiezas = inputCant && parseInt(inputCant.value) > 0 ? parseInt(inputCant.value) : 0;
-        const largo = inputLargo && parseFloat(inputLargo.value) > 0 ? parseFloat(inputLargo.value) : 0;
-        const ancho = inputAncho && parseFloat(inputAncho.value) > 0 ? parseFloat(inputAncho.value) : 0;
-
-        if (cantPiezas > 0) {
-          totalPiezas += cantPiezas;
+        if (cant > 0) {
+          totalPiezas += cant;
           filasActivas++;
-
-          const ladosCanto = [
-            { tipo: cL1, medida: largo },
-            { tipo: cL2, medida: largo },
-            { tipo: cA1, medida: ancho },
-            { tipo: cA2, medida: ancho }
-          ];
-
-          ladosCanto.forEach(item => {
-            if (item.tipo === 'DELGADO') {
-              totalMmCantoDelgado += cantPiezas * item.medida;
-            } else if (item.tipo === 'GRUESO') {
-              totalMmCantoGrueso += cantPiezas * item.medida;
-            }
+          [
+            { tipo: cL1, m: largo }, { tipo: cL2, m: largo },
+            { tipo: cA1, m: ancho }, { tipo: cA2, m: ancho }
+          ].forEach(it => {
+            if (it.tipo === 'DELGADO') mmDelgado += cant * it.m;
+            if (it.tipo === 'GRUESO') mmGrueso += cant * it.m;
           });
-        }
-
-        const cantPerfFila = inputPerfCant && parseInt(inputPerfCant.value) > 0 ? parseInt(inputPerfCant.value) : 0;
-        const tienePerf = cantPerfFila > 0 || (selectPerfLado && selectPerfLado.value !== '');
-        if (cantPiezas > 0 && tienePerf) {
-          piezasConPerforacion += cantPiezas;
-        }
-        if (cantPiezas > 0 && cantPerfFila > 0) {
-          totalPerforaciones += (cantPiezas * cantPerfFila);
-        }
-
-        const ladoRan = selectRanLado ? selectRanLado.value : '';
-        if (cantPiezas > 0 && ladoRan !== '') {
-          piezasConRanura += cantPiezas;
-          let medidaRanuraMm = 0;
-
-          if (ladoRan === 'L1' || ladoRan === 'L2') {
-            medidaRanuraMm = largo;
-          } else if (ladoRan === 'A1' || ladoRan === 'A2') {
-            medidaRanuraMm = ancho;
+          if (cantPerf > 0 || ladoPerf) piezasPerf += cant;
+          if (cantPerf > 0) totalPerf += cant * cantPerf;
+          if (ladoRan) {
+            piezasRan += cant;
+            mmRanura += cant * ((ladoRan === 'L1' || ladoRan === 'L2') ? largo : ancho);
           }
-
-          totalMilimetrosRanura += (cantPiezas * medidaRanuraMm);
         }
       });
-
-      const netoDelgadoM = totalMmCantoDelgado / 1000;
-      const netoGruesoM = totalMmCantoGrueso / 1000;
-      const totalDelgadoConMerma = (netoDelgadoM * FACTOR_MERMA_CANTO).toFixed(2);
-      const totalGruesoConMerma = (netoGruesoM * FACTOR_MERMA_CANTO).toFixed(2);
-      const totalMetrosRanura = (totalMilimetrosRanura / 1000).toFixed(2);
 
       document.getElementById('total-filas').textContent = filas.length;
       document.getElementById('filas-activas').textContent = filasActivas;
       document.getElementById('total-piezas').textContent = totalPiezas;
-
-      document.getElementById('canto-delgado-neto').textContent = netoDelgadoM.toFixed(2);
-      document.getElementById('total-canto-delgado').textContent = totalDelgadoConMerma;
-      document.getElementById('canto-grueso-neto').textContent = netoGruesoM.toFixed(2);
-      document.getElementById('total-canto-grueso').textContent = totalGruesoConMerma;
-
-      document.getElementById('total-perforaciones').textContent = totalPerforaciones;
-      document.getElementById('piezas-con-perforacion').textContent = piezasConPerforacion;
-      document.getElementById('total-metros-ranura').textContent = totalMetrosRanura;
-      document.getElementById('piezas-con-ranura').textContent = piezasConRanura;
-
+      document.getElementById('canto-delgado-neto').textContent = (mmDelgado / 1000).toFixed(2);
+      document.getElementById('total-canto-delgado').textContent = ((mmDelgado / 1000) * FACTOR_MERMA_CANTO).toFixed(2);
+      document.getElementById('canto-grueso-neto').textContent = (mmGrueso / 1000).toFixed(2);
+      document.getElementById('total-canto-grueso').textContent = ((mmGrueso / 1000) * FACTOR_MERMA_CANTO).toFixed(2);
+      document.getElementById('total-perforaciones').textContent = totalPerf;
+      document.getElementById('piezas-con-perforacion').textContent = piezasPerf;
+      document.getElementById('total-metros-ranura').textContent = (mmRanura / 1000).toFixed(2);
+      document.getElementById('piezas-con-ranura').textContent = piezasRan;
       validarPrioridadRanuraGlobal();
+    }
+
+    /* ================= VISTA 3D REALISTA ================= */
+    function regenerarTexturaMadera() {
+      const tono = document.getElementById('m3d-tono')?.value || 'roble';
+      const pal = PALETAS_MADERA[tono] || PALETAS_MADERA.roble;
+      const off = document.createElement('canvas');
+      off.width = 512;
+      off.height = 512;
+      const octx = off.getContext('2d');
+
+      octx.fillStyle = pal.base;
+      octx.fillRect(0, 0, 512, 512);
+
+      // Fibra orgánica ondulada
+      for (let y = 0; y < 512; y += 2) {
+        const onda = Math.sin(y * 0.045) * 14 + Math.cos(y * 0.017) * 9;
+        octx.strokeStyle = (y % 6 === 0) ? `${pal.oscuro}44` : `${pal.claro}2e`;
+        octx.lineWidth = 1.6;
+        octx.beginPath();
+        for (let x = 0; x <= 512; x += 32) {
+          const py = y + Math.sin((x + onda) * 0.025) * 3.2;
+          if (x === 0) octx.moveTo(x, py);
+          else octx.lineTo(x, py);
+        }
+        octx.stroke();
+      }
+
+      // Micro-poros de madera
+      for (let i = 0; i < 650; i++) {
+        const px = (i * 73) % 512;
+        const py = (i * 137) % 512;
+        octx.fillStyle = `${pal.poro}33`;
+        octx.fillRect(px, py, 14, 1);
+      }
+
+      // Nudo sutil
+      octx.save();
+      octx.translate(340, 195);
+      octx.scale(1.8, 0.55);
+      for (let r = 8; r <= 26; r += 6) {
+        octx.beginPath();
+        octx.arc(0, 0, r, 0, Math.PI * 2);
+        octx.strokeStyle = `${pal.oscuro}35`;
+        octx.lineWidth = 1.4;
+        octx.stroke();
+      }
+      octx.restore();
+
+      texturaMaderaCanvas = off;
+    }
+
+    function abrirModal3D(fila) {
+      if (!fila) return;
+      filaActiva3D = fila;
+      const num = fila.querySelector('td:first-child')?.textContent || '';
+      const desc1 = fila.querySelector('td:nth-child(16) input')?.value.trim() || 'Sin descripción';
+      document.getElementById('titulo-modal-3d').textContent = `Vista 3D · Fila #${num} — ${desc1}`;
+
+      document.getElementById('m3d-ran-lado').value = fila.querySelector('td:nth-child(12) select')?.value || '';
+      document.getElementById('m3d-ran-dist').value = fila.querySelector('td:nth-child(13) input')?.value || '';
+      document.getElementById('m3d-ran-prof').value = fila.querySelector('td:nth-child(14) input')?.value || '';
+      document.getElementById('m3d-ran-es').value = fila.querySelector('td:nth-child(15) input')?.value || '';
+
+      resetRotacion3D();
+      document.getElementById('modal-3d').classList.remove('hidden');
+      dibujarPieza3D();
+    }
+
+    function cerrarModal3D() {
+      document.getElementById('modal-3d').classList.add('hidden');
+      filaActiva3D = null;
+    }
+
+    function setCamara3D(modo) {
+      if (modo === 'iso') { rotX3D = 0.96; rotZ3D = -0.62; }
+      if (modo === 'top') { rotX3D = 0.04; rotZ3D = 0; }
+      if (modo === 'bottom') { rotX3D = Math.PI - 0.04; rotZ3D = 0; }
+      dibujarPieza3D();
+    }
+
+    function resetRotacion3D() {
+      rotX3D = 0.96;
+      rotZ3D = -0.62;
+      zoom3D = 1.0;
+      dibujarPieza3D();
+    }
+
+    function aplicarRanuraDesdeModal3D() {
+      if (!filaActiva3D) return;
+      filaActiva3D.querySelector('td:nth-child(12) select').value = document.getElementById('m3d-ran-lado').value;
+      filaActiva3D.querySelector('td:nth-child(13) input').value = document.getElementById('m3d-ran-dist').value;
+      filaActiva3D.querySelector('td:nth-child(14) input').value = document.getElementById('m3d-ran-prof').value;
+      filaActiva3D.querySelector('td:nth-child(15) input').value = document.getElementById('m3d-ran-es').value;
+
+      validarFila(filaActiva3D);
+      validarPrioridadRanuraGlobal();
+      actualizarTotales();
+      cerrarModal3D();
+    }
+
+    function initInteraccion3D() {
+      const canvas = document.getElementById('canvas-3d-pieza');
+      if (!canvas) return;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        arrastrando3D = true;
+        ultimoMouse3D = { x: e.clientX, y: e.clientY };
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!arrastrando3D) return;
+        rotZ3D += (e.clientX - ultimoMouse3D.x) * 0.01;
+        rotX3D = Math.max(0.04, Math.min(Math.PI - 0.04, rotX3D + (e.clientY - ultimoMouse3D.y) * 0.01));
+        ultimoMouse3D = { x: e.clientX, y: e.clientY };
+        dibujarPieza3D();
+      });
+      canvas.addEventListener('pointerup', () => { arrastrando3D = false; });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        zoom3D = Math.max(0.6, Math.min(1.85, zoom3D - e.deltaY * 0.001));
+        dibujarPieza3D();
+      }, { passive: false });
+    }
+
+    function proyectar3D(x, y, z, cx, cy, escala) {
+      const cosZ = Math.cos(rotZ3D), sinZ = Math.sin(rotZ3D);
+      const x1 = x * cosZ - y * sinZ;
+      const y1 = x * sinZ + y * cosZ;
+      const cosX = Math.cos(rotX3D), sinX = Math.sin(rotX3D);
+      const y2 = y1 * cosX - z * sinX;
+      const z2 = y1 * sinX + z * cosX;
+      return { x: cx + x1 * escala, y: cy - z2 * escala, profundidad: y2 };
+    }
+
+    function dibujarPoligono(ctx, pts, fill, stroke = 'rgba(15,23,42,0.75)', lw = 1.4) {
+      ctx.beginPath();
+      pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      }
+    }
+
+    function dibujarPieza3D() {
+      const canvas = document.getElementById('canvas-3d-pieza');
+      if (!canvas || !filaActiva3D) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Fondo sutil de taller
+      const bg = ctx.createRadialGradient(canvas.width * 0.5, canvas.height * 0.42, 40, canvas.width * 0.5, canvas.height * 0.5, 480);
+      bg.addColorStop(0, '#1e293b');
+      bg.addColorStop(1, '#020617');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (!texturaMaderaCanvas) regenerarTexturaMadera();
+      const tono = document.getElementById('m3d-tono')?.value || 'roble';
+      const pal = PALETAS_MADERA[tono] || PALETAS_MADERA.roble;
+
+      const largo = Math.max(100, parseFloat(filaActiva3D.querySelector('td:nth-child(3) input')?.value) || 600);
+      const ancho = Math.max(80, parseFloat(filaActiva3D.querySelector('td:nth-child(4) input')?.value) || 350);
+      const espesor = Math.max(8, parseFloat(document.getElementById('tablero-espesor')?.value) || 18);
+      const veta = filaActiva3D.querySelector('td:nth-child(5) select')?.value || '';
+
+      const cantos = {
+        L1: filaActiva3D.querySelector('td:nth-child(6) select')?.value || '',
+        L2: filaActiva3D.querySelector('td:nth-child(7) select')?.value || '',
+        A1: filaActiva3D.querySelector('td:nth-child(8) select')?.value || '',
+        A2: filaActiva3D.querySelector('td:nth-child(9) select')?.value || ''
+      };
+
+      const perfCant = Math.max(0, parseInt(filaActiva3D.querySelector('td:nth-child(10) input')?.value) || 0);
+      const perfLado = filaActiva3D.querySelector('td:nth-child(11) select')?.value || '';
+      const ranLado = document.getElementById('m3d-ran-lado').value;
+      const ranDist = parseFloat(document.getElementById('m3d-ran-dist').value) || 0;
+      const ranProf = parseFloat(document.getElementById('m3d-ran-prof').value) || 0;
+      const ranEs = parseFloat(document.getElementById('m3d-ran-es').value) || 0;
+      const mostrarCotas = document.getElementById('m3d-mostrar-cotas')?.checked ?? true;
+
+      const escala = (Math.min(canvas.width, canvas.height) * 0.48 * zoom3D) / Math.max(largo, ancho);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2 + 22;
+      const L = largo / 2, A = ancho / 2, E = Math.max(22, espesor * 2.4);
+
+      const estiloCanto = (tipo) => {
+        if (tipo === 'GRUESO') return 'rgba(249,115,22,0.92)';
+        if (tipo === 'DELGADO') return 'rgba(16,185,129,0.90)';
+        return pal.oscuro;
+      };
+
+      // Sombra proyectada
+      const sombra = [[-L, -A, -E - 14], [L, -A, -E - 14], [L, A, -E - 14], [-L, A, -E - 14]].map(([x, y, z]) => proyectar3D(x, y, z, cx + 10, cy + 16, escala));
+      dibujarPoligono(ctx, sombra, 'rgba(0,0,0,0.42)', null);
+
+      // Caras laterales y base
+      [
+        { pts: [[-L, -A, -E], [L, -A, -E], [L, A, -E], [-L, A, -E]], fill: '#332215' },
+        { pts: [[-L, -A, -E], [L, -A, -E], [L, -A, 0], [-L, -A, 0]], fill: estiloCanto(cantos.L1) },
+        { pts: [[-L, A, -E], [L, A, -E], [L, A, 0], [-L, A, 0]], fill: estiloCanto(cantos.L2) },
+        { pts: [[-L, -A, -E], [-L, A, -E], [-L, A, 0], [-L, -A, 0]], fill: estiloCanto(cantos.A1) },
+        { pts: [[L, -A, -E], [L, A, -E], [L, A, 0], [L, -A, 0]], fill: estiloCanto(cantos.A2) }
+      ].forEach(c => dibujarPoligono(ctx, c.pts.map(([x, y, z]) => proyectar3D(x, y, z, cx, cy, escala)), c.fill));
+
+      // Cara superior con textura de madera real + vetas siempre referenciadas al LARGO (1) y ANCHO (0)
+      const supPts = [[-L, -A, 0], [L, -A, 0], [L, A, 0], [-L, A, 0]].map(([x, y, z]) => proyectar3D(x, y, z, cx, cy, escala));
+      ctx.save();
+      ctx.beginPath();
+      supPts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.closePath();
+      ctx.clip();
+
+      const minX = Math.min(...supPts.map(p => p.x)), maxX = Math.max(...supPts.map(p => p.x));
+      const minY = Math.min(...supPts.map(p => p.y)), maxY = Math.max(...supPts.map(p => p.y));
+      const pat = ctx.createPattern(texturaMaderaCanvas, 'repeat');
+      ctx.fillStyle = pat;
+      ctx.fillRect(minX - 20, minY - 20, maxX - minX + 40, maxY - minY + 40);
+
+      // Iluminación diagonal suave
+      const luz = ctx.createLinearGradient(minX, minY, maxX, maxY);
+      luz.addColorStop(0, 'rgba(255,255,255,0.18)');
+      luz.addColorStop(0.55, 'rgba(255,255,255,0.02)');
+      luz.addColorStop(1, 'rgba(15,23,42,0.22)');
+      ctx.fillStyle = luz;
+      ctx.fillRect(minX - 20, minY - 20, maxX - minX + 40, maxY - minY + 40);
+
+      // Vetas marcadas estrictamente según LARGO (1) o ANCHO (0)
+      if (veta !== '') {
+        ctx.strokeStyle = veta === '1' ? 'rgba(41,24,10,0.48)' : 'rgba(15,23,42,0.42)';
+        ctx.lineWidth = 1.4;
+        const pasos = 14;
+        for (let i = 1; i < pasos; i++) {
+          const t = (i / pasos) * 2 - 1;
+          const p1 = veta === '1' ? proyectar3D(-L + 6, t * (A - 6), 0.5, cx, cy, escala) : proyectar3D(t * (L - 6), -A + 6, 0.5, cx, cy, escala);
+          const p2 = veta === '1' ? proyectar3D(L - 6, t * (A - 6), 0.5, cx, cy, escala) : proyectar3D(t * (L - 6), A - 6, 0.5, cx, cy, escala);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+      dibujarPoligono(ctx, supPts, 'rgba(0,0,0,0)', 'rgba(255,255,255,0.45)', 1.5);
+
+      // Ranura 3D con fondo oscuro de profundidad
+      if (ranLado) {
+        const offset = Math.max(6, Math.min(ranDist || 12, (ranLado === 'L1' || ranLado === 'L2') ? ancho - 10 : largo - 10));
+        const grosorR = Math.max(4, (ranEs || 4) * 1.5);
+        let ptsRan = [];
+        if (ranLado === 'L1') { const y0 = -A + offset; ptsRan = [[-L, y0, 1], [L, y0, 1], [L, y0 + grosorR, 1], [-L, y0 + grosorR, 1]]; }
+        else if (ranLado === 'L2') { const y0 = A - offset; ptsRan = [[-L, y0 - grosorR, 1], [L, y0 - grosorR, 1], [L, y0, 1], [-L, y0, 1]]; }
+        else if (ranLado === 'A1') { const x0 = -L + offset; ptsRan = [[x0, -A, 1], [x0 + grosorR, -A, 1], [x0 + grosorR, A, 1], [x0, A, 1]]; }
+        else { const x0 = L - offset; ptsRan = [[x0 - grosorR, -A, 1], [x0, -A, 1], [x0, A, 1], [x0 - grosorR, A, 1]]; }
+        dibujarPoligono(ctx, ptsRan.map(([x, y, z]) => proyectar3D(x, y, z, cx, cy, escala)), '#facc15', '#78350f', 1.5);
+      }
+
+      // Perforaciones 3D con bisel
+      if (perfCant > 0 && perfLado) {
+        for (let i = 1; i <= perfCant; i++) {
+          const frac = i / (perfCant + 1);
+          let px = 0, py = 0;
+          if (perfLado === 'L1') { px = -L + frac * largo; py = -A + 16; }
+          else if (perfLado === 'L2') { px = -L + frac * largo; py = A - 16; }
+          else if (perfLado === 'A1') { px = -L + 16; py = -A + frac * ancho; }
+          else { px = L - 16; py = -A + frac * ancho; }
+          const p = proyectar3D(px, py, 1.5, cx, cy, escala);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(4, 6 * zoom3D), 0, Math.PI * 2);
+          ctx.fillStyle = '#0f172a';
+          ctx.fill();
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.stroke();
+        }
+      }
+
+      // Cotas y medidas en los 4 lados (fuera de la placa para no tapar la veta)
+      if (mostrarCotas) {
+        const cotas = [
+          { txt: `L1: ${Math.round(largo)} mm${cantos.L1 ? ' · ' + cantos.L1 : ''}`, pos: [0, -A - 42, 0] },
+          { txt: `L2: ${Math.round(largo)} mm${cantos.L2 ? ' · ' + cantos.L2 : ''}`, pos: [0, A + 42, 0] },
+          { txt: `A1: ${Math.round(ancho)} mm${cantos.A1 ? ' · ' + cantos.A1 : ''}`, pos: [-L - 54, 0, 0] },
+          { txt: `A2: ${Math.round(ancho)} mm${cantos.A2 ? ' · ' + cantos.A2 : ''}`, pos: [L + 54, 0, 0] }
+        ];
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        cotas.forEach(c => {
+          const pt = proyectar3D(c.pos[0], c.pos[1], c.pos[2], cx, cy, escala);
+          const w = ctx.measureText(c.txt).width + 14;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.fillRect(pt.x - w / 2, pt.y - 11, w, 22);
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(pt.x - w / 2, pt.y - 11, w, 22);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(c.txt, pt.x, pt.y);
+        });
+      }
+
+      const textoVeta = veta === '1'
+        ? 'Sí (1 - Paralela al LARGO)'
+        : veta === '0'
+          ? 'No (0 - Transversal al LARGO / en ANCHO)'
+          : 'Sin definir';
+
+      document.getElementById('m3d-resumen').innerHTML = `
+        <div><strong>Medidas:</strong> ${largo} × ${ancho} × ${espesor} mm</div>
+        <div><strong>Veta:</strong> ${textoVeta}</div>
+        <div><strong>Perforación:</strong> ${perfCant > 0 ? `${perfCant} en ${perfLado || 'sin lado'}` : 'No'}</div>
+        <div><strong>Ranura:</strong> ${ranLado ? `${ranLado} · Dist ${ranDist || '-'} · Prof ${ranProf || '-'} · Esp ${ranEs || '-'}` : 'No'}</div>
+      `;
     }
 
     function mostrarBannerEstado(tipo, texto) {
       const banner = document.getElementById('alerta-exportacion');
       const icono = document.getElementById('icono-alerta-exportacion');
       const msg = document.getElementById('mensaje-alerta-exportacion');
-
-      banner.classList.remove(
-        'hidden',
-        'bg-rose-50', 'border-rose-300', 'text-rose-800',
-        'bg-emerald-50', 'border-emerald-300', 'text-emerald-800'
-      );
+      banner.classList.remove('hidden', 'bg-rose-50', 'border-rose-300', 'text-rose-800', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
       icono.classList.remove('fa-triangle-exclamation', 'text-rose-600', 'fa-circle-check', 'text-emerald-600');
-
       if (tipo === 'ok') {
         banner.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
         icono.classList.add('fa-circle-check', 'text-emerald-600');
@@ -1268,20 +1760,11 @@
       const vent = document.getElementById('ventana-copiado');
       const caja = document.getElementById('caja-ventana-copiado');
       if (!vent || vent.classList.contains('hidden')) return;
-
-      if (caja) {
-        caja.classList.remove('ventana-cute-anim');
-        caja.classList.add('ventana-cute-salida');
-      }
-
-      if (temporizadorOcultarVentana) {
-        clearTimeout(temporizadorOcultarVentana);
-      }
+      if (caja) { caja.classList.remove('ventana-cute-anim'); caja.classList.add('ventana-cute-salida'); }
+      if (temporizadorOcultarVentana) clearTimeout(temporizadorOcultarVentana);
       temporizadorOcultarVentana = setTimeout(() => {
         vent.classList.add('hidden');
-        if (caja) {
-          caja.classList.remove('ventana-cute-salida');
-        }
+        if (caja) caja.classList.remove('ventana-cute-salida');
       }, 240);
     }
 
@@ -1293,198 +1776,77 @@
       if (!vent || !texto) return;
 
       const mensajes = [
-        {
-          titulo: '¡Ya lo tienes copiadito!',
-          cuerpo: `Guardé ${cantidadFilas} ${cantidadFilas === 1 ? 'pieza lista' : 'piezas listas'} para que pases directo a cortar sin complicaciones.`
-        },
-        {
-          titulo: '¡Todo listo para el taller!',
-          cuerpo: `Se copiaron ${cantidadFilas} ${cantidadFilas === 1 ? 'fila' : 'filas'} con cariño y orden para que sigas avanzando súper rápido.`
-        },
-        {
-          titulo: '¡Qué buen ritmo llevas!',
-          cuerpo: `Listo: ${cantidadFilas} ${cantidadFilas === 1 ? 'línea copiada' : 'líneas copiadas'} y esperando a que la pegues donde necesites.`
-        }
+        { titulo: '¡Ya lo tienes copiadito!', cuerpo: `Guardé ${cantidadFilas} ${cantidadFilas === 1 ? 'pieza lista' : 'piezas listas'} para que pases directo a cortar sin complicaciones.` },
+        { titulo: '¡Todo listo para el taller!', cuerpo: `Se copiaron ${cantidadFilas} ${cantidadFilas === 1 ? 'fila' : 'filas'} con cariño y orden para que sigas avanzando súper rápido.` },
+        { titulo: '¡Qué buen ritmo llevas!', cuerpo: `Listo: ${cantidadFilas} ${cantidadFilas === 1 ? 'línea copiada' : 'líneas copiadas'} y esperando a que la pegues donde necesites.` }
       ];
       const elegida = mensajes[Math.floor(Math.random() * mensajes.length)];
-
-      if (temporizadorVentanaCopiado) {
-        clearTimeout(temporizadorVentanaCopiado);
-      }
-      if (temporizadorOcultarVentana) {
-        clearTimeout(temporizadorOcultarVentana);
-      }
-
+      if (temporizadorVentanaCopiado) clearTimeout(temporizadorVentanaCopiado);
+      if (temporizadorOcultarVentana) clearTimeout(temporizadorOcultarVentana);
       if (titulo) titulo.textContent = elegida.titulo;
       texto.textContent = elegida.cuerpo;
-
       vent.classList.remove('hidden');
-      if (caja) {
-        caja.classList.remove('ventana-cute-salida', 'ventana-cute-anim');
-        void caja.offsetWidth;
-        caja.classList.add('ventana-cute-anim');
-      }
-
-      temporizadorVentanaCopiado = setTimeout(() => {
-        ocultarVentanaCopiado();
-      }, 3200);
+      if (caja) { caja.classList.remove('ventana-cute-salida', 'ventana-cute-anim'); void caja.offsetWidth; caja.classList.add('ventana-cute-anim'); }
+      temporizadorVentanaCopiado = setTimeout(() => ocultarVentanaCopiado(), 3200);
     }
 
     function copiarTextoConfiable(texto) {
       let copiadoOk = false;
-
       const textarea = document.createElement('textarea');
       textarea.value = texto;
       textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.top = '0';
-      textarea.style.left = '-9999px';
-      textarea.style.opacity = '0';
+      textarea.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0;';
       document.body.appendChild(textarea);
-
-      const seleccionPrevia = document.getSelection();
-      const rangoPrevio = seleccionPrevia && seleccionPrevia.rangeCount > 0
-        ? seleccionPrevia.getRangeAt(0)
-        : null;
-
+      const sel = document.getSelection();
+      const range = sel && sel.rangeCount > 0 ? sel.getRangeAt(0) : null;
       textarea.focus();
       textarea.select();
       textarea.setSelectionRange(0, textarea.value.length);
-
-      try {
-        copiadoOk = document.execCommand('copy');
-      } catch (e) {
-        copiadoOk = false;
-      }
-
+      try { copiadoOk = document.execCommand('copy'); } catch (e) { copiadoOk = false; }
       document.body.removeChild(textarea);
-
-      if (rangoPrevio && seleccionPrevia) {
-        seleccionPrevia.removeAllRanges();
-        seleccionPrevia.addRange(rangoPrevio);
-      }
-
+      if (range && sel) { sel.removeAllRanges(); sel.addRange(range); }
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         navigator.clipboard.writeText(texto).catch(() => {});
-        if (!copiadoOk && window.isSecureContext) {
-          return true;
-        }
+        if (!copiadoOk && window.isSecureContext) return true;
       }
-
       return copiadoOk;
     }
 
-    // Copiar al portapapeles con formato exacto TSV de hoja de cálculo (CRLF + salto de línea final para incluir la última fila)
     function copiarPortapapelesOptiplanning() {
-      const prioridadValida = validarPrioridadRanuraGlobal();
-
-      if (!prioridadValida) {
-        mostrarBannerEstado(
-          'error',
-          'No se puede copiar para Optiplanning: se detectaron ranuras y debes seleccionar "Primero Ranura" o "Primero Canto" en la parte inferior.'
-        );
+      if (!validarPrioridadRanuraGlobal()) {
+        mostrarBannerEstado('error', 'No se puede copiar para Optiplanning: se detectaron ranuras y debes seleccionar "Primero Ranura" o "Primero Canto" en la parte inferior.');
         document.getElementById('prioridad-ranura-global').focus();
         return;
       }
-
       document.getElementById('alerta-exportacion').classList.add('hidden');
 
-      const filaCodigosOptiplanning = [
-        '[P_MINQ]',
-        '[P_LENGTH]',
-        '[P_WIDTH]',
-        '[P_GRAIN]',
-        '[P_EDGE_MAT_UP]',
-        '[P_EGDE_MAT_LO]',
-        '[P_EDGE_MAT_SX]',
-        '[P_EDGE_MAT_DX]',
-        '[P_IDESC]',
-        '[P_IIDESC]'
-      ];
-
-      const filaNombresOptiplanning = [
-        'C. Mínima',
-        'Largura',
-        'Anchura',
-        'Veta',
-        'Mat. Chap. Sup.',
-        'Mat. Chap. Inf.',
-        'Mat. Chap. Izq.',
-        'Mat. Chap. De.',
-        'I Descripción',
-        'II Descripción'
-      ];
-
-      const filas = document.querySelectorAll('#tabla-body tr');
-      const lineas = [
-        filaCodigosOptiplanning.join('\t'),
-        filaNombresOptiplanning.join('\t')
-      ];
+      const filaCodigosOptiplanning = ['[P_MINQ]', '[P_LENGTH]', '[P_WIDTH]', '[P_GRAIN]', '[P_EDGE_MAT_UP]', '[P_EGDE_MAT_LO]', '[P_EDGE_MAT_SX]', '[P_EDGE_MAT_DX]', '[P_IDESC]', '[P_IIDESC]'];
+      const filaNombresOptiplanning = ['C. Mínima', 'Largura', 'Anchura', 'Veta', 'Mat. Chap. Sup.', 'Mat. Chap. Inf.', 'Mat. Chap. Izq.', 'Mat. Chap. De.', 'I Descripción', 'II Descripción'];
+      const lineas = [filaCodigosOptiplanning.join('\t'), filaNombresOptiplanning.join('\t')];
       let contadorFilas = 0;
 
-      filas.forEach((fila) => {
+      document.querySelectorAll('#tabla-body tr').forEach((fila) => {
         const celdas = fila.querySelectorAll('td');
-        const obtenerValor = (idx) => {
-          const control = celdas[idx]?.querySelector('input, select');
-          return control ? control.value.trim().toUpperCase() : '';
-        };
+        const val = (idx) => celdas[idx]?.querySelector('input, select')?.value.trim().toUpperCase() || '';
+        const cant = val(1), largo = val(2), ancho = val(3);
+        const veta = (cant !== '' && parseInt(cant, 10) > 0) ? val(4) : '';
+        const l1 = val(5), l2 = val(6), a1 = val(7), a2 = val(8);
+        const perfCant = val(9), perfLado = val(10), ranLado = val(11), ranDist = val(12), ranProf = val(13), ranEs = val(14);
+        const desc1 = val(15), desc2 = val(16);
 
-        const cant = obtenerValor(1);
-        const largo = obtenerValor(2);
-        const ancho = obtenerValor(3);
-        const tieneCantidad = cant !== '' && parseInt(cant, 10) > 0;
-        const veta = tieneCantidad ? obtenerValor(4) : '';
-        const l1 = obtenerValor(5);
-        const l2 = obtenerValor(6);
-        const a1 = obtenerValor(7);
-        const a2 = obtenerValor(8);
-        const perfCant = obtenerValor(9);
-        const perfLado = obtenerValor(10);
-        const ranLado = obtenerValor(11);
-        const ranDist = obtenerValor(12);
-        const ranProf = obtenerValor(13);
-        const ranEs = obtenerValor(14);
-        const desc1 = obtenerValor(15);
-        const desc2 = obtenerValor(16);
-
-        const tieneDatos = [
-          cant, largo, ancho, veta, l1, l2, a1, a2,
-          perfCant, perfLado, ranLado, ranDist, ranProf, ranEs, desc1, desc2
-        ].some(v => v !== '');
-
-        if (tieneDatos) {
+        if ([cant, largo, ancho, veta, l1, l2, a1, a2, perfCant, perfLado, ranLado, ranDist, ranProf, ranEs, desc1, desc2].some(v => v !== '')) {
           contadorFilas++;
-          const filaOptiplanning = [
-            cant,
-            largo,
-            ancho,
-            veta,
-            l1,
-            l2,
-            a1,
-            a2,
-            desc1,
-            desc2
-          ];
-          lineas.push(filaOptiplanning.join('\t'));
+          lineas.push([cant, largo, ancho, veta, l1, l2, a1, a2, desc1, desc2].join('\t'));
         }
       });
 
-      // Terminar con \r\n (igual que Calc/Excel al copiar celdas) para que la última fila no quede truncada al pegar
       const textoCopiar = lineas.join('\r\n') + '\r\n';
-      const exito = copiarTextoConfiable(textoCopiar);
-
-      if (!exito) {
-        mostrarBannerEstado(
-          'error',
-          'Tu navegador bloqueó el acceso automático al portapapeles. Permite el portapapeles en el sitio o abre el HTML desde un servidor/GitHub Pages.'
-        );
+      if (!copiarTextoConfiable(textoCopiar)) {
+        mostrarBannerEstado('error', 'Tu navegador bloqueó el acceso automático al portapapeles.');
         return;
       }
-
       mostrarVentanaCopiadoCreativa(contadorFilas);
     }
   </script>
 </body>
 </html>
-```[cite: 4]
