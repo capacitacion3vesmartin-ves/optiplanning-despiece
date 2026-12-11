@@ -8,6 +8,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Three.js (visor 3D) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
@@ -141,9 +143,45 @@
 
     .ventana-cute-anim { animation: popCute 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .ventana-cute-salida { animation: salidaCute 0.25s ease-in forwards; }
+    /* Fondo con destellos a los lados (solo en pantalla). La plantilla conserva su color blanco. */
+    body.fondo-destello {
+      background-color: #d1fae5;
+      background-image:
+        radial-gradient(38rem 32rem at 0% 20%, rgba(52, 211, 153, 0.85), transparent 65%),
+        radial-gradient(34rem 28rem at 100% 12%, rgba(253, 186, 116, 0.85), transparent 65%),
+        radial-gradient(36rem 30rem at 100% 90%, rgba(45, 212, 191, 0.80), transparent 65%),
+        radial-gradient(32rem 28rem at 0% 96%, rgba(253, 224, 71, 0.60), transparent 65%),
+        linear-gradient(135deg, #ecfdf5 0%, #d1fae5 45%, #ffedd5 100%);
+      background-attachment: fixed;
+    }
+    body.fondo-destello::before {
+      content: '';
+      position: fixed;
+      inset: 0 -12%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        linear-gradient(115deg, transparent 0 15%, rgba(255, 255, 255, 0.55) 19%, transparent 24% 100%),
+        linear-gradient(115deg, transparent 0 76%, rgba(255, 255, 255, 0.45) 80%, transparent 85% 100%);
+      animation: destelloLento 16s ease-in-out infinite alternate;
+    }
+    @keyframes destelloLento {
+      from { transform: translateX(-5%); }
+      to { transform: translateX(5%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body.fondo-destello::before { animation: none; }
+    }
+    body.fondo-destello .print-container {
+      box-shadow: 0 18px 60px -18px rgba(4, 120, 87, 0.45), 0 0 0 1px rgba(16, 185, 129, 0.25);
+    }
+    @media print {
+      body.fondo-destello::before { display: none; }
+      body.fondo-destello .print-container { box-shadow: none !important; }
+    }
   </style>
 </head>
-<body class="bg-slate-50 min-h-screen text-slate-700 p-2 sm:p-5">
+<body class="fondo-destello min-h-screen text-slate-700 p-2 sm:p-5">
 
   <!-- Ventanita Cute Auto-Desaparecible al Copiar -->
   <div id="ventana-copiado" class="hidden no-print fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
@@ -163,7 +201,7 @@
 
   <!-- Modal Vista Previa 3D de Pieza -->
   <div id="modal-3d" class="hidden no-print fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5" onclick="if(event.target === this) cerrarModal3D()">
-    <div class="bg-white border border-emerald-200 rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col max-h-[93vh]">
+    <div class="bg-white border border-emerald-200 rounded-2xl shadow-2xl w-full max-w-6xl overflow-hidden flex flex-col max-h-[93vh]">
       <div class="bg-emerald-700 text-white px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-cube text-amber-300"></i>
@@ -181,6 +219,7 @@
               <button type="button" onclick="setCamara3D('iso')" class="px-2.5 py-1 rounded bg-white border border-slate-300 font-semibold hover:bg-emerald-50 cursor-pointer">Iso 3D</button>
               <button type="button" onclick="setCamara3D('top')" class="px-2.5 py-1 rounded bg-white border border-slate-300 font-semibold hover:bg-emerald-50 cursor-pointer">Superior</button>
               <button type="button" onclick="setCamara3D('bottom')" class="px-2.5 py-1 rounded bg-white border border-slate-300 font-semibold hover:bg-emerald-50 cursor-pointer">Inferior</button>
+              <button type="button" onclick="setCamara3D('corte45')" class="px-2.5 py-1 rounded bg-rose-50 border border-rose-300 text-rose-700 font-semibold hover:bg-rose-100 cursor-pointer"><i class="fa-solid fa-scissors mr-1"></i>Ver corte 45°</button>
               <button type="button" onclick="resetRotacion3D()" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-semibold hover:bg-emerald-700 cursor-pointer">Reset</button>
             </div>
             <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
@@ -189,20 +228,46 @@
             </label>
           </div>
 
-          <canvas id="canvas-3d-pieza" width="820" height="460" class="w-full h-[340px] sm:h-[430px] rounded-xl border border-slate-700 bg-slate-950 cursor-grab active:cursor-grabbing"></canvas>
+          <div class="relative rounded-xl overflow-hidden border border-slate-700" style="background: radial-gradient(ellipse at 50% 30%, #2a3b57 0%, #0f1b2e 60%, #020617 100%);">
+            <canvas id="canvas-3d-pieza" class="block w-full h-[340px] sm:h-[480px] cursor-grab active:cursor-grabbing" style="touch-action:none"></canvas>
+            <div id="m3d-etiquetas" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+            <div id="m3d-aviso" class="hidden absolute inset-0 flex items-center justify-center text-center p-6 text-sm text-slate-200">No se pudo iniciar el visor 3D. Revisa tu conexión a internet (se carga Three.js) y que tu navegador tenga WebGL activo.</div>
+            <div class="absolute bottom-2 left-3 text-[10px] text-slate-400 pointer-events-none">Arrastrar: girar · Rueda: zoom · Shift o clic derecho: mover · Doble clic: vista Iso</div>
+          </div>
 
           <div class="flex flex-wrap gap-3 text-[11px] text-slate-600 bg-emerald-50/60 border border-emerald-200 rounded-lg px-3 py-2">
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Canto Delgado</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-orange-500 inline-block"></span> Canto Grueso</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span> Perforación</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-300 border border-amber-600 inline-block"></span> Ranura</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block border border-rose-500" style="background:linear-gradient(#e2be91 0 22%, #c9a778 22% 78%, #e2be91 78% 100%)"></span> Corte 45° (alma entre melamina)</span>
           </div>
         </div>
 
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between gap-3 text-xs">
           <div class="space-y-3">
             <div class="font-bold text-emerald-900 uppercase tracking-wider border-b border-slate-200 pb-1.5">
-              Colocar / Ajustar Ranura en Pieza
+              Ranura y Corte 45° en Pieza
+            </div>
+            <div class="rounded-lg border border-rose-200 bg-rose-50/50 p-2.5 space-y-2">
+              <label class="flex items-center gap-2 font-bold text-rose-800 cursor-pointer">
+                <input type="checkbox" id="m3d-corte45" onchange="alCambiarCorte45Modal()" class="rounded accent-rose-600">
+                <span>Corte a 45° (inglete)</span>
+              </label>
+              <div id="m3d-c45-opciones" class="space-y-2 transition-opacity">
+                <div>
+                  <span class="block text-slate-600 font-semibold mb-1">Lados con corte</span>
+                  <div class="grid grid-cols-4 gap-1.5"><label class="flex items-center justify-center gap-1 bg-white border border-rose-200 rounded px-1 py-1 font-semibold cursor-pointer"><input type="checkbox" id="m3d-c45-L1" onchange="dibujarPieza3D()" class="accent-rose-600"><span>L1</span></label><label class="flex items-center justify-center gap-1 bg-white border border-rose-200 rounded px-1 py-1 font-semibold cursor-pointer"><input type="checkbox" id="m3d-c45-L2" onchange="dibujarPieza3D()" class="accent-rose-600"><span>L2</span></label><label class="flex items-center justify-center gap-1 bg-white border border-rose-200 rounded px-1 py-1 font-semibold cursor-pointer"><input type="checkbox" id="m3d-c45-A1" onchange="dibujarPieza3D()" class="accent-rose-600"><span>A1</span></label><label class="flex items-center justify-center gap-1 bg-white border border-rose-200 rounded px-1 py-1 font-semibold cursor-pointer"><input type="checkbox" id="m3d-c45-A2" onchange="dibujarPieza3D()" class="accent-rose-600"><span>A2</span></label></div>
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-semibold mb-1">Dirección del bisel</label>
+                  <select id="m3d-c45-cara" onchange="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
+                    <option value="arriba">Se ve desde arriba (vista Iso 3D)</option>
+                    <option value="abajo">Se ve desde abajo</option>
+                  </select>
+                </div>
+              </div>
+              <canvas id="m3d-detalle-corte" width="360" height="190" class="w-full rounded-md border border-slate-700 bg-slate-900"></canvas>
             </div>
             <div>
               <label class="block text-slate-600 font-semibold mb-1">Tono de Madera (Vista)</label>
@@ -242,7 +307,7 @@
 
           <div class="flex gap-2 pt-2 border-t border-slate-200">
             <button type="button" onclick="aplicarRanuraDesdeModal3D()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-lg cursor-pointer">
-              <i class="fa-solid fa-check mr-1"></i>Guardar Ranura en Fila
+              <i class="fa-solid fa-check mr-1"></i>Guardar en Fila
             </button>
             <button type="button" onclick="cerrarModal3D()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2 px-3 rounded-lg cursor-pointer">
               Cerrar
@@ -1255,30 +1320,497 @@
       validarPrioridadRanuraGlobal();
     }
 
-    /* ================= VISTA 3D REALISTA ================= */
+    /* ================= VISTA 3D (Three.js) ================= */
+    const LADOS_3D = ['L1', 'L2', 'A1', 'A2'];
+    const ROTACION_ISO_X = 0.96, ROTACION_ISO_Z = -0.62;
+    const ZOOM_MIN_3D = 0.35, ZOOM_MAX_3D = 14;
+
+    let three3D = null;
+    let texMadera3D = null;
+    let texNucleo3D = null;
+    let materiales3D = null;
+    let etiquetas3D = [];
+    let objetivo3D = null;
+    let objetivoCentrado3D = true;
+    let centroPieza3D = null;
+    let radioBase3D = 1000;
+    let tamanoPieza3D = 600;
+    let animCamara3D = null;
+    let frameSolicitado3D = false;
+
+    function hexA(hex, a) {
+      const n = parseInt(hex.slice(1), 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+    }
+
     function regenerarTexturaMadera() {
       const tono = document.getElementById('m3d-tono')?.value || 'roble';
       const pal = PALETAS_MADERA[tono] || PALETAS_MADERA.roble;
+      const S = 512;
       const off = document.createElement('canvas');
-      off.width = 512; off.height = 512;
-      const octx = off.getContext('2d');
-      octx.fillStyle = pal.base; octx.fillRect(0, 0, 512, 512);
-      for (let y = 0; y < 512; y += 2) {
-        const onda = Math.sin(y * 0.045) * 14 + Math.cos(y * 0.017) * 9;
-        octx.strokeStyle = (y % 6 === 0) ? `${pal.oscuro}66` : `${pal.claro}3d`;
-        octx.lineWidth = 1.8;
-        octx.beginPath();
-        for (let x = 0; x <= 512; x += 32) {
-          const py = y + Math.sin((x + onda) * 0.025) * 3.0;
-          if (x === 0) octx.moveTo(x, py); else octx.lineTo(x, py);
-        }
-        octx.stroke();
+      off.width = S; off.height = S;
+      const c = off.getContext('2d');
+      if (!c) return;
+      let semilla = 1337;
+      const rnd = () => {
+        semilla |= 0; semilla = (semilla + 0x6D2B79F5) | 0;
+        let t = Math.imul(semilla ^ (semilla >>> 15), 1 | semilla);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      c.fillStyle = pal.base; c.fillRect(0, 0, S, S);
+      // Bandas anchas de tono (como el dibujo de la melamina impresa)
+      for (let y = 0; y < S; y++) {
+        const n = Math.sin(y * 0.031) * 0.5 + Math.sin(y * 0.093 + 1.7) * 0.3 + Math.sin(y * 0.011 + 0.4) * 0.4;
+        c.fillStyle = n > 0 ? hexA(pal.claro, Math.min(0.3, n * 0.24)) : hexA(pal.oscuro, Math.min(0.32, -n * 0.28));
+        c.fillRect(0, y, S, 1);
       }
-      for (let i = 0; i < 650; i++) {
-        octx.fillStyle = `${pal.poro}44`;
-        octx.fillRect((i * 73) % 512, (i * 137) % 512, 16, 1.2);
+      // Vetas finas onduladas (repetibles en horizontal)
+      for (let i = 0; i < 170; i++) {
+        const y0 = rnd() * S, amp = 1 + rnd() * 5, f = Math.floor(1 + rnd() * 3), ph = rnd() * Math.PI * 2;
+        const oscura = rnd() > 0.45;
+        c.strokeStyle = oscura ? hexA(pal.oscuro, 0.12 + rnd() * 0.22) : hexA(pal.claro, 0.1 + rnd() * 0.2);
+        c.lineWidth = 0.6 + rnd() * 1.4;
+        c.beginPath();
+        for (let x = 0; x <= S; x += 8) {
+          const y = y0 + Math.sin((x / S) * Math.PI * 2 * f + ph) * amp;
+          if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
+        }
+        c.stroke();
+      }
+      // Poros
+      for (let i = 0; i < 900; i++) {
+        c.fillStyle = hexA(pal.poro, 0.1 + rnd() * 0.22);
+        c.fillRect(rnd() * S, rnd() * S, 4 + rnd() * 22, 0.8 + rnd() * 0.8);
       }
       texturaMaderaCanvas = off;
+      if (texMadera3D) { texMadera3D.dispose(); texMadera3D = null; }
+    }
+
+    function obtenerTexturaMadera3D() {
+      if (!texMadera3D) {
+        if (!texturaMaderaCanvas) regenerarTexturaMadera();
+        texMadera3D = new THREE.CanvasTexture(texturaMaderaCanvas);
+        texMadera3D.wrapS = texMadera3D.wrapT = THREE.RepeatWrapping;
+        texMadera3D.anisotropy = three3D ? three3D.renderer.capabilities.getMaxAnisotropy() : 1;
+      }
+      return texMadera3D;
+    }
+
+    function obtenerTexturaNucleo3D() {
+      if (!texNucleo3D) {
+        const S = 128;
+        const cv = document.createElement('canvas');
+        cv.width = S; cv.height = S;
+        const c = cv.getContext('2d');
+        if (c) {
+          c.fillStyle = '#c9a778'; c.fillRect(0, 0, S, S);
+          let s = 77;
+          const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+          for (let i = 0; i < 1100; i++) {
+            const claro = rnd() > 0.5;
+            c.fillStyle = claro ? 'rgba(236,214,176,0.55)' : 'rgba(120,86,48,0.40)';
+            c.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 2.2, 1 + rnd() * 1.6);
+          }
+        }
+        texNucleo3D = new THREE.CanvasTexture(cv);
+        texNucleo3D.wrapS = texNucleo3D.wrapT = THREE.RepeatWrapping;
+      }
+      return texNucleo3D;
+    }
+
+    function iniciarThree3D() {
+      if (three3D) return three3D;
+      if (typeof THREE === 'undefined') return null;
+      const canvas = document.getElementById('canvas-3d-pieza');
+      let renderer;
+      try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+      catch (e) { return null; }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setClearColor(0x000000, 0);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(32, 1, 1, 50000);
+      const hemi = new THREE.HemisphereLight(0xffffff, 0x475569, 0.55);
+      const sol = new THREE.DirectionalLight(0xfff4e0, 0.75);
+      sol.castShadow = true;
+      sol.shadow.mapSize.set(2048, 2048);
+      sol.shadow.bias = -0.0004;
+      const relleno = new THREE.DirectionalLight(0xfff1dc, 0.45);
+      scene.add(hemi, sol, sol.target, relleno);
+
+      const suelo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.42 }));
+      suelo.rotation.x = -Math.PI / 2;
+      suelo.position.y = -0.05;
+      suelo.receiveShadow = true;
+      scene.add(suelo);
+
+      const grupo = new THREE.Group();
+      scene.add(grupo);
+      objetivo3D = new THREE.Vector3();
+      centroPieza3D = new THREE.Vector3();
+      three3D = { renderer, scene, camera, hemi, sol, relleno, suelo, grupo, grilla: null };
+      return three3D;
+    }
+
+    function ajustarTamano3D() {
+      if (!three3D) return;
+      const c = three3D.renderer.domElement;
+      const w = c.clientWidth, h = c.clientHeight;
+      if (!w || !h) return;
+      three3D.renderer.setSize(w, h, false);
+      three3D.camera.aspect = w / h;
+      three3D.camera.updateProjectionMatrix();
+    }
+
+    /* ---------- Geometría ---------- */
+    function crearQuad3D(a, b, c, d, material, centro, uvFn) {
+      const n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a));
+      const mid = new THREE.Vector3().add(a).add(b).add(c).add(d).multiplyScalar(0.25);
+      let pts = [a, b, c, d];
+      if (n.dot(mid.sub(centro)) < 0) pts = [a, d, c, b]; // siempre con la cara hacia afuera
+      const pos = [], uv = [];
+      [0, 1, 2, 0, 2, 3].forEach(i => {
+        const p = pts[i];
+        pos.push(p.x, p.y, p.z);
+        const t = uvFn(p);
+        uv.push(t[0], t[1]);
+      });
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.computeVertexNormals();
+      const m = new THREE.Mesh(g, material);
+      m.castShadow = true; m.receiveShadow = true;
+      return m;
+    }
+
+    function crearTubo3D(a, b, radio, material) {
+      const dir = new THREE.Vector3().subVectors(b, a);
+      const largo = dir.length();
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(radio, radio, largo, 10), material);
+      m.position.copy(a).add(b).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      return m;
+    }
+
+    function crearMateriales3D() {
+      const decal = (color, factor) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: factor, polygonOffsetUnits: factor });
+      return {
+        madera: new THREE.MeshStandardMaterial({ map: obtenerTexturaMadera3D(), roughness: 0.5, metalness: 0 }),
+        nucleo: new THREE.MeshStandardMaterial({ map: obtenerTexturaNucleo3D(), roughness: 0.92, metalness: 0 }),
+        cantoDelgado: new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.42 }),
+        cantoGrueso: new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.42 }),
+        ranura: decal(0xfacc15, -2),
+        ranuraBorde: decal(0x78350f, -4),
+        perfFondo: new THREE.MeshBasicMaterial({ color: 0x0f172a, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
+        perfAro: new THREE.MeshBasicMaterial({ color: 0x38bdf8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+        linea: new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.55 }),
+        arista45: new THREE.MeshBasicMaterial({ color: 0xfb7185 })
+      };
+    }
+
+    // Construye la pieza (sin tocar el DOM). Ejes: X = largo, Y = espesor (arriba), Z = ancho. L1 al frente (+Z), L2 atrás.
+    function construirPieza3D(cfg, mats) {
+      const { largo, ancho, T, veta, cantos, lados45, cara } = cfg;
+      const L = largo / 2, A = ancho / 2;
+      const V = (x, y, z) => new THREE.Vector3(x, y, z);
+      const grupo = new THREE.Group();
+      const centro = V(0, T / 2, 0);
+      const escTex = 500;
+
+      const insetDe = (id) => !lados45.includes(id) ? 0 : Math.min(T, ((id === 'L1' || id === 'L2') ? ancho : largo) / 2 - 1);
+      const iL1 = insetDe('L1'), iL2 = insetDe('L2'), iA1 = insetDe('A1'), iA2 = insetDe('A2');
+      const arriba = cara === 'arriba';
+      const anillo = (y, f) => ({
+        FL: V(-L + f * iA1, y, A - f * iL1), FR: V(L - f * iA2, y, A - f * iL1),
+        BR: V(L - f * iA2, y, -A + f * iL2), BL: V(-L + f * iA1, y, -A + f * iL2)
+      });
+      const top = anillo(T, arriba ? 1 : 0);
+      const bot = anillo(0, arriba ? 0 : 1);
+
+      const uvH = (p) => veta === '0' ? [p.z / escTex, p.x / escTex] : [p.x / escTex, p.z / escTex];
+      grupo.add(crearQuad3D(top.FL, top.FR, top.BR, top.BL, mats.madera, centro, uvH));
+      grupo.add(crearQuad3D(bot.FL, bot.FR, bot.BR, bot.BL, mats.madera, centro, uvH));
+
+      const lados = {
+        L1: { t0: top.FL, t1: top.FR, b0: bot.FL, b1: bot.FR, eje: 'x' },
+        L2: { t0: top.BL, t1: top.BR, b0: bot.BL, b1: bot.BR, eje: 'x' },
+        A1: { t0: top.FL, t1: top.BL, b0: bot.FL, b1: bot.BL, eje: 'z' },
+        A2: { t0: top.FR, t1: top.BR, b0: bot.FR, b1: bot.BR, eje: 'z' }
+      };
+      const delta = Math.min(0.1, Math.max(0.04, 1.5 / T)); // espesor visual de la capa de melamina
+      LADOS_3D.forEach(id => {
+        const s = lados[id];
+        const uvLado = (p) => [(s.eje === 'x' ? p.x : p.z) / 80, p.y / 80];
+        const franja = (s0, s1, mat) => crearQuad3D(
+          s.t0.clone().lerp(s.b0, s0), s.t1.clone().lerp(s.b1, s0),
+          s.t1.clone().lerp(s.b1, s1), s.t0.clone().lerp(s.b0, s1), mat, centro, uvLado);
+        const canto = cantos[id];
+        if (!lados45.includes(id) && canto) {
+          grupo.add(franja(0, 1, canto === 'GRUESO' ? mats.cantoGrueso : mats.cantoDelgado));
+        } else {
+          grupo.add(franja(0, delta, mats.madera));
+          grupo.add(franja(delta, 1 - delta, mats.nucleo));
+          grupo.add(franja(1 - delta, 1, mats.madera));
+        }
+      });
+
+      // Aristas
+      const pts = [];
+      const seg = (a, b) => pts.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      [['FL', 'FR'], ['FR', 'BR'], ['BR', 'BL'], ['BL', 'FL']].forEach(([p, q]) => { seg(top[p], top[q]); seg(bot[p], bot[q]); seg(top[p], bot[p]); });
+      const lg = new THREE.BufferGeometry();
+      lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      grupo.add(new THREE.LineSegments(lg, mats.linea));
+
+      // Arista marcada del corte a 45° (donde la cara con melamina se encuentra con el bisel)
+      const rTubo = Math.max(0.9, T * 0.07);
+      const aristaTop = { L1: ['FL', 'FR'], L2: ['BL', 'BR'], A1: ['FL', 'BL'], A2: ['FR', 'BR'] };
+      lados45.forEach(id => {
+        const [p, q] = aristaTop[id];
+        const refCara = arriba ? top : bot;
+        grupo.add(crearTubo3D(refCara[p], refCara[q], rTubo, mats.arista45));
+      });
+
+      // Ranura
+      const yTop = T + 0.4;
+      const plano = (x0, x1, z0, z1, mat, dy = 0) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.01, Math.abs(x1 - x0)), Math.max(0.01, Math.abs(z1 - z0))), mat);
+        m.rotation.x = -Math.PI / 2;
+        m.position.set((x0 + x1) / 2, yTop + dy, (z0 + z1) / 2);
+        m.receiveShadow = true;
+        return m;
+      };
+      if (cfg.ranura && cfg.ranura.lado) {
+        const r = cfg.ranura;
+        const horiz = r.lado === 'L1' || r.lado === 'L2';
+        const maxOff = (horiz ? ancho : largo) - 6;
+        const off = Math.max(4, Math.min(r.dist || 10, Math.max(4, maxOff)));
+        const g = Math.max(3, Math.min(r.es || 4, 14));
+        let x0, x1, z0, z1;
+        if (r.lado === 'L1') { x0 = -L; x1 = L; z1 = A - off; z0 = z1 - g; }
+        else if (r.lado === 'L2') { x0 = -L; x1 = L; z0 = -A + off; z1 = z0 + g; }
+        else if (r.lado === 'A1') { z0 = -A; z1 = A; x0 = -L + off; x1 = x0 + g; }
+        else { z0 = -A; z1 = A; x1 = L - off; x0 = x1 - g; }
+        grupo.add(plano(x0, x1, z0, z1, mats.ranura));
+        const e = Math.min(1.6, g * 0.25);
+        if (horiz) { grupo.add(plano(x0, x1, z0, z0 + e, mats.ranuraBorde, 0.05)); grupo.add(plano(x0, x1, z1 - e, z1, mats.ranuraBorde, 0.05)); }
+        else { grupo.add(plano(x0, x0 + e, z0, z1, mats.ranuraBorde, 0.05)); grupo.add(plano(x1 - e, x1, z0, z1, mats.ranuraBorde, 0.05)); }
+      }
+
+      // Perforaciones
+      if (cfg.perf && cfg.perf.cant > 0 && cfg.perf.lado) {
+        const radio = Math.max(3, Math.min(9, Math.min(largo, ancho) * 0.022));
+        const margen = Math.min(18, Math.min(largo, ancho) * 0.22);
+        for (let i = 1; i <= cfg.perf.cant; i++) {
+          const frac = i / (cfg.perf.cant + 1);
+          let px = 0, pz = 0;
+          if (cfg.perf.lado === 'L1') { px = -L + frac * largo; pz = A - margen; }
+          else if (cfg.perf.lado === 'L2') { px = -L + frac * largo; pz = -A + margen; }
+          else if (cfg.perf.lado === 'A1') { px = -L + margen; pz = A - frac * ancho; }
+          else { px = L - margen; pz = A - frac * ancho; }
+          const aro = new THREE.Mesh(new THREE.RingGeometry(radio * 0.98, radio * 1.4, 28), mats.perfAro);
+          const fondo = new THREE.Mesh(new THREE.CircleGeometry(radio, 28), mats.perfFondo);
+          [aro, fondo].forEach((m, k) => { m.rotation.x = -Math.PI / 2; m.position.set(px, yTop + 0.1 + k * 0.05, pz); grupo.add(m); });
+        }
+      }
+
+      const off = Math.max(35, Math.max(largo, ancho) * 0.05);
+      const posEtiquetas = {
+        L1: V(0, T / 2, A + off), L2: V(0, T / 2, -A - off),
+        A1: V(-L - off, T / 2, 0), A2: V(L + off, T / 2, 0)
+      };
+      return { grupo, posEtiquetas, centro };
+    }
+
+    /* ---------- Lectura de parámetros ---------- */
+    function leerParametros3D() {
+      const f = filaActiva3D;
+      const val = (sel) => parseFloat(f.querySelector(sel)?.value);
+      const vL = val('td:nth-child(3) input'), vA = val('td:nth-child(4) input');
+      const largo = (!isNaN(vL) && vL > 0) ? vL : 600;
+      const ancho = (!isNaN(vA) && vA > 0) ? vA : 350;
+      const espesorReal = Math.max(3, parseFloat(document.getElementById('tablero-espesor')?.value) || 18);
+      const T = Math.max(espesorReal, Math.max(largo, ancho) * 0.025);
+      const activo = !!document.getElementById('m3d-corte45')?.checked;
+      const ladosSel = LADOS_3D.filter(l => document.getElementById('m3d-c45-' + l)?.checked);
+      return {
+        largo, ancho, espesorReal, T,
+        veta: f.querySelector('td:nth-child(5) select')?.value || '',
+        cantos: {
+          L1: f.querySelector('td:nth-child(6) select')?.value || '',
+          L2: f.querySelector('td:nth-child(7) select')?.value || '',
+          A1: f.querySelector('td:nth-child(8) select')?.value || '',
+          A2: f.querySelector('td:nth-child(9) select')?.value || ''
+        },
+        perf: {
+          cant: Math.max(0, parseInt(f.querySelector('td:nth-child(10) input')?.value) || 0),
+          lado: f.querySelector('td:nth-child(11) select')?.value || ''
+        },
+        ranura: {
+          lado: document.getElementById('m3d-ran-lado').value,
+          dist: parseFloat(document.getElementById('m3d-ran-dist').value) || 0,
+          prof: parseFloat(document.getElementById('m3d-ran-prof').value) || 0,
+          es: parseFloat(document.getElementById('m3d-ran-es').value) || 0
+        },
+        corte45: { activo, lados: activo ? ladosSel : [], cara: document.getElementById('m3d-c45-cara')?.value || 'arriba' },
+        mostrarCotas: document.getElementById('m3d-mostrar-cotas')?.checked ?? true
+      };
+    }
+
+    /* ---------- Controles del corte a 45° ---------- */
+    function actualizarEstadoOpcionesCorte45() {
+      const activo = !!document.getElementById('m3d-corte45')?.checked;
+      const caja = document.getElementById('m3d-c45-opciones');
+      if (caja) caja.classList.toggle('opacity-50', !activo);
+      LADOS_3D.forEach(l => { const el = document.getElementById('m3d-c45-' + l); if (el) el.disabled = !activo; });
+      const cara = document.getElementById('m3d-c45-cara');
+      if (cara) cara.disabled = !activo;
+    }
+
+    function alCambiarCorte45Modal() {
+      const activo = document.getElementById('m3d-corte45').checked;
+      if (activo && !LADOS_3D.some(l => document.getElementById('m3d-c45-' + l).checked)) {
+        LADOS_3D.forEach(l => { document.getElementById('m3d-c45-' + l).checked = true; });
+      }
+      actualizarEstadoOpcionesCorte45();
+      dibujarPieza3D();
+    }
+
+    /* ---------- Cámara ---------- */
+    function actualizarCamara3D() {
+      if (!three3D) return;
+      const cam = three3D.camera;
+      const radio = radioBase3D / zoom3D;
+      const sp = Math.sin(rotX3D), cp = Math.cos(rotX3D);
+      cam.position.set(
+        objetivo3D.x + radio * sp * Math.sin(rotZ3D),
+        objetivo3D.y + radio * cp,
+        objetivo3D.z + radio * sp * Math.cos(rotZ3D)
+      );
+      cam.near = Math.max(0.5, radio * 0.02);
+      cam.far = radio * 60 + tamanoPieza3D * 10;
+      cam.updateProjectionMatrix();
+      cam.lookAt(objetivo3D);
+    }
+
+    function actualizarEtiquetas3D() {
+      if (!three3D) return;
+      const canvas = three3D.renderer.domElement;
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      etiquetas3D.forEach(e => {
+        const v = e.pos.clone().project(three3D.camera);
+        const hw = (e.el.offsetWidth || 90) / 2, hh = (e.el.offsetHeight || 22) / 2;
+        const x = Math.min(w - hw - 4, Math.max(hw + 4, (v.x * 0.5 + 0.5) * w));
+        const y = Math.min(h - hh - 4, Math.max(hh + 4, (-v.y * 0.5 + 0.5) * h));
+        e.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+        e.el.style.opacity = v.z < 1 ? '1' : '0';
+      });
+    }
+
+    function renderizar3D() {
+      if (!three3D || !filaActiva3D) return;
+      actualizarCamara3D();
+      if (three3D.grilla) three3D.grilla.visible = three3D.camera.position.y > 0;
+      three3D.renderer.render(three3D.scene, three3D.camera);
+      actualizarEtiquetas3D();
+    }
+
+    function solicitarRender3D() {
+      if (frameSolicitado3D) return;
+      frameSolicitado3D = true;
+      requestAnimationFrame(() => { frameSolicitado3D = false; renderizar3D(); });
+    }
+
+    function cancelarAnimacionCamara3D() {
+      if (animCamara3D) { cancelAnimationFrame(animCamara3D.id); animCamara3D = null; }
+    }
+
+    function animarCamara3D(meta, ms = 480) {
+      cancelarAnimacionCamara3D();
+      if (!three3D) return;
+      const ini = { rotX: rotX3D, rotZ: rotZ3D, zoom: zoom3D, t: objetivo3D.clone() };
+      let dz = meta.rotZ - ini.rotZ;
+      dz = Math.atan2(Math.sin(dz), Math.cos(dz));
+      const t0 = performance.now();
+      const paso = (ahora) => {
+        const k = Math.min(1, (ahora - t0) / ms);
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        rotX3D = ini.rotX + (meta.rotX - ini.rotX) * e;
+        rotZ3D = ini.rotZ + dz * e;
+        zoom3D = Math.exp(Math.log(ini.zoom) + (Math.log(meta.zoom) - Math.log(ini.zoom)) * e);
+        objetivo3D.lerpVectors(ini.t, meta.t, e);
+        renderizar3D();
+        animCamara3D = k < 1 ? { id: requestAnimationFrame(paso) } : null;
+      };
+      animCamara3D = { id: requestAnimationFrame(paso) };
+    }
+
+    function cerrarModal3D() {
+      cancelarAnimacionCamara3D();
+      document.getElementById('modal-3d').classList.add('hidden');
+      filaActiva3D = null;
+    }
+
+    function setCamara3D(modo) {
+      if (!three3D || !filaActiva3D) return;
+      const centro = centroPieza3D.clone();
+      if (modo === 'iso') { objetivoCentrado3D = true; animarCamara3D({ rotX: ROTACION_ISO_X, rotZ: ROTACION_ISO_Z, zoom: 1, t: centro }); }
+      else if (modo === 'top') { objetivoCentrado3D = true; animarCamara3D({ rotX: 0.04, rotZ: 0, zoom: 1, t: centro }); }
+      else if (modo === 'bottom') { objetivoCentrado3D = true; animarCamara3D({ rotX: Math.PI - 0.04, rotZ: 0, zoom: 1, t: centro }); }
+      else if (modo === 'corte45') {
+        let p = leerParametros3D();
+        if (!p.corte45.activo || p.corte45.lados.length === 0) {
+          document.getElementById('m3d-corte45').checked = true;
+          LADOS_3D.forEach(l => { document.getElementById('m3d-c45-' + l).checked = true; });
+          actualizarEstadoOpcionesCorte45();
+          dibujarPieza3D();
+          p = leerParametros3D();
+        }
+        const lado = p.corte45.lados[0];
+        const T = p.T, L = p.largo / 2, A = p.ancho / 2;
+        const cfgLado = {
+          L1: { az: 0, t: new THREE.Vector3(0, T / 2, A - T / 2) },
+          L2: { az: Math.PI, t: new THREE.Vector3(0, T / 2, -A + T / 2) },
+          A1: { az: -Math.PI / 2, t: new THREE.Vector3(-L + T / 2, T / 2, 0) },
+          A2: { az: Math.PI / 2, t: new THREE.Vector3(L - T / 2, T / 2, 0) }
+        }[lado];
+        const radioDeseado = Math.max(T * 8, 120);
+        objetivoCentrado3D = false;
+        animarCamara3D({
+          rotX: p.corte45.cara === 'arriba' ? Math.PI / 4 : (3 * Math.PI) / 4,
+          rotZ: cfgLado.az,
+          zoom: Math.min(ZOOM_MAX_3D, radioBase3D / radioDeseado),
+          t: cfgLado.t
+        });
+      }
+    }
+
+    function resetRotacion3D() {
+      cancelarAnimacionCamara3D();
+      rotX3D = ROTACION_ISO_X; rotZ3D = ROTACION_ISO_Z; zoom3D = 1.0;
+      objetivoCentrado3D = true;
+      dibujarPieza3D();
+    }
+
+    function aplicarRanuraDesdeModal3D() {
+      if (!filaActiva3D) return;
+      filaActiva3D.querySelector('td:nth-child(12) select').value = document.getElementById('m3d-ran-lado').value;
+      if (medidasRanuraHabilitadas) {
+        filaActiva3D.querySelector('td:nth-child(13) input').value = document.getElementById('m3d-ran-dist').value;
+        filaActiva3D.querySelector('td:nth-child(14) input').value = document.getElementById('m3d-ran-prof').value;
+        filaActiva3D.querySelector('td:nth-child(15) input').value = document.getElementById('m3d-ran-es').value;
+      }
+      // Corte a 45°: se guarda en la casilla de la fila y se recuerdan los lados
+      const p = leerParametros3D();
+      const chk45 = filaActiva3D.querySelector('td:nth-child(18) input[type="checkbox"]');
+      if (chk45) chk45.checked = p.corte45.activo;
+      filaActiva3D.dataset.corte45Lados = LADOS_3D.filter(l => document.getElementById('m3d-c45-' + l)?.checked).join(',');
+      filaActiva3D.dataset.corte45Cara = p.corte45.cara;
+      validarFila(filaActiva3D); validarPrioridadRanuraGlobal(); actualizarTotales(); cerrarModal3D();
     }
 
     function abrirModal3D(fila) {
@@ -1291,192 +1823,228 @@
       document.getElementById('m3d-ran-dist').value = fila.querySelector('td:nth-child(13) input')?.value || '';
       document.getElementById('m3d-ran-prof').value = fila.querySelector('td:nth-child(14) input')?.value || '';
       document.getElementById('m3d-ran-es').value = fila.querySelector('td:nth-child(15) input')?.value || '';
-      resetRotacion3D();
+
+      const chk45 = fila.querySelector('td:nth-child(18) input[type="checkbox"]')?.checked || false;
+      const guardados = (fila.dataset.corte45Lados ? fila.dataset.corte45Lados.split(',') : LADOS_3D).filter(l => LADOS_3D.includes(l));
+      document.getElementById('m3d-corte45').checked = chk45;
+      LADOS_3D.forEach(l => { document.getElementById('m3d-c45-' + l).checked = guardados.includes(l); });
+      document.getElementById('m3d-c45-cara').value = fila.dataset.corte45Cara || 'arriba';
+      actualizarEstadoOpcionesCorte45();
+
       document.getElementById('modal-3d').classList.remove('hidden');
-      dibujarPieza3D();
+      iniciarThree3D();
+      ajustarTamano3D();
+      resetRotacion3D();
     }
 
-    function cerrarModal3D() { document.getElementById('modal-3d').classList.add('hidden'); filaActiva3D = null; }
-    function setCamara3D(modo) {
-      if (modo === 'iso') { rotX3D = 0.96; rotZ3D = -0.62; }
-      if (modo === 'top') { rotX3D = 0.04; rotZ3D = 0; }
-      if (modo === 'bottom') { rotX3D = Math.PI - 0.04; rotZ3D = 0; }
-      dibujarPieza3D();
-    }
-    function resetRotacion3D() { rotX3D = 0.96; rotZ3D = -0.62; zoom3D = 1.0; dibujarPieza3D(); }
-
-    function aplicarRanuraDesdeModal3D() {
-      if (!filaActiva3D) return;
-      filaActiva3D.querySelector('td:nth-child(12) select').value = document.getElementById('m3d-ran-lado').value;
-      if (medidasRanuraHabilitadas) {
-        filaActiva3D.querySelector('td:nth-child(13) input').value = document.getElementById('m3d-ran-dist').value;
-        filaActiva3D.querySelector('td:nth-child(14) input').value = document.getElementById('m3d-ran-prof').value;
-        filaActiva3D.querySelector('td:nth-child(15) input').value = document.getElementById('m3d-ran-es').value;
-      }
-      validarFila(filaActiva3D); validarPrioridadRanuraGlobal(); actualizarTotales(); cerrarModal3D();
+    function panear3D(dx, dy) {
+      const cam = three3D.camera;
+      const radio = radioBase3D / zoom3D;
+      const k = (2 * radio * Math.tan((cam.fov * Math.PI) / 360)) / Math.max(1, three3D.renderer.domElement.clientHeight);
+      const dir = new THREE.Vector3(); cam.getWorldDirection(dir);
+      const der = new THREE.Vector3().crossVectors(dir, cam.up).normalize();
+      const arr = new THREE.Vector3().crossVectors(der, dir).normalize();
+      objetivo3D.addScaledVector(der, -dx * k).addScaledVector(arr, dy * k);
+      objetivoCentrado3D = false;
     }
 
     function initInteraccion3D() {
       const canvas = document.getElementById('canvas-3d-pieza');
       if (!canvas) return;
-      canvas.addEventListener('pointerdown', (e) => { arrastrando3D = true; ultimoMouse3D = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
-      canvas.addEventListener('pointermove', (e) => {
-        if (!arrastrando3D) return;
-        rotZ3D += (e.clientX - ultimoMouse3D.x) * 0.01;
-        rotX3D = Math.max(0.04, Math.min(Math.PI - 0.04, rotX3D + (e.clientY - ultimoMouse3D.y) * 0.01));
+      let modoPan = false;
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+      canvas.addEventListener('pointerdown', (e) => {
+        arrastrando3D = true;
+        modoPan = e.button === 2 || e.shiftKey;
         ultimoMouse3D = { x: e.clientX, y: e.clientY };
-        dibujarPieza3D();
+        cancelarAnimacionCamara3D();
+        canvas.setPointerCapture(e.pointerId);
       });
-      canvas.addEventListener('pointerup', () => { arrastrando3D = false; });
-      canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom3D = Math.max(0.6, Math.min(1.85, zoom3D - e.deltaY * 0.001)); dibujarPieza3D(); }, { passive: false });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!arrastrando3D || !three3D) return;
+        const dx = e.clientX - ultimoMouse3D.x, dy = e.clientY - ultimoMouse3D.y;
+        ultimoMouse3D = { x: e.clientX, y: e.clientY };
+        if (modoPan) panear3D(dx, dy);
+        else {
+          rotZ3D -= dx * 0.008;
+          rotX3D = Math.max(0.04, Math.min(Math.PI - 0.04, rotX3D - dy * 0.008));
+        }
+        solicitarRender3D();
+      });
+      ['pointerup', 'pointercancel'].forEach(ev => canvas.addEventListener(ev, () => { arrastrando3D = false; }));
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        zoom3D = Math.max(ZOOM_MIN_3D, Math.min(ZOOM_MAX_3D, zoom3D * Math.exp(-e.deltaY * 0.0015)));
+        solicitarRender3D();
+      }, { passive: false });
+      canvas.addEventListener('dblclick', () => setCamara3D('iso'));
+      window.addEventListener('resize', () => {
+        if (!filaActiva3D) return;
+        ajustarTamano3D(); renderizar3D();
+      });
     }
 
-    function proyectar3D(x, y, z, cx, cy, escala) {
-      const cosZ = Math.cos(rotZ3D), sinZ = Math.sin(rotZ3D);
-      const x1 = x * cosZ - y * sinZ, y1 = x * sinZ + y * cosZ;
-      const cosX = Math.cos(rotX3D), sinX = Math.sin(rotX3D);
-      const y2 = y1 * cosX - z * sinX, z2 = y1 * sinX + z * cosX;
-      return { x: cx + x1 * escala, y: cy - z2 * escala, profundidad: y2 };
+    /* ---------- Dibujo principal ---------- */
+    function vaciarGrupo3D() {
+      const g = three3D.grupo;
+      while (g.children.length) {
+        const c = g.children[g.children.length - 1];
+        g.remove(c);
+        c.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      }
+      if (materiales3D) { Object.values(materiales3D).forEach(m => m.dispose()); materiales3D = null; }
+      if (three3D.grilla) {
+        three3D.scene.remove(three3D.grilla);
+        three3D.grilla.geometry.dispose(); three3D.grilla.material.dispose();
+        three3D.grilla = null;
+      }
     }
 
-    function dibujarPoligono(ctx, pts, fill, stroke = 'rgba(15,23,42,0.75)', lw = 1.4) {
-      ctx.beginPath();
-      pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-      ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
-      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    function reconstruirEtiquetas3D(p, posEtiquetas) {
+      const cont = document.getElementById('m3d-etiquetas');
+      if (!cont) return;
+      cont.innerHTML = '';
+      etiquetas3D = [];
+      cont.style.display = p.mostrarCotas ? '' : 'none';
+      const medidas = { L1: p.largo, L2: p.largo, A1: p.ancho, A2: p.ancho };
+      LADOS_3D.forEach(id => {
+        const es45 = p.corte45.lados.includes(id);
+        const el = document.createElement('div');
+        el.className = 'absolute left-0 top-0 whitespace-nowrap rounded px-2 py-1 text-[11px] font-bold text-slate-50 border ' + (es45 ? 'border-rose-400 bg-rose-950/90' : 'border-emerald-400/70 bg-slate-900/90');
+        const canto = p.cantos[id] && !es45 ? ' · ' + p.cantos[id] : '';
+        el.textContent = `${id}: ${medidas[id]} mm${canto}${es45 ? ' · corte 45°' : ''}`;
+        cont.appendChild(el);
+        etiquetas3D.push({ el, pos: posEtiquetas[id] });
+      });
     }
 
     function dibujarPieza3D() {
-      const canvas = document.getElementById('canvas-3d-pieza');
-      if (!canvas || !filaActiva3D) return;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!filaActiva3D) return;
+      const p = leerParametros3D();
+      actualizarResumen3D(p);
+      dibujarDetalleCorte45(p);
 
-      const bg = ctx.createRadialGradient(canvas.width * 0.5, canvas.height * 0.42, 40, canvas.width * 0.5, canvas.height * 0.5, 480);
-      bg.addColorStop(0, '#1e293b'); bg.addColorStop(1, '#020617');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const aviso = document.getElementById('m3d-aviso');
+      const motor = iniciarThree3D();
+      if (!motor) { if (aviso) aviso.classList.remove('hidden'); return; }
+      if (aviso) aviso.classList.add('hidden');
+      ajustarTamano3D();
 
-      if (!texturaMaderaCanvas) regenerarTexturaMadera();
-      const pal = PALETAS_MADERA[document.getElementById('m3d-tono')?.value || 'roble'] || PALETAS_MADERA.roble;
+      vaciarGrupo3D();
+      materiales3D = crearMateriales3D();
+      const res = construirPieza3D({
+        largo: p.largo, ancho: p.ancho, T: p.T, veta: p.veta, cantos: p.cantos,
+        lados45: p.corte45.lados, cara: p.corte45.cara, ranura: p.ranura, perf: p.perf
+      }, materiales3D);
+      motor.grupo.add(res.grupo);
+      centroPieza3D.copy(res.centro);
+      if (objetivoCentrado3D) objetivo3D.copy(centroPieza3D);
 
-      const valLargo = parseFloat(filaActiva3D.querySelector('td:nth-child(3) input')?.value);
-      const valAncho = parseFloat(filaActiva3D.querySelector('td:nth-child(4) input')?.value);
-      const largo = (!isNaN(valLargo) && valLargo > 0) ? valLargo : 600;
-      const ancho = (!isNaN(valAncho) && valAncho > 0) ? valAncho : 350;
-      const espesor = Math.max(8, parseFloat(document.getElementById('tablero-espesor')?.value) || 18);
-      const veta = filaActiva3D.querySelector('td:nth-child(5) select')?.value || '';
-      const cantos = {
-        L1: filaActiva3D.querySelector('td:nth-child(6) select')?.value || '',
-        L2: filaActiva3D.querySelector('td:nth-child(7) select')?.value || '',
-        A1: filaActiva3D.querySelector('td:nth-child(8) select')?.value || '',
-        A2: filaActiva3D.querySelector('td:nth-child(9) select')?.value || ''
-      };
-      const perfCant = Math.max(0, parseInt(filaActiva3D.querySelector('td:nth-child(10) input')?.value) || 0);
-      const perfLado = filaActiva3D.querySelector('td:nth-child(11) select')?.value || '';
-      const ranLado = document.getElementById('m3d-ran-lado').value;
-      const ranDist = parseFloat(document.getElementById('m3d-ran-dist').value) || 0;
-      const ranProf = parseFloat(document.getElementById('m3d-ran-prof').value) || 0;
-      const ranEs = parseFloat(document.getElementById('m3d-ran-es').value) || 0;
-      const mostrarCotas = document.getElementById('m3d-mostrar-cotas')?.checked ?? true;
+      const tam = Math.max(p.largo, p.ancho);
+      tamanoPieza3D = tam;
+      radioBase3D = 0.5 * Math.hypot(p.largo, p.ancho) * 3.0;
 
-      const escala = (Math.min(canvas.width, canvas.height) * 0.46 * zoom3D) / Math.max(largo, ancho);
-      const cx = canvas.width / 2, cy = canvas.height / 2 + 16;
-      const L = largo / 2, A = ancho / 2, E = Math.max(20 / escala, espesor * 1.4);
-      const estiloCanto = (tipo) => tipo === 'GRUESO' ? 'rgba(249,115,22,0.94)' : tipo === 'DELGADO' ? 'rgba(16,185,129,0.92)' : pal.oscuro;
+      motor.sol.position.set(-0.7 * tam, 1.4 * tam, 0.9 * tam);
+      motor.sol.target.position.copy(centroPieza3D);
+      const sc = motor.sol.shadow.camera;
+      sc.left = -tam; sc.right = tam; sc.top = tam; sc.bottom = -tam; sc.near = 1; sc.far = tam * 6;
+      sc.updateProjectionMatrix();
+      motor.relleno.position.set(0.5 * tam, -0.8 * tam, -0.6 * tam);
+      motor.relleno.target.position.copy(centroPieza3D);
+      motor.suelo.scale.set(tam * 4, tam * 4, 1);
+      motor.grilla = new THREE.GridHelper(tam * 3, 30, 0x334155, 0x1e293b);
+      motor.grilla.position.y = -0.1;
+      motor.grilla.material.transparent = true; motor.grilla.material.opacity = 0.55;
+      motor.scene.add(motor.grilla);
 
-      dibujarPoligono(ctx, [[-L, -A, -E], [L, -A, -E], [L, A, -E], [-L, A, -E]].map(([x, y, z]) => proyectar3D(x, y, z, cx + 10, cy + 16, escala)), 'rgba(0,0,0,0.42)', null);
+      reconstruirEtiquetas3D(p, res.posEtiquetas);
+      renderizar3D();
+    }
 
-      [
-        { pts: [[-L, -A, -E], [L, -A, -E], [L, A, -E], [-L, A, -E]], fill: '#332215' },
-        { pts: [[-L, -A, -E], [L, -A, -E], [L, -A, 0], [-L, -A, 0]], fill: estiloCanto(cantos.L1) },
-        { pts: [[-L, A, -E], [L, A, -E], [L, A, 0], [-L, A, 0]], fill: estiloCanto(cantos.L2) },
-        { pts: [[-L, -A, -E], [-L, A, -E], [-L, A, 0], [-L, -A, 0]], fill: estiloCanto(cantos.A1) },
-        { pts: [[L, -A, -E], [L, A, -E], [L, A, 0], [L, -A, 0]], fill: estiloCanto(cantos.A2) }
-      ].map(c => {
-        const proj = c.pts.map(([x, y, z]) => proyectar3D(x, y, z, cx, cy, escala));
-        return { proj, fill: c.fill, profMedia: proj.reduce((a, p) => a + p.profundidad, 0) / proj.length };
-      }).sort((a, b) => b.profMedia - a.profMedia).forEach(c => dibujarPoligono(ctx, c.proj, c.fill));
-
-      const p00 = proyectar3D(-L, -A, 0, cx, cy, escala), p10 = proyectar3D(L, -A, 0, cx, cy, escala);
-      const p01 = proyectar3D(-L, A, 0, cx, cy, escala), p11 = proyectar3D(L, A, 0, cx, cy, escala);
-      const supPts = [p00, p10, p11, p01];
-
-      ctx.save();
-      ctx.beginPath(); supPts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y))); ctx.closePath(); ctx.clip();
-      ctx.save();
-      ctx.transform(p10.x - p00.x, p10.y - p00.y, p01.x - p00.x, p01.y - p00.y, p00.x, p00.y);
-      if (veta === '0') { ctx.translate(0.5, 0.5); ctx.rotate(Math.PI / 2); ctx.translate(-0.5, -0.5); }
-      ctx.drawImage(texturaMaderaCanvas, 0, 0, 1, 1);
-      ctx.restore();
-
-      if (veta === '1' || veta === '0') {
-        ctx.strokeStyle = veta === '1' ? 'rgba(41,24,10,0.52)' : 'rgba(15,23,42,0.48)';
-        ctx.lineWidth = 1.45;
-        for (let i = 1; i < 12; i++) {
-          const t = (i / 12) * 2 - 1;
-          const pA = veta === '1' ? proyectar3D(-L, t * A, 0.2, cx, cy, escala) : proyectar3D(t * L, -A, 0.2, cx, cy, escala);
-          const pB = veta === '1' ? proyectar3D(L, t * A, 0.2, cx, cy, escala) : proyectar3D(t * L, A, 0.2, cx, cy, escala);
-          ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
-        }
-      }
-      ctx.restore();
-      dibujarPoligono(ctx, supPts, 'rgba(0,0,0,0)', 'rgba(255,255,255,0.5)', 1.5);
-
-      if (ranLado) {
-        const maxOffset = ((ranLado === 'L1' || ranLado === 'L2') ? ancho : largo) - 6;
-        const offset = Math.max(4, Math.min(ranDist || 10, Math.max(4, maxOffset)));
-        const grosorR = Math.max(3, Math.min(ranEs || 4, 14));
-        let ptsRan = [];
-        if (ranLado === 'L1') { const y0 = -A + offset; ptsRan = [[-L, y0, 0.5], [L, y0, 0.5], [L, y0 + grosorR, 0.5], [-L, y0 + grosorR, 0.5]]; }
-        else if (ranLado === 'L2') { const y0 = A - offset; ptsRan = [[-L, y0 - grosorR, 0.5], [L, y0 - grosorR, 0.5], [L, y0, 0.5], [-L, y0, 0.5]]; }
-        else if (ranLado === 'A1') { const x0 = -L + offset; ptsRan = [[x0, -A, 0.5], [x0 + grosorR, -A, 0.5], [x0 + grosorR, A, 0.5], [x0, A, 0.5]]; }
-        else { const x0 = L - offset; ptsRan = [[x0 - grosorR, -A, 0.5], [x0, -A, 0.5], [x0, A, 0.5], [x0 - grosorR, A, 0.5]]; }
-        dibujarPoligono(ctx, ptsRan.map(([x, y, z]) => proyectar3D(x, y, z, cx, cy, escala)), '#facc15', '#78350f', 1.5);
-      }
-
-      if (perfCant > 0 && perfLado) {
-        const margenBorde = Math.min(18, Math.min(largo, ancho) * 0.22);
-        for (let i = 1; i <= perfCant; i++) {
-          const frac = i / (perfCant + 1);
-          let px = 0, py = 0;
-          if (perfLado === 'L1') { px = -L + frac * largo; py = -A + margenBorde; }
-          else if (perfLado === 'L2') { px = -L + frac * largo; py = A - margenBorde; }
-          else if (perfLado === 'A1') { px = -L + margenBorde; py = -A + frac * ancho; }
-          else { px = L - margenBorde; py = -A + frac * ancho; }
-          const p = proyectar3D(px, py, 0.8, cx, cy, escala);
-          ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(4, 6 * zoom3D), 0, Math.PI * 2);
-          ctx.fillStyle = '#0f172a'; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = '#38bdf8'; ctx.stroke();
-        }
-      }
-
-      if (mostrarCotas) {
-        const centroSup = proyectar3D(0, 0, 0, cx, cy, escala);
-        const cotas = [
-          { txt: `L1: ${largo} mm${cantos.L1 ? ' · ' + cantos.L1 : ''}`, borde: proyectar3D(0, -A, 0, cx, cy, escala) },
-          { txt: `L2: ${largo} mm${cantos.L2 ? ' · ' + cantos.L2 : ''}`, borde: proyectar3D(0, A, 0, cx, cy, escala) },
-          { txt: `A1: ${ancho} mm${cantos.A1 ? ' · ' + cantos.A1 : ''}`, borde: proyectar3D(-L, 0, 0, cx, cy, escala) },
-          { txt: `A2: ${ancho} mm${cantos.A2 ? ' · ' + cantos.A2 : ''}`, borde: proyectar3D(L, 0, 0, cx, cy, escala) }
-        ];
-        ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        cotas.forEach(c => {
-          const dx = c.borde.x - centroSup.x, dy = c.borde.y - centroSup.y, dist = Math.hypot(dx, dy) || 1;
-          const tx = c.borde.x + (dx / dist) * 34, ty = c.borde.y + (dy / dist) * 26;
-          ctx.beginPath(); ctx.moveTo(c.borde.x, c.borde.y); ctx.lineTo(tx, ty); ctx.strokeStyle = 'rgba(52, 211, 153, 0.75)'; ctx.lineWidth = 1.2; ctx.stroke();
-          const w = ctx.measureText(c.txt).width + 14;
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.92)'; ctx.fillRect(tx - w / 2, ty - 11, w, 22);
-          ctx.strokeStyle = 'rgba(52, 211, 153, 0.75)'; ctx.lineWidth = 1; ctx.strokeRect(tx - w / 2, ty - 11, w, 22);
-          ctx.fillStyle = '#f8fafc'; ctx.fillText(c.txt, tx, ty);
-        });
-      }
-
-      const textoVeta = veta === '1' ? `Sí (1 - Paralela al LARGO: ${largo} mm)` : veta === '0' ? `No (0 - Paralela al ANCHO: ${ancho} mm)` : 'Sin definir';
+    /* ---------- Resumen y detalle del corte ---------- */
+    function actualizarResumen3D(p) {
+      const textoVeta = p.veta === '1' ? `Sí (1 - Paralela al LARGO: ${p.largo} mm)` : p.veta === '0' ? `No (0 - Paralela al ANCHO: ${p.ancho} mm)` : 'Sin definir';
+      const c45 = p.corte45;
+      const conflicto = c45.lados.filter(l => p.cantos[l]);
+      const textoCorte = c45.lados.length
+        ? `Sí · ${c45.lados.join(', ')} · bisel visible ${c45.cara === 'arriba' ? 'desde arriba' : 'desde abajo'}`
+        : 'No';
       document.getElementById('m3d-resumen').innerHTML = `
-        <div><strong>Largo (L1/L2):</strong> ${largo} mm</div>
-        <div><strong>Ancho (A1/A2):</strong> ${ancho} mm · <strong>Espesor:</strong> ${espesor} mm</div>
+        <div><strong>Largo (L1/L2):</strong> ${p.largo} mm</div>
+        <div><strong>Ancho (A1/A2):</strong> ${p.ancho} mm · <strong>Espesor:</strong> ${p.espesorReal} mm${p.T > p.espesorReal + 0.01 ? ' <span class="text-slate-400">(ampliado en pantalla)</span>' : ''}</div>
         <div><strong>Veta:</strong> ${textoVeta}</div>
-        <div><strong>Perforación:</strong> ${perfCant > 0 ? `${perfCant} en ${perfLado || 'sin lado'}` : 'No'}</div>
-        <div><strong>Ranura:</strong> ${ranLado ? `${ranLado}${medidasRanuraHabilitadas ? ` · Dist ${ranDist || '-'} · Prof ${ranProf || '-'} · Esp ${ranEs || '-'}` : ' · Medidas OFF'}` : 'No'}</div>
+        <div><strong>Perforación:</strong> ${p.perf.cant > 0 ? `${p.perf.cant} en ${p.perf.lado || 'sin lado'}` : 'No'}</div>
+        <div><strong>Ranura:</strong> ${p.ranura.lado ? `${p.ranura.lado}${medidasRanuraHabilitadas ? ` · Dist ${p.ranura.dist || '-'} · Prof ${p.ranura.prof || '-'} · Esp ${p.ranura.es || '-'}` : ' · Medidas OFF'}` : 'No'}</div>
+        <div><strong>Corte 45°:</strong> ${textoCorte}</div>
+        ${conflicto.length ? `<div class="text-rose-700 font-semibold">Aviso: ${conflicto.join(', ')} tiene canto y corte 45°. Se muestra el corte.</div>` : ''}
       `;
+    }
+
+    function dibujarDetalleCorte45(p) {
+      const cv = document.getElementById('m3d-detalle-corte');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      if (!ctx) return;
+      const W = cv.width, H = cv.height;
+      const pal = PALETAS_MADERA[document.getElementById('m3d-tono')?.value || 'roble'] || PALETAS_MADERA.roble;
+      const fondo = ctx.createLinearGradient(0, 0, 0, H);
+      fondo.addColorStop(0, '#1e293b'); fondo.addColorStop(1, '#0f172a');
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = fondo; ctx.fillRect(0, 0, W, H);
+
+      const activo = p.corte45.activo && p.corte45.lados.length > 0;
+      const arriba = p.corte45.cara === 'arriba';
+      const t = 76, x0 = 96, y0 = 44, xr = 292, m = 7;
+      const yT = y0, yB = y0 + t;
+      const xt = activo && arriba ? x0 + t : x0;
+      const xb = activo && !arriba ? x0 + t : x0;
+      const xAt = (y) => xt + (xb - xt) * ((y - yT) / t);
+
+      ctx.save();
+      ctx.globalAlpha = activo ? 1 : 0.45;
+      ctx.beginPath(); ctx.moveTo(xt, yT); ctx.lineTo(xr, yT); ctx.lineTo(xr, yB); ctx.lineTo(xb, yB); ctx.closePath();
+      ctx.fillStyle = '#c9a778'; ctx.fill();
+      ctx.fillStyle = pal.claro;
+      ctx.beginPath(); ctx.moveTo(xt, yT); ctx.lineTo(xr, yT); ctx.lineTo(xr, yT + m); ctx.lineTo(xAt(yT + m), yT + m); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(xAt(yB - m), yB - m); ctx.lineTo(xr, yB - m); ctx.lineTo(xr, yB); ctx.lineTo(xb, yB); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(15,23,42,0.7)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(xt, yT); ctx.lineTo(xr, yT); ctx.lineTo(xr, yB); ctx.lineTo(xb, yB); ctx.closePath(); ctx.stroke();
+      ctx.restore();
+
+      ctx.font = '600 11px Inter, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('Melamina', xr + 6, yT + m / 2);
+      ctx.fillText('Alma', xr + 6, y0 + t / 2);
+      ctx.fillText('Melamina', xr + 6, yB - m / 2);
+
+      // Cota del espesor
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(34, yT); ctx.lineTo(34, yB); ctx.moveTo(29, yT); ctx.lineTo(39, yT); ctx.moveTo(29, yB); ctx.lineTo(39, yB); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(`${p.espesorReal} mm`, 34, yB + 14);
+
+      if (activo) {
+        ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(xt, yT); ctx.lineTo(xb, yB); ctx.stroke();
+
+        const cx = arriba ? xb : xt, cy = arriba ? yB : yT;
+        const dirV = arriba ? -1 : 1;
+        ctx.setLineDash([4, 3]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + dirV * 52); ctx.stroke();
+        ctx.setLineDash([]);
+        const a0 = arriba ? -Math.PI / 2 : Math.PI / 4;
+        const a1 = arriba ? -Math.PI / 4 : Math.PI / 2;
+        ctx.strokeStyle = '#fda4af'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, 36, a0, a1, false); ctx.stroke();
+        const am = (a0 + a1) / 2;
+        ctx.font = '700 13px Inter, sans-serif'; ctx.fillStyle = '#fecdd3'; ctx.textAlign = 'center';
+        ctx.fillText('45°', cx + Math.cos(am) * 54, cy + Math.sin(am) * 54);
+        ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = '#fda4af';
+        ctx.fillText('Corte a 45°: se ve el alma entre dos capas de melamina', W / 2, H - 14);
+      } else {
+        ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center';
+        ctx.fillText('Activa el corte a 45° para ver el detalle del borde', W / 2, H - 14);
+      }
     }
 
     function mostrarBannerEstado(tipo, texto) {
