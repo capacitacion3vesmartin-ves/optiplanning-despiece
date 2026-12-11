@@ -6,6 +6,15 @@
   <title>Optiplanning - Planilla de Despiece</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Los colores "emerald" (verde) y "orange" (naranja) leen variables CSS: así los temas festivos recolorean toda la página.
+    (function () {
+      if (!window.tailwind) return;
+      const niveles = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+      const paleta = (p) => Object.fromEntries(niveles.map(n => [n, `rgb(var(--${p}-${n}) / <alpha-value>)`]));
+      tailwind.config = { theme: { extend: { colors: { emerald: paleta('v'), orange: paleta('n') } } } };
+    })();
+  </script>
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Three.js (visor 3D) -->
@@ -15,6 +24,38 @@
 
     :root {
       --escala-fuente: 1;
+      --v-50: 236 253 245;
+      --v-100: 209 250 229;
+      --v-200: 167 243 208;
+      --v-300: 110 231 183;
+      --v-400: 52 211 153;
+      --v-500: 16 185 129;
+      --v-600: 5 150 105;
+      --v-700: 4 120 87;
+      --v-800: 6 95 70;
+      --v-900: 6 78 59;
+      --v-950: 2 44 34;
+      --n-50: 255 247 237;
+      --n-100: 255 237 213;
+      --n-200: 254 215 170;
+      --n-300: 253 186 116;
+      --n-400: 251 146 60;
+      --n-500: 249 115 22;
+      --n-600: 234 88 12;
+      --n-700: 194 65 12;
+      --n-800: 154 52 18;
+      --n-900: 124 45 18;
+      --n-950: 67 20 7;
+      --glow-1: rgba(52, 211, 153, 0.85);
+      --glow-2: rgba(253, 186, 116, 0.85);
+      --glow-3: rgba(45, 212, 191, 0.80);
+      --glow-4: rgba(253, 224, 71, 0.60);
+      --base-1: #ecfdf5;
+      --base-2: #d1fae5;
+      --base-3: #ffedd5;
+      --f1: #10b981;
+      --f2: #f97316;
+      --sombra: 4 120 87;
     }
 
     body {
@@ -84,7 +125,7 @@
       border: 1px solid #e2e8f0;
     }
     .grid-table tbody tr:hover {
-      background-color: #f0fdf4;
+      background-color: rgb(var(--v-50));
     }
 
     /* Ocultar flechas en inputs numéricos para mayor limpieza visual */
@@ -145,13 +186,13 @@
     .ventana-cute-salida { animation: salidaCute 0.25s ease-in forwards; }
     /* Fondo con destellos a los lados (solo en pantalla). La plantilla conserva su color blanco. */
     body.fondo-destello {
-      background-color: #d1fae5;
+      background-color: var(--base-2);
       background-image:
-        radial-gradient(38rem 32rem at 0% 20%, rgba(52, 211, 153, 0.85), transparent 65%),
-        radial-gradient(34rem 28rem at 100% 12%, rgba(253, 186, 116, 0.85), transparent 65%),
-        radial-gradient(36rem 30rem at 100% 90%, rgba(45, 212, 191, 0.80), transparent 65%),
-        radial-gradient(32rem 28rem at 0% 96%, rgba(253, 224, 71, 0.60), transparent 65%),
-        linear-gradient(135deg, #ecfdf5 0%, #d1fae5 45%, #ffedd5 100%);
+        radial-gradient(38rem 32rem at 0% 20%, var(--glow-1), transparent 65%),
+        radial-gradient(34rem 28rem at 100% 12%, var(--glow-2), transparent 65%),
+        radial-gradient(36rem 30rem at 100% 90%, var(--glow-3), transparent 65%),
+        radial-gradient(32rem 28rem at 0% 96%, var(--glow-4), transparent 65%),
+        linear-gradient(135deg, var(--base-1) 0%, var(--base-2) 45%, var(--base-3) 100%);
       background-attachment: fixed;
     }
     body.fondo-destello::before {
@@ -173,12 +214,101 @@
       body.fondo-destello::before { animation: none; }
     }
     body.fondo-destello .print-container {
-      box-shadow: 0 18px 60px -18px rgba(4, 120, 87, 0.45), 0 0 0 1px rgba(16, 185, 129, 0.25);
+      box-shadow: 0 18px 60px -18px rgb(var(--sombra) / 0.45), 0 0 0 1px rgb(var(--sombra) / 0.25);
+      position: relative;
+      z-index: 1;
     }
     @media print {
       body.fondo-destello::before { display: none; }
       body.fondo-destello .print-container { box-shadow: none !important; }
     }
+    /* ---------- Formatos de plancha (tarjetas) ---------- */
+    .fmt-card {
+      position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 34px 7px 10px;
+      border-radius: 12px; border: 1.5px solid rgb(var(--v-200)); background: #fff; cursor: pointer; text-align: left;
+      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease, background .15s ease;
+    }
+    .fmt-card:hover { transform: translateY(-1px); border-color: rgb(var(--v-400)); box-shadow: 0 6px 16px -8px rgb(var(--sombra) / .45); }
+    .fmt-card.activo {
+      border-color: rgb(var(--n-500)); background: linear-gradient(135deg, rgb(var(--v-50)), #fff 70%);
+      box-shadow: 0 0 0 3px rgb(var(--n-500) / .22), 0 8px 18px -10px rgb(var(--sombra) / .5);
+    }
+    .fmt-vis { display: grid; grid-template-columns: auto 64px; grid-template-rows: auto auto; gap: 1px 4px; align-items: center; justify-items: center; }
+    .fmt-cota-top { grid-column: 2; grid-row: 1; font-size: 9px; font-weight: 700; color: rgb(var(--v-700)); line-height: 1; }
+    .fmt-cota-izq { grid-column: 1; grid-row: 2; font-size: 9px; font-weight: 700; color: rgb(var(--n-600)); writing-mode: vertical-rl; transform: rotate(180deg); line-height: 1; }
+    .fmt-plancha {
+      grid-column: 2; grid-row: 2; width: 64px; border-radius: 3px; position: relative;
+      border: 2px solid rgb(var(--v-700));
+      background:
+        repeating-linear-gradient(90deg, rgb(var(--v-100)) 0 6px, rgb(var(--v-50)) 6px 12px);
+      box-shadow: 2px 3px 0 rgb(var(--v-200));
+    }
+    .fmt-plancha::after { content: ''; position: absolute; inset: 3px; border: 1px dashed rgb(var(--n-500) / .8); border-radius: 1px; }
+    .fmt-card.activo .fmt-plancha { background: repeating-linear-gradient(90deg, rgb(var(--v-200)) 0 6px, rgb(var(--v-100)) 6px 12px); }
+    .fmt-texto { display: flex; flex-direction: column; line-height: 1.2; }
+    .fmt-texto b { font-size: 14px; font-weight: 800; color: rgb(var(--v-900)); }
+    .fmt-texto b small { font-size: 10px; font-weight: 700; color: rgb(var(--v-700)); }
+    .fmt-texto em { font-style: normal; font-size: 10.5px; font-weight: 600; color: #64748b; }
+    .fmt-check { position: absolute; top: 7px; right: 9px; font-size: 15px; color: rgb(var(--n-500)); opacity: 0; transform: scale(.6); transition: all .15s ease; }
+    .fmt-card.activo .fmt-check { opacity: 1; transform: scale(1); }
+    .fmt-custom { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; color: rgb(var(--n-700)); background: rgb(var(--n-50)); border: 1.5px dashed rgb(var(--n-400)); }
+    .fmt-custom.hidden { display: none; }
+
+    /* ---------- Pestañas (libro de hojas) ---------- */
+    .barra-hojas { display: flex; align-items: flex-end; gap: 4px; overflow-x: auto; padding: 0 2px; border-bottom: 2px solid rgb(var(--v-600)); }
+    .hoja-tab {
+      display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 10px; white-space: nowrap; cursor: pointer; user-select: none;
+      font-size: 12px; font-weight: 700; color: rgb(var(--v-900)); background: rgb(var(--v-50));
+      border: 1px solid rgb(var(--v-200)); border-top: 3px solid var(--tab-color); border-bottom: none; border-radius: 8px 8px 0 0;
+      transition: background .12s ease;
+    }
+    .hoja-tab:hover { background: rgb(var(--v-100)); }
+    .hoja-tab.activa { background: #fff; margin-bottom: -2px; padding-bottom: 8px; box-shadow: 0 -4px 10px -6px rgb(var(--sombra) / .5); }
+    .hoja-punto { width: 8px; height: 8px; border-radius: 999px; background: var(--tab-color); }
+    .hoja-badge { min-width: 20px; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; text-align: center; background: rgb(var(--v-600)); color: #fff; }
+    .hoja-badge.vacio { background: #e2e8f0; color: #64748b; }
+    .hoja-cerrar { width: 18px; height: 18px; border-radius: 999px; font-size: 10px; color: #94a3b8; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .hoja-cerrar:hover { background: #fee2e2; color: #b91c1c; }
+    .hoja-nombre-input { width: 110px; font-size: 12px; font-weight: 700; border: 1px solid rgb(var(--n-400)); border-radius: 4px; padding: 0 4px; outline: none; }
+    .hoja-mas { width: 28px; height: 28px; margin-bottom: 2px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: rgb(var(--v-700)); background: #fff; border: 1px solid rgb(var(--v-200)); cursor: pointer; }
+    .hoja-mas:hover { background: rgb(var(--n-50)); color: rgb(var(--n-600)); border-color: rgb(var(--n-300)); }
+    .hoja-resumen { margin-left: auto; padding: 0 6px 6px; font-size: 11px; font-weight: 700; color: rgb(var(--v-800)); white-space: nowrap; }
+
+    /* ---------- Temas festivos ---------- */
+    #capa-particulas { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    #capa-particulas span { position: absolute; top: -8vh; opacity: .9; filter: drop-shadow(0 1px 2px rgba(0,0,0,.18)); animation: caerFiesta linear infinite; }
+    @keyframes caerFiesta {
+      0% { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+      50% { transform: translate3d(var(--vx, 14px), 50vh, 0) rotate(180deg); }
+      100% { transform: translate3d(0, 112vh, 0) rotate(360deg); }
+    }
+    #cinta-festiva { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; max-width: 1680px; margin: 0 auto 8px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,.72); backdrop-filter: blur(4px); border: 1px solid rgb(var(--sombra) / .25); box-shadow: 0 6px 18px -10px rgb(var(--sombra) / .6); }
+    #cinta-festiva.hidden { display: none; }
+    .cinta-lado { display: flex; flex: 1; justify-content: space-around; align-items: center; overflow: hidden; min-height: 22px; }
+    .cinta-saludo { padding: 3px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; color: #fff; background: linear-gradient(90deg, var(--f1), rgb(var(--n-500))); box-shadow: 0 3px 10px -4px var(--f1); }
+    .deco-luz { width: 9px; height: 13px; border-radius: 50% 50% 55% 55%; background: var(--c); box-shadow: 0 0 9px 2px var(--c); animation: parpadeoLuz 1.8s ease-in-out infinite; }
+    @keyframes parpadeoLuz { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+    .deco-banderin { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 16px solid var(--c); filter: drop-shadow(0 0 1px rgba(100,116,139,.8)); }
+    .deco-glifo { font-size: 15px; line-height: 1; animation: titilar 2.2s ease-in-out infinite; }
+    @keyframes titilar { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: .6; } }
+    @media (max-width: 640px) { .cinta-lado > :nth-child(n+8) { display: none; } .cinta-saludo { font-size: 11px; padding: 3px 10px; } }
+    @media (prefers-reduced-motion: reduce) {
+      #capa-particulas span, .deco-luz, .deco-glifo { animation: none; }
+    }
+
+    #pie-temas { position: relative; z-index: 1; }
+    .tema-chip { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 10px 8px; border-radius: 12px; text-align: left; cursor: pointer;
+      background: #fff; border: 1.5px solid rgb(var(--v-200)); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+    .tema-chip:hover { transform: translateY(-2px); border-color: rgb(var(--n-400)); box-shadow: 0 8px 18px -10px rgb(var(--sombra) / .55); }
+    .tema-chip.activo { border-color: rgb(var(--n-500)); background: linear-gradient(135deg, rgb(var(--n-50)), #fff 70%); box-shadow: 0 0 0 3px rgb(var(--n-500) / .25); }
+    .tema-emoji { font-size: 22px; line-height: 1; }
+    .tema-nombre { font-size: 12px; font-weight: 800; color: rgb(var(--v-900)); line-height: 1.15; }
+    .tema-fecha { font-size: 10px; font-weight: 600; color: #64748b; }
+    .tema-colores { display: flex; gap: 4px; margin-top: 3px; }
+    .tema-colores i { width: 12px; height: 12px; border-radius: 999px; border: 1px solid rgba(15,23,42,.15); display: inline-block; }
+    .tema-sugerido { position: absolute; top: -8px; right: 8px; padding: 1px 7px; border-radius: 999px; font-size: 9px; font-weight: 800; color: #fff; background: rgb(var(--n-500)); box-shadow: 0 2px 6px -2px rgb(var(--n-700)); }
+    @media print { #capa-particulas, #cinta-festiva, #pie-temas { display: none !important; } }
   </style>
 </head>
 <body class="fondo-destello min-h-screen text-slate-700 p-2 sm:p-5">
@@ -280,7 +410,7 @@
             </div>
             <div>
               <label class="block text-slate-600 font-semibold mb-1">Lado de Ranura</label>
-              <select id="m3d-ran-lado" onchange="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
+              <select id="m3d-ran-lado" onkeydown="manejarTeclaLado(event, this)" onchange="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
                 <option value="">Sin ranura</option>
                 <option value="L1">L1 (Largo 1)</option>
                 <option value="L2">L2 (Largo 2)</option>
@@ -348,7 +478,11 @@
     </div>
   </div>
 
-  <div class="max-w-[1680px] mx-auto print-container bg-white rounded-xl shadow-sm border border-emerald-200 p-4 sm:p-6">
+  <!-- Decoración de los temas festivos (solo pantalla) -->
+  <div id="capa-particulas" class="no-print" aria-hidden="true"></div>
+  <div id="cinta-festiva" class="hidden no-print" aria-hidden="true"></div>
+
+  <div id="contenedor-principal" class="max-w-[1680px] mx-auto print-container bg-white rounded-xl shadow-sm border border-emerald-200 p-4 sm:p-6">
     <!-- Encabezado: Barra de Formatos + Ficha del Tablero -->
     <div class="border-b-2 border-emerald-600 pb-4 mb-5">
       <div class="no-print mb-3 bg-white border border-emerald-200 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
@@ -356,12 +490,7 @@
           <i class="fa-solid fa-vector-square text-orange-500"></i>
           Formatos de Plancha:
         </span>
-        <div id="barra-formatos" class="flex flex-wrap gap-2">
-          <button type="button" data-largo="2440" data-ancho="2140" onclick="seleccionarFormatoPlancha(2440, 2140)" class="btn-formato px-3 py-1 rounded-md text-xs font-bold border transition-all cursor-pointer bg-emerald-600 text-white border-emerald-700 shadow-2xs">2.44 × 2.14 m <span class="font-normal opacity-85">(2440×2140)</span></button>
-          <button type="button" data-largo="2500" data-ancho="2140" onclick="seleccionarFormatoPlancha(2500, 2140)" class="btn-formato px-3 py-1 rounded-md text-xs font-bold border transition-all cursor-pointer bg-emerald-50/60 hover:bg-emerald-100 text-emerald-900 border-emerald-200">2.14 × 2.50 m <span class="font-normal text-slate-500">(2500×2140)</span></button>
-          <button type="button" data-largo="2500" data-ancho="1830" onclick="seleccionarFormatoPlancha(2500, 1830)" class="btn-formato px-3 py-1 rounded-md text-xs font-bold border transition-all cursor-pointer bg-emerald-50/60 hover:bg-emerald-100 text-emerald-900 border-emerald-200">1.83 × 2.50 m <span class="font-normal text-slate-500">(2500×1830)</span></button>
-          <button type="button" data-largo="2440" data-ancho="1850" onclick="seleccionarFormatoPlancha(2440, 1850)" class="btn-formato px-3 py-1 rounded-md text-xs font-bold border transition-all cursor-pointer bg-emerald-50/60 hover:bg-emerald-100 text-emerald-900 border-emerald-200">1.85 × 2.44 m <span class="font-normal text-slate-500">(2440×1850)</span></button>
-        </div>
+        <div id="barra-formatos" class="flex flex-wrap gap-2.5 items-center"></div>
       </div>
 
       <div class="bg-emerald-50/30 p-3.5 rounded-lg border border-emerald-200 text-xs sm:text-sm">
@@ -420,7 +549,7 @@
           <i class="fa-solid fa-minus"></i> Quitar Fila
         </button>
         <button onclick="limpiarTabla()" class="bg-white hover:bg-orange-50 text-slate-600 hover:text-orange-600 border border-slate-200 hover:border-orange-200 font-medium py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
-          <i class="fa-solid fa-eraser"></i> Limpiar Todo
+          <i class="fa-solid fa-eraser"></i> Limpiar Hoja
         </button>
 
         <div class="inline-flex items-center bg-slate-100 border border-slate-300 rounded-md overflow-hidden text-xs font-bold">
@@ -443,6 +572,10 @@
         </button>
       </div>
     </div>
+
+    <!-- Pestañas: libro de hojas -->
+    <div class="hidden print:block text-[11px] font-bold text-emerald-800 mb-1">Hoja: <span id="nombre-hoja-print"></span></div>
+    <div id="barra-hojas" role="tablist" class="barra-hojas no-print" title="Alt + RePág / AvPág: cambiar de hoja"></div>
 
     <!-- Tabla Principal de Despiece -->
     <div class="overflow-x-auto rounded-lg border border-emerald-200 escala-tabla">
@@ -567,6 +700,17 @@
       </div>
     </div>
   </div>
+
+  <footer id="pie-temas" class="no-print max-w-[1680px] mx-auto mt-5 mb-3 rounded-xl bg-white/85 backdrop-blur border border-emerald-200 p-4 shadow-lg">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+        <i class="fa-solid fa-wand-magic-sparkles text-orange-500"></i>
+        Temas festivos del Perú
+      </span>
+      <span id="tema-estado" class="text-[11px] font-semibold text-slate-500"></span>
+    </div>
+    <div id="lista-temas" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-3"></div>
+  </footer>
 
   <script>
     const DESCUENTO_REFILADO = 15;
@@ -717,6 +861,7 @@
       for (let i = 0; i < 8; i++) agregarFila(false);
       aplicarEscalaFuente();
       renderizarLeyendaAtajos();
+      renderizarFormatos();
       actualizarEstadoBotonesFormato();
       actualizarEstiloBotonRefilado();
       actualizarIndicadorLimites();
@@ -724,6 +869,8 @@
       validarPrioridadRanuraGlobal();
       regenerarTexturaMadera();
       initInteraccion3D();
+      iniciarLibro();
+      iniciarTemas();
       const primerInput = document.querySelector('#tabla-body .nav-cell');
       if (primerInput) primerInput.focus();
     };
@@ -785,26 +932,6 @@
       const tbody = document.getElementById('tabla-body');
       const ultima = tbody.lastElementChild;
       if (ultima && tbody.querySelectorAll('tr').length > 1) eliminarFilaEspecifica(ultima);
-    }
-
-    function seleccionarFormatoPlancha(largoMm, anchoMm) {
-      document.getElementById('tablero-largo').value = largoMm;
-      document.getElementById('tablero-ancho').value = anchoMm;
-      actualizarEstadoBotonesFormato();
-      revalidarTodo();
-    }
-
-    function actualizarEstadoBotonesFormato() {
-      const largoActual = parseInt(document.getElementById('tablero-largo').value);
-      const anchoActual = parseInt(document.getElementById('tablero-ancho').value);
-      document.querySelectorAll('#barra-formatos .btn-formato').forEach(btn => {
-        const bLargo = parseInt(btn.dataset.largo);
-        const bAncho = parseInt(btn.dataset.ancho);
-        const coincide = (largoActual === bLargo && anchoActual === bAncho) || (largoActual === bAncho && anchoActual === bLargo);
-        btn.className = coincide
-          ? 'btn-formato px-3 py-1 rounded-md text-xs font-bold border transition-all cursor-pointer bg-emerald-600 text-white border-emerald-700 shadow-2xs'
-          : 'btn-formato px-3 py-1 rounded-md text-xs font-bold border transition-all cursor-pointer bg-emerald-50/60 hover:bg-emerald-100 text-emerald-900 border-emerald-200';
-      });
     }
 
     function alternarRefilado() {
@@ -879,15 +1006,17 @@
       if (e.key === 'F5' || e.code === 'F5') {
         e.preventDefault();
         e.stopPropagation();
-        mostrarBannerEstado('error', 'F5 bloqueado para evitar borrar el despiece. Usa el botón de Limpiar Todo si deseas vaciar la tabla.');
+        mostrarBannerEstado('error', 'F5 bloqueado para evitar borrar el despiece. Usa el botón de Limpiar Hoja si deseas vaciar la tabla.');
       }
     }, true);
 
     // Aviso de respaldo si recargan o cierran desde la barra del navegador con datos
     window.addEventListener('beforeunload', function(e) {
-      const hayDatos = Array.from(document.querySelectorAll('#tabla-body tr')).some(fila =>
+      if (typeof guardarLibro === 'function') guardarLibro();
+      const hayDatosTabla = Array.from(document.querySelectorAll('#tabla-body tr')).some(fila =>
         Array.from(fila.querySelectorAll('input:not([type="checkbox"]), select')).some(el => el.value.trim() !== '')
       );
+      const hayDatos = hayDatosTabla || (libro && libro.hojas.some(h => hojaTieneDatos(h.estado)));
       if (hayDatos) {
         e.preventDefault();
         e.returnValue = '';
@@ -997,8 +1126,8 @@
       const { maxLargo, maxAncho, refilado } = obtenerLimitesTablero();
       const etiquetaRefilado = refilado ? 'Refilado (-15 mm)' : 'Sin refilar';
       document.getElementById('info-limites-tablero').textContent = (maxLargo !== null && maxAncho !== null)
-        ? `${etiquetaRefilado} · Máx: ${maxLargo} × ${maxAncho} mm · Mín: 250 × 50 mm`
-        : `Mín: 250 × 50 mm`;
+        ? `${etiquetaRefilado} · Máx: ${maxLargo} × ${maxAncho} mm · Mín: 250 × 50 mm · Canto grueso ≥ 70 mm`
+        : `Mín: 250 × 50 mm · Canto grueso ≥ 70 mm`;
     }
 
     function hayRanurasEnDespiece() {
@@ -1119,6 +1248,7 @@
       const todosSelectsCanto = [cL1, cL2, cA1, cA2];
 
       fila.classList.remove('fila-amarilla-suave');
+      [inputLargo, inputAncho, ...todosSelectsCanto].forEach(el => { if (el) el.removeAttribute('title'); });
       [inputLargo, inputAncho, ...todosSelectsCanto, selectPerfLado, selectRanLado, inputRanDist, inputRanProf, inputRanEs].forEach(el => {
         if (el) el.classList.remove('alerta-medida');
       });
@@ -1141,6 +1271,21 @@
       }
       if (ancho !== null && ancho >= 5 && ancho <= 57 && selectsCantoAncho.some(s => s && s.value === 'DELGADO')) {
         selectsCantoAncho.forEach(s => { if (s && s.value === 'DELGADO') s.classList.add('alerta-medida'); });
+        pintarAnchoEnRojo = true;
+      }
+
+      // Canto grueso: la medida del lado no puede ser menor a 70 mm (de 70 a 139 sigue el aviso amarillo de partir/cortar)
+      const TEXTO_GRUESO_MIN = 'Canto grueso: la medida mínima es 70 mm';
+      const gruesosLargo = selectsCantoLargo.filter(s => s && s.value === 'GRUESO');
+      const gruesosAncho = selectsCantoAncho.filter(s => s && s.value === 'GRUESO');
+      if (largo !== null && largo > 0 && largo < 70 && gruesosLargo.length) {
+        gruesosLargo.forEach(s => { s.classList.add('alerta-medida'); s.title = TEXTO_GRUESO_MIN; });
+        if (inputLargo) inputLargo.title = TEXTO_GRUESO_MIN;
+        pintarLargoEnRojo = true;
+      }
+      if (ancho !== null && ancho > 0 && ancho < 70 && gruesosAncho.length) {
+        gruesosAncho.forEach(s => { s.classList.add('alerta-medida'); s.title = TEXTO_GRUESO_MIN; });
+        if (inputAncho) inputAncho.title = TEXTO_GRUESO_MIN;
         pintarAnchoEnRojo = true;
       }
 
@@ -1254,7 +1399,7 @@
     function crearSelectLado(tipo) {
       const extra = tipo === 'ran' ? 'validarPrioridadRanuraGlobal();' : '';
       return `
-        <select onchange="validarFila(this.closest('tr')); ${extra} actualizarTotales()" class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded font-semibold text-slate-800 outline-none appearance-none cursor-pointer transition-colors">
+        <select onkeydown="manejarTeclaLado(event, this)" onchange="validarFila(this.closest('tr')); ${extra} actualizarTotales()" class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded font-semibold text-slate-800 outline-none appearance-none cursor-pointer transition-colors">
           <option value="" selected></option><option value="L1">L1</option><option value="L2">L2</option><option value="A1">A1</option><option value="A2">A2</option>
         </select>
       `;
@@ -1318,6 +1463,7 @@
       document.getElementById('total-metros-ranura').textContent = (mmRanura / 1000).toFixed(2);
       document.getElementById('piezas-con-ranura').textContent = piezasRan;
       validarPrioridadRanuraGlobal();
+      if (typeof refrescarBadgesHojas === 'function') refrescarBadgesHojas();
     }
 
     /* ================= VISTA 3D (Three.js) ================= */
@@ -2045,6 +2191,487 @@
         ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center';
         ctx.fillText('Activa el corte a 45° para ver el detalle del borde', W / 2, H - 14);
       }
+    }
+
+    /* ================= FORMATOS DE PLANCHA (tarjetas visuales) ================= */
+    // Se muestra "Ancho × Largo" en metros. Para cambiar un formato basta editar esta lista.
+    const FORMATOS_PLANCHA = [
+      { largo: 2440, ancho: 2140 },
+      { largo: 2500, ancho: 2140 },
+      { largo: 2500, ancho: 1830 },
+      { largo: 2440, ancho: 1830 }
+    ];
+
+    function renderizarFormatos() {
+      const cont = document.getElementById('barra-formatos');
+      if (!cont) return;
+      cont.innerHTML = FORMATOS_PLANCHA.map(f => {
+        const a = (f.ancho / 1000).toFixed(2), l = (f.largo / 1000).toFixed(2);
+        const m2 = ((f.largo * f.ancho) / 1e6).toFixed(2);
+        return `
+          <button type="button" class="fmt-card" data-largo="${f.largo}" data-ancho="${f.ancho}" aria-pressed="false"
+                  onclick="seleccionarFormatoPlancha(${f.largo}, ${f.ancho})" title="Largo ${f.largo} mm × Ancho ${f.ancho} mm">
+            <span class="fmt-vis">
+              <span class="fmt-cota-top">${l}</span>
+              <span class="fmt-cota-izq">${a}</span>
+              <span class="fmt-plancha" style="aspect-ratio:${f.largo} / ${f.ancho}"></span>
+            </span>
+            <span class="fmt-texto">
+              <b>${a} × ${l} <small>m</small></b>
+              <em>${f.ancho} × ${f.largo} mm · ${m2} m²</em>
+            </span>
+            <i class="fa-solid fa-circle-check fmt-check"></i>
+          </button>`;
+      }).join('') + `<span id="fmt-personalizado" class="fmt-custom hidden"><i class="fa-solid fa-pen-ruler mr-1"></i>Medida personalizada</span>`;
+    }
+
+    function seleccionarFormatoPlancha(largoMm, anchoMm) {
+      document.getElementById('tablero-largo').value = largoMm;
+      document.getElementById('tablero-ancho').value = anchoMm;
+      actualizarEstadoBotonesFormato();
+      revalidarTodo();
+    }
+
+    function actualizarEstadoBotonesFormato() {
+      const largoActual = parseInt(document.getElementById('tablero-largo').value);
+      const anchoActual = parseInt(document.getElementById('tablero-ancho').value);
+      let alguno = false;
+      document.querySelectorAll('#barra-formatos .fmt-card').forEach(btn => {
+        const bLargo = parseInt(btn.dataset.largo), bAncho = parseInt(btn.dataset.ancho);
+        const coincide = (largoActual === bLargo && anchoActual === bAncho) || (largoActual === bAncho && anchoActual === bLargo);
+        btn.classList.toggle('activo', coincide);
+        btn.setAttribute('aria-pressed', coincide ? 'true' : 'false');
+        if (coincide) alguno = true;
+      });
+      const chip = document.getElementById('fmt-personalizado');
+      if (chip) chip.classList.toggle('hidden', alguno || isNaN(largoActual) || isNaN(anchoActual));
+    }
+
+    /* ================= TECLAS L / A EN LAS CASILLAS DE LADO ================= */
+    // Evita depender de la búsqueda por letras nativa del <select> (que se "traba" al combinar L y A rápido).
+    function manejarTeclaLado(event, selectEl) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const k = (event.key || '').toLowerCase();
+      const actual = selectEl.value;
+      let nuevo = null;
+      if (k === 'l' || k === 'a') {
+        const L = k.toUpperCase();
+        nuevo = actual === L + '1' ? L + '2' : L + '1';
+      } else if ((k === '1' || k === '2') && /^[LA][12]$/.test(actual)) {
+        nuevo = actual[0] + k;
+      } else if (k.length === 1 && /[a-z0-9]/.test(k)) {
+        event.preventDefault();   // cualquier otra letra o número no debe activar la búsqueda nativa
+        return;
+      } else {
+        return;
+      }
+      event.preventDefault();
+      if (nuevo !== actual) {
+        selectEl.value = nuevo;
+        selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+
+    /* ================= LIBRO DE HOJAS (PESTAÑAS) ================= */
+    const STORAGE_LIBRO_KEY = 'optiplanning_libro_v1';
+    const COLORES_HOJA = ['#10b981', '#f97316', '#0ea5e9', '#a855f7', '#eab308', '#ef4444', '#14b8a6', '#ec4899'];
+    let libro = null;
+    let temporizadorGuardadoLibro = null;
+    let hojaArrastrada = null;
+
+    function capturarEstadoHoja() {
+      const filas = Array.from(document.querySelectorAll('#tabla-body tr')).map(tr => ({
+        c: Array.from(tr.querySelectorAll('input, select')).map(el => el.type === 'checkbox' ? el.checked : el.value),
+        auto: tr.querySelector('td:nth-child(16) input')?.dataset.autoDesc1 === 'true',
+        l45: tr.dataset.corte45Lados || '',
+        c45: tr.dataset.corte45Cara || ''
+      }));
+      return {
+        largo: document.getElementById('tablero-largo').value,
+        ancho: document.getElementById('tablero-ancho').value,
+        espesor: document.getElementById('tablero-espesor').value,
+        refilado: estadoRefilado,
+        medidas: medidasRanuraHabilitadas,
+        prioridad: document.getElementById('prioridad-ranura-global').value,
+        filas
+      };
+    }
+
+    function aplicarEstadoHoja(est) {
+      document.getElementById('tablero-largo').value = est.largo;
+      document.getElementById('tablero-ancho').value = est.ancho;
+      document.getElementById('tablero-espesor').value = est.espesor;
+      estadoRefilado = !!est.refilado;
+      medidasRanuraHabilitadas = est.medidas !== false;
+      actualizarEstiloBotonRefilado();
+
+      const tbody = document.getElementById('tabla-body');
+      tbody.innerHTML = '';
+      est.filas.forEach((f, i) => {
+        tbody.insertAdjacentHTML('beforeend', crearFilaHTML(i + 1));
+        const tr = tbody.lastElementChild;
+        tr.querySelectorAll('input, select').forEach((el, idx) => {
+          const v = f.c[idx];
+          if (v === undefined) return;
+          if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+        });
+        tr.querySelectorAll('select[data-tipo="canto"]').forEach(aplicarEstiloCanto);
+        const d1 = tr.querySelector('td:nth-child(16) input');
+        if (d1) d1.dataset.autoDesc1 = f.auto ? 'true' : 'false';
+        if (f.l45) tr.dataset.corte45Lados = f.l45;
+        if (f.c45) tr.dataset.corte45Cara = f.c45;
+      });
+      if (est.filas.length === 0) for (let i = 0; i < 8; i++) agregarFila(false);
+      document.getElementById('prioridad-ranura-global').value = est.prioridad || '';
+      document.getElementById('alerta-exportacion').classList.add('hidden');
+      actualizarEstadoBotonesFormato();
+      revalidarTodo();
+    }
+
+    function estadoHojaNueva(base) {
+      return { largo: base.largo, ancho: base.ancho, espesor: base.espesor, refilado: base.refilado, medidas: base.medidas, prioridad: '', filas: [] };
+    }
+    function contarPiezasEstado(est) {
+      return (est?.filas || []).reduce((s, f) => s + (parseInt(f.c[0], 10) > 0 ? parseInt(f.c[0], 10) : 0), 0);
+    }
+    function hojaTieneDatos(est) {
+      return (est?.filas || []).some(f => f.c.some(v => v !== '' && v !== false));
+    }
+    function guardarHojaActivaEnLibro() {
+      if (libro) libro.hojas[libro.activa].estado = capturarEstadoHoja();
+    }
+
+    function renderizarPestanas() {
+      const barra = document.getElementById('barra-hojas');
+      if (!barra || !libro) return;
+      const tabs = libro.hojas.map((h, i) => {
+        const activa = i === libro.activa;
+        const nombre = String(h.nombre).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+        return `
+          <div class="hoja-tab ${activa ? 'activa' : ''}" role="tab" aria-selected="${activa}" draggable="true" data-idx="${i}" style="--tab-color:${h.color}"
+               onclick="cambiarHoja(${i})" ondblclick="iniciarRenombrarHoja(${i}, this.querySelector('.hoja-nombre'))"
+               ondragstart="hojaArrastrada=${i}; event.dataTransfer.effectAllowed='move'" ondragover="event.preventDefault()"
+               ondrop="event.preventDefault(); moverHoja(hojaArrastrada, ${i})" title="Doble clic para renombrar · Arrastra para reordenar">
+            <span class="hoja-punto"></span>
+            <span class="hoja-nombre">${nombre}</span>
+            <span class="hoja-badge" data-badge="${i}">0</span>
+            ${libro.hojas.length > 1 ? `<button type="button" class="hoja-cerrar" title="Eliminar hoja" onclick="event.stopPropagation(); eliminarHoja(${i})"><i class="fa-solid fa-xmark"></i></button>` : ''}
+          </div>`;
+      }).join('');
+      barra.innerHTML = tabs + `
+        <button type="button" class="hoja-mas" title="Nueva hoja (copia el formato y espesor de la actual)" onclick="agregarHoja()"><i class="fa-solid fa-plus"></i></button>
+        <button type="button" class="hoja-mas" title="Duplicar hoja actual con todas sus piezas" onclick="duplicarHoja()"><i class="fa-regular fa-clone"></i></button>
+        <span class="hoja-resumen" id="hoja-resumen"></span>`;
+      refrescarBadgesHojas();
+      const imp = document.getElementById('nombre-hoja-print');
+      if (imp) imp.textContent = libro.hojas[libro.activa].nombre;
+    }
+
+    function refrescarBadgesHojas() {
+      if (!libro) return;
+      let total = 0;
+      libro.hojas.forEach((h, i) => {
+        const n = i === libro.activa ? (parseInt(document.getElementById('total-piezas')?.textContent, 10) || 0) : contarPiezasEstado(h.estado);
+        total += n;
+        const b = document.querySelector(`[data-badge="${i}"]`);
+        if (b) { b.textContent = n; b.classList.toggle('vacio', n === 0); }
+      });
+      const r = document.getElementById('hoja-resumen');
+      if (r) r.textContent = `Libro: ${libro.hojas.length} ${libro.hojas.length === 1 ? 'hoja' : 'hojas'} · ${total} piezas`;
+    }
+
+    function cambiarHoja(i) {
+      if (!libro || i === libro.activa || i < 0 || i >= libro.hojas.length) return;
+      guardarHojaActivaEnLibro();
+      libro.activa = i;
+      aplicarEstadoHoja(libro.hojas[i].estado);
+      renderizarPestanas();
+      const primer = document.querySelector('#tabla-body .nav-cell:not(:disabled)');
+      if (primer) primer.focus();
+      programarGuardadoLibro();
+    }
+
+    function nuevoColorHoja() { return COLORES_HOJA[(libro.contador - 1) % COLORES_HOJA.length]; }
+
+    function agregarHoja() {
+      guardarHojaActivaEnLibro();
+      const base = libro.hojas[libro.activa].estado;
+      libro.hojas.push({ nombre: `Hoja ${libro.contador}`, color: nuevoColorHoja(), estado: estadoHojaNueva(base) });
+      libro.contador++;
+      const idx = libro.hojas.length - 1;
+      libro.activa = idx;
+      aplicarEstadoHoja(libro.hojas[idx].estado);
+      renderizarPestanas();
+      const primer = document.querySelector('#tabla-body .nav-cell:not(:disabled)');
+      if (primer) primer.focus();
+      programarGuardadoLibro();
+    }
+
+    function duplicarHoja() {
+      guardarHojaActivaEnLibro();
+      const o = libro.hojas[libro.activa];
+      const copia = { nombre: `${o.nombre} (copia)`, color: nuevoColorHoja(), estado: JSON.parse(JSON.stringify(o.estado)) };
+      libro.contador++;
+      libro.hojas.splice(libro.activa + 1, 0, copia);
+      libro.activa = libro.activa + 1;
+      aplicarEstadoHoja(copia.estado);
+      renderizarPestanas();
+      programarGuardadoLibro();
+    }
+
+    function eliminarHoja(i) {
+      if (!libro || libro.hojas.length <= 1) return;
+      guardarHojaActivaEnLibro();
+      const h = libro.hojas[i];
+      if (hojaTieneDatos(h.estado) && !confirm(`¿Eliminar la hoja "${h.nombre}" con ${contarPiezasEstado(h.estado)} piezas? Esta acción no se puede deshacer.`)) return;
+      libro.hojas.splice(i, 1);
+      if (i < libro.activa) libro.activa--;
+      else if (i === libro.activa) libro.activa = Math.min(i, libro.hojas.length - 1);
+      aplicarEstadoHoja(libro.hojas[libro.activa].estado);
+      renderizarPestanas();
+      programarGuardadoLibro();
+    }
+
+    function moverHoja(desde, hasta) {
+      if (desde === null || desde === undefined || desde === hasta) return;
+      guardarHojaActivaEnLibro();
+      const activaRef = libro.hojas[libro.activa];
+      const [h] = libro.hojas.splice(desde, 1);
+      libro.hojas.splice(hasta, 0, h);
+      libro.activa = libro.hojas.indexOf(activaRef);
+      hojaArrastrada = null;
+      renderizarPestanas();
+      programarGuardadoLibro();
+    }
+
+    function iniciarRenombrarHoja(i, spanEl) {
+      if (!spanEl) return;
+      const input = document.createElement('input');
+      input.type = 'text'; input.value = libro.hojas[i].nombre; input.maxLength = 28; input.className = 'hoja-nombre-input';
+      spanEl.replaceWith(input);
+      input.focus(); input.select();
+      let terminado = false;
+      const fin = (guardar) => {
+        if (terminado) return; terminado = true;
+        const v = input.value.trim();
+        if (guardar && v) libro.hojas[i].nombre = v;
+        renderizarPestanas(); programarGuardadoLibro();
+      };
+      input.addEventListener('click', e => e.stopPropagation());
+      input.addEventListener('dblclick', e => e.stopPropagation());
+      input.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') fin(true); else if (e.key === 'Escape') fin(false); });
+      input.addEventListener('blur', () => fin(true));
+    }
+
+    function guardarLibro() {
+      if (!libro) return;
+      try {
+        guardarHojaActivaEnLibro();
+        localStorage.setItem(STORAGE_LIBRO_KEY, JSON.stringify({ v: 1, activa: libro.activa, contador: libro.contador, hojas: libro.hojas }));
+      } catch (e) { /* almacenamiento no disponible */ }
+    }
+    function programarGuardadoLibro() {
+      clearTimeout(temporizadorGuardadoLibro);
+      temporizadorGuardadoLibro = setTimeout(() => { guardarLibro(); refrescarBadgesHojas(); }, 700);
+    }
+
+    function cargarLibroGuardado() {
+      try {
+        const bruto = localStorage.getItem(STORAGE_LIBRO_KEY);
+        if (!bruto) return null;
+        const d = JSON.parse(bruto);
+        if (!d || !Array.isArray(d.hojas) || d.hojas.length === 0) return null;
+        const valido = d.hojas.every(h => h && typeof h.nombre === 'string' && h.estado && Array.isArray(h.estado.filas));
+        if (!valido) return null;
+        return { hojas: d.hojas, activa: Math.min(Math.max(0, d.activa | 0), d.hojas.length - 1), contador: Math.max(d.contador | 0, d.hojas.length + 1) };
+      } catch (e) { return null; }
+    }
+
+    function iniciarLibro() {
+      const guardado = cargarLibroGuardado();
+      if (guardado) {
+        libro = guardado;
+        aplicarEstadoHoja(libro.hojas[libro.activa].estado);
+        if (libro.hojas.some(h => hojaTieneDatos(h.estado))) {
+          mostrarBannerEstado('ok', `Se recuperó tu libro guardado automáticamente (${libro.hojas.length} ${libro.hojas.length === 1 ? 'hoja' : 'hojas'}).`);
+        }
+      } else {
+        const actual = capturarEstadoHoja();
+        libro = {
+          hojas: [
+            { nombre: 'Hoja 1', color: COLORES_HOJA[0], estado: actual },
+            { nombre: 'Hoja 2', color: COLORES_HOJA[1], estado: estadoHojaNueva(actual) }
+          ],
+          activa: 0, contador: 3
+        };
+      }
+      renderizarPestanas();
+      const cont = document.getElementById('contenedor-principal');
+      ['input', 'change', 'click', 'keyup'].forEach(ev => cont.addEventListener(ev, programarGuardadoLibro, true));
+      window.addEventListener('pagehide', guardarLibro);
+      document.addEventListener('keydown', (e) => {
+        if (!e.altKey || (e.key !== 'PageDown' && e.key !== 'PageUp')) return;
+        if (!document.getElementById('modal-3d').classList.contains('hidden') || !document.getElementById('modal-atajos').classList.contains('hidden')) return;
+        e.preventDefault();
+        const n = libro.hojas.length;
+        cambiarHoja((libro.activa + (e.key === 'PageDown' ? 1 : -1) + n) % n);
+      });
+    }
+
+    /* ================= TEMAS FESTIVOS DEL PERÚ ================= */
+    const STORAGE_TEMA_KEY = 'optiplanning_tema_v1';
+    const NIVELES_COLOR = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+    const ESCALAS_COLOR = {
+      emerald: ['#ecfdf5', '#d1fae5', '#a7f3d0', '#6ee7b7', '#34d399', '#10b981', '#059669', '#047857', '#065f46', '#064e3b', '#022c22'],
+      pino:    ['#f0f7f2', '#dcede1', '#b9dbc4', '#8cc3a0', '#55a374', '#2f8a56', '#1f6f43', '#175a37', '#14472d', '#103a26', '#072113'],
+      lime:    ['#f7fee7', '#ecfccb', '#d9f99d', '#bef264', '#a3e635', '#84cc16', '#65a30d', '#4d7c0f', '#3f6212', '#365314', '#1a2e05'],
+      teal:    ['#f0fdfa', '#ccfbf1', '#99f6e4', '#5eead4', '#2dd4bf', '#14b8a6', '#0d9488', '#0f766e', '#115e59', '#134e4a', '#042f2e'],
+      orange:  ['#fff7ed', '#ffedd5', '#fed7aa', '#fdba74', '#fb923c', '#f97316', '#ea580c', '#c2410c', '#9a3412', '#7c2d12', '#431407'],
+      amber:   ['#fffbeb', '#fef3c7', '#fde68a', '#fcd34d', '#fbbf24', '#f59e0b', '#d97706', '#b45309', '#92400e', '#78350f', '#451a03']
+    };
+
+    const TEMAS = {
+      estandar: {
+        nombre: 'Estándar', emoji: '🪵', fecha: 'Todo el año', verde: 'emerald', naranja: 'orange', fiesta: ['#10b981', '#f97316'],
+        glow: ['rgba(52,211,153,.85)', 'rgba(253,186,116,.85)', 'rgba(45,212,191,.80)', 'rgba(253,224,71,.60)'], base: ['#ecfdf5', '#d1fae5', '#ffedd5'],
+        deco: null
+      },
+      navidad: {
+        nombre: 'Navidad', emoji: '🎄', fecha: '25 de diciembre', verde: 'pino', naranja: 'orange', fiesta: ['#dc2626', '#facc15'],
+        glow: ['rgba(34,197,94,.80)', 'rgba(248,113,113,.65)', 'rgba(253,186,116,.85)', 'rgba(250,204,21,.65)'], base: ['#f0fdf4', '#dcfce7', '#fff1e6'],
+        rango: [12, 1, 12, 26],
+        deco: { tipo: 'luces', colores: ['#ef4444', '#f97316', '#22c55e', '#facc15'], saludo: '🎄 ¡Feliz Navidad!', particulas: ['❄️', '🎄', '⭐', '🎁'] }
+      },
+      anio: {
+        nombre: 'Año Nuevo', emoji: '🎆', fecha: '31 dic · 1 de enero', verde: 'emerald', naranja: 'amber', fiesta: ['#f59e0b', '#fde68a'],
+        glow: ['rgba(252,211,77,.85)', 'rgba(251,146,60,.80)', 'rgba(52,211,153,.70)', 'rgba(253,230,138,.75)'], base: ['#fffbeb', '#fef3c7', '#ecfdf5'],
+        rango: [12, 27, 1, 6],
+        deco: { tipo: 'glifos', glifos: ['✦', '✧', '★'], colores: ['#f59e0b', '#f97316', '#10b981', '#fbbf24'], saludo: '🎆 ¡Feliz Año Nuevo!', particulas: ['✨', '🎆', '🥂', '🎇'] }
+      },
+      patrias: {
+        nombre: 'Fiestas Patrias', emoji: '🦙', fecha: '28 y 29 de julio', verde: 'emerald', naranja: 'orange', fiesta: ['#dc2626', '#ffffff'],
+        glow: ['rgba(248,113,113,.70)', 'rgba(253,186,116,.80)', 'rgba(74,222,128,.60)', 'rgba(254,202,202,.85)'], base: ['#ffffff', '#fef2f2', '#ecfdf5'],
+        rango: [7, 15, 8, 5],
+        deco: { tipo: 'banderines', colores: ['#dc2626', '#ffffff', '#dc2626', '#ffffff', '#f97316', '#ffffff', '#16a34a', '#ffffff'], saludo: '🦙 ¡Felices Fiestas Patrias!', particulas: ['🦙', '🎉', '⛰️'] }
+      },
+      inti: {
+        nombre: 'Inti Raymi', emoji: '☀️', fecha: '24 de junio', verde: 'emerald', naranja: 'amber', fiesta: ['#f97316', '#facc15'],
+        glow: ['rgba(251,146,60,.85)', 'rgba(250,204,21,.80)', 'rgba(248,113,113,.50)', 'rgba(74,222,128,.55)'], base: ['#fff7ed', '#ffedd5', '#fef9c3'],
+        rango: [6, 15, 6, 30],
+        deco: { tipo: 'glifos', glifos: ['☀', '✺', '✹'], colores: ['#f97316', '#facc15', '#dc2626', '#16a34a'], saludo: '☀️ ¡Feliz Inti Raymi!', particulas: ['☀️', '🌽', '🔥'] }
+      },
+      milagros: {
+        nombre: 'Señor de los Milagros', emoji: '💜', fecha: 'Octubre', verde: 'emerald', naranja: 'orange', fiesta: ['#7e22ce', '#c084fc'],
+        glow: ['rgba(192,132,252,.75)', 'rgba(253,186,116,.80)', 'rgba(52,211,153,.65)', 'rgba(216,180,254,.80)'], base: ['#faf5ff', '#f3e8ff', '#ecfdf5'],
+        rango: [10, 1, 10, 27],
+        deco: { tipo: 'luces', colores: ['#a855f7', '#f97316', '#c084fc', '#22c55e'], saludo: '💜 Mes del Señor de los Milagros', particulas: ['💜', '🕯️', '✨'] }
+      },
+      madre: {
+        nombre: 'Día de la Madre', emoji: '🌸', fecha: '2.º domingo de mayo', verde: 'teal', naranja: 'orange', fiesta: ['#e11d48', '#fda4af'],
+        glow: ['rgba(251,113,133,.65)', 'rgba(253,186,116,.80)', 'rgba(52,211,153,.65)', 'rgba(253,164,175,.70)'], base: ['#fff1f2', '#ffe4e6', '#ecfdf5'],
+        rango: [5, 1, 5, 14],
+        deco: { tipo: 'glifos', glifos: ['❀', '✿', '❁'], colores: ['#e11d48', '#f97316', '#14b8a6', '#fb7185'], saludo: '🌸 ¡Feliz Día de la Madre!', particulas: ['🌸', '💐', '💖'] }
+      },
+      halloween: {
+        nombre: 'Halloween · Canción Criolla', emoji: '🎃', fecha: '31 de octubre', verde: 'lime', naranja: 'orange', fiesta: ['#7c3aed', '#f97316'],
+        glow: ['rgba(251,146,60,.90)', 'rgba(168,85,247,.55)', 'rgba(132,204,22,.65)', 'rgba(100,116,139,.35)'], base: ['#fff7ed', '#ffedd5', '#f3e8ff'],
+        rango: [10, 28, 11, 2],
+        deco: { tipo: 'luces', colores: ['#f97316', '#7c3aed', '#84cc16', '#f97316'], saludo: '🎃 Halloween · 🎸 Día de la Canción Criolla', particulas: ['🎃', '🦇', '🎸'] }
+      }
+    };
+    const ORDEN_SUGERENCIA = ['halloween', 'milagros', 'navidad', 'anio', 'patrias', 'inti', 'madre'];
+
+    function tripleta(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
+    }
+
+    function temaSugeridoHoy(fecha = new Date()) {
+      const v = (fecha.getMonth() + 1) * 100 + fecha.getDate();
+      for (const id of ORDEN_SUGERENCIA) {
+        const [m1, d1, m2, d2] = TEMAS[id].rango;
+        const a = m1 * 100 + d1, b = m2 * 100 + d2;
+        if (a <= b ? (v >= a && v <= b) : (v >= a || v <= b)) return id;
+      }
+      return null;
+    }
+
+    function construirDecoracionFestiva(t) {
+      const cinta = document.getElementById('cinta-festiva');
+      const capa = document.getElementById('capa-particulas');
+      if (!cinta || !capa) return;
+      cinta.innerHTML = ''; capa.innerHTML = '';
+      if (!t.deco) { cinta.classList.add('hidden'); return; }
+      cinta.classList.remove('hidden');
+      const d = t.deco;
+      const piezas = (n, off) => Array.from({ length: n }, (_, i) => {
+        const c = d.colores[(i + off) % d.colores.length];
+        if (d.tipo === 'luces') return `<span class="deco-luz" style="--c:${c};animation-delay:${(i * 0.23).toFixed(2)}s"></span>`;
+        if (d.tipo === 'banderines') return `<span class="deco-banderin" style="--c:${c}"></span>`;
+        return `<span class="deco-glifo" style="color:${c};animation-delay:${(i * 0.31).toFixed(2)}s">${d.glifos[i % d.glifos.length]}</span>`;
+      }).join('');
+      cinta.innerHTML = `<div class="cinta-lado">${piezas(14, 0)}</div><div class="cinta-saludo">${d.saludo}</div><div class="cinta-lado">${piezas(14, 3)}</div>`;
+
+      const total = 18;
+      for (let i = 0; i < total; i++) {
+        const s = document.createElement('span');
+        s.textContent = d.particulas[i % d.particulas.length];
+        s.style[i % 2 === 0 ? 'left' : 'right'] = (Math.random() * 9).toFixed(1) + 'vw';
+        s.style.fontSize = (14 + Math.random() * 14).toFixed(0) + 'px';
+        s.style.animationDuration = (11 + Math.random() * 12).toFixed(1) + 's';
+        s.style.animationDelay = (-Math.random() * 20).toFixed(1) + 's';
+        s.style.setProperty('--vx', ((Math.random() * 40) - 20).toFixed(0) + 'px');
+        s.style.top = (Math.random() * 90).toFixed(0) + 'vh';
+        capa.appendChild(s);
+      }
+    }
+
+    function renderizarSelectorTemas() {
+      const lista = document.getElementById('lista-temas');
+      if (!lista) return;
+      const sugerido = temaSugeridoHoy();
+      lista.innerHTML = Object.entries(TEMAS).map(([id, t]) => `
+        <button type="button" class="tema-chip" data-tema="${id}" onclick="aplicarTema('${id}')" aria-pressed="false">
+          <span class="tema-emoji">${t.emoji}</span>
+          <span class="tema-nombre">${t.nombre}</span>
+          <span class="tema-fecha">${t.fecha}</span>
+          <span class="tema-colores">
+            <i style="background:${ESCALAS_COLOR[t.verde][5]}"></i><i style="background:${ESCALAS_COLOR[t.naranja][5]}"></i><i style="background:${t.fiesta[0]}"></i>
+          </span>
+          ${id === sugerido ? '<span class="tema-sugerido">Sugerido hoy</span>' : ''}
+        </button>`).join('');
+    }
+
+    function aplicarTema(id, guardar = true) {
+      if (!TEMAS[id]) id = 'estandar';
+      const t = TEMAS[id];
+      const raiz = document.documentElement;
+      NIVELES_COLOR.forEach((n, i) => {
+        raiz.style.setProperty(`--v-${n}`, tripleta(ESCALAS_COLOR[t.verde][i]));
+        raiz.style.setProperty(`--n-${n}`, tripleta(ESCALAS_COLOR[t.naranja][i]));
+      });
+      t.glow.forEach((g, i) => raiz.style.setProperty(`--glow-${i + 1}`, g));
+      t.base.forEach((b, i) => raiz.style.setProperty(`--base-${i + 1}`, b));
+      raiz.style.setProperty('--f1', t.fiesta[0]);
+      raiz.style.setProperty('--f2', t.fiesta[1]);
+      raiz.style.setProperty('--sombra', tripleta(ESCALAS_COLOR[t.verde][7]));
+      raiz.dataset.tema = id;
+      construirDecoracionFestiva(t);
+      document.querySelectorAll('#lista-temas .tema-chip').forEach(b => {
+        const activo = b.dataset.tema === id;
+        b.classList.toggle('activo', activo);
+        b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+      });
+      const estado = document.getElementById('tema-estado');
+      if (estado) estado.textContent = id === 'estandar' ? 'Tema: Estándar' : `Tema activo: ${t.emoji} ${t.nombre}`;
+      if (guardar) { try { localStorage.setItem(STORAGE_TEMA_KEY, id); } catch (e) { /* sin almacenamiento */ } }
+    }
+
+    function iniciarTemas() {
+      renderizarSelectorTemas();
+      let id = 'estandar';
+      try { id = localStorage.getItem(STORAGE_TEMA_KEY) || 'estandar'; } catch (e) { /* sin almacenamiento */ }
+      aplicarTema(id, false);
     }
 
     function mostrarBannerEstado(tipo, texto) {
