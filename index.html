@@ -809,6 +809,26 @@
       actualizarTotales();
     }
 
+    // Bloquear F5 dentro de la página para evitar recargas accidentales
+    window.addEventListener('keydown', function(e) {
+      if (e.key === 'F5' || e.code === 'F5') {
+        e.preventDefault();
+        e.stopPropagation();
+        mostrarBannerEstado('error', 'F5 bloqueado para evitar borrar el despiece. Usa el botón de Limpiar Todo si deseas vaciar la tabla.');
+      }
+    }, true);
+
+    // Aviso de respaldo si recargan o cierran desde la barra del navegador con datos
+    window.addEventListener('beforeunload', function(e) {
+      const hayDatos = Array.from(document.querySelectorAll('#tabla-body tr')).some(fila =>
+        Array.from(fila.querySelectorAll('input:not([type="checkbox"]), select')).some(el => el.value.trim() !== '')
+      );
+      if (hayDatos) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
     // Listener global en captura para Supr en selects
     document.addEventListener('keydown', function(e) {
       if (!document.getElementById('modal-3d').classList.contains('hidden') || !document.getElementById('modal-atajos').classList.contains('hidden')) return;
