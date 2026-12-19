@@ -4,10 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Optiplanning - Planilla de Despiece</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    // Los colores "emerald" (verde) y "orange" (naranja) leen variables CSS: así los temas festivos recolorean toda la página.
     (function () {
       if (!window.tailwind) return;
       const niveles = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
@@ -15,9 +13,7 @@
       tailwind.config = { theme: { extend: { colors: { emerald: paleta('v'), orange: paleta('n') } } } };
     })();
   </script>
-  <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Three.js (visor 3D) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -117,7 +113,6 @@
       }
     }
 
-    /* Estilos de Tabla interactiva en pantalla */
     .grid-table {
       border-collapse: collapse;
     }
@@ -128,7 +123,6 @@
       background-color: rgb(var(--v-50));
     }
 
-    /* Ocultar flechas en inputs numéricos para mayor limpieza visual */
     input[type=number]::-webkit-inner-spin-button, 
     input[type=number]::-webkit-outer-spin-button { 
       -webkit-appearance: none; 
@@ -138,21 +132,18 @@
       -moz-appearance: textfield;
     }
 
-    /* Alerta visual suave para fallas de digitación o reglas */
     .alerta-medida {
       background-color: #ffe4e6 !important;
       color: #9f1239 !important;
       box-shadow: inset 0 0 0 1px #fda4af;
     }
 
-    /* Alerta azul solo para casilla de cantidad de perforaciones */
     .alerta-perf-azul {
       background-color: #dbeafe !important;
       color: #1d4ed8 !important;
       box-shadow: inset 0 0 0 1px #60a5fa;
     }
 
-    /* Resaltado amarillo claro/transparente para toda la fila con canto grueso entre 70 y 139 mm */
     .fila-amarilla-suave,
     .fila-amarilla-suave td {
       background-color: #FFF9C4 !important;
@@ -171,25 +162,6 @@
       opacity: 0.72;
     }
 
-
-    /* ===== Aviso rojo de transmisión (ventana fija con fondo borroso) ===== */
-    @keyframes pulsoAlerta {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,.65), 0 10px 24px -8px rgba(127,29,29,.7); transform: scale(1); }
-      50% { box-shadow: 0 0 0 12px rgba(220,38,38,0), 0 10px 24px -8px rgba(127,29,29,.7); transform: scale(1.03); }
-    }
-    @keyframes brilloAlerta { 0% { transform: translateX(-120%) skewX(-20deg); } 60%, 100% { transform: translateX(260%) skewX(-20deg); } }
-    @keyframes sacudidaAlerta { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(6deg); } }
-    #ventana-copiado.aviso-fijo { background: rgba(127, 29, 29, .38); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); pointer-events: auto; }
-    .btn-transmitir { position: relative; overflow: hidden; width: 100%; margin-top: 14px; padding: 14px 12px; border: 0; border-radius: 16px; cursor: pointer;
-      font-weight: 900; font-size: 15px; line-height: 1.2; letter-spacing: .02em; color: #fff; text-transform: uppercase;
-      background: linear-gradient(135deg, #ef4444, #b91c1c 70%); border-bottom: 4px solid #7f1d1d; animation: pulsoAlerta 1.6s ease-in-out infinite; }
-    .btn-transmitir:hover { background: linear-gradient(135deg, #f87171, #dc2626 70%); }
-    .btn-transmitir:active { transform: translateY(2px) scale(.98); border-bottom-width: 2px; }
-    .btn-transmitir::after { content: ""; position: absolute; top: 0; left: 0; width: 35%; height: 100%; background: rgba(255,255,255,.35); animation: brilloAlerta 2.4s ease-in-out infinite; }
-    .btn-transmitir .sirena { display: inline-block; animation: sacudidaAlerta 1.2s ease-in-out infinite; }
-    #ventana-copiado.aviso-fijo #caja-ventana-copiado { border-color: #fca5a5; }
-    @media print { #ventana-copiado { display: none !important; } }
-
     @keyframes popCute {
       0% { opacity: 0; transform: translateY(14px) scale(0.92); }
       70% { opacity: 1; transform: translateY(-2px) scale(1.02); }
@@ -203,7 +175,6 @@
 
     .ventana-cute-anim { animation: popCute 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .ventana-cute-salida { animation: salidaCute 0.25s ease-in forwards; }
-    /* Fondo con destellos a los lados (solo en pantalla). La plantilla conserva su color blanco. */
     body.fondo-destello {
       background-color: var(--base-2);
       background-image:
@@ -273,7 +244,6 @@
     .fmt-custom { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; color: rgb(var(--n-700)); background: rgb(var(--n-50)); border: 1.5px dashed rgb(var(--n-400)); }
     .fmt-custom.hidden { display: none; }
 
-    /* ---------- Pestañas (libro de hojas) ---------- */
     .barra-hojas { display: flex; align-items: flex-end; gap: 4px; overflow-x: auto; padding: 0 2px; border-bottom: 2px solid rgb(var(--v-600)); }
     .hoja-tab {
       display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 10px; white-space: nowrap; cursor: pointer; user-select: none;
@@ -293,7 +263,6 @@
     .hoja-mas:hover { background: rgb(var(--n-50)); color: rgb(var(--n-600)); border-color: rgb(var(--n-300)); }
     .hoja-resumen { margin-left: auto; padding: 0 6px 6px; font-size: 11px; font-weight: 700; color: rgb(var(--v-800)); white-space: nowrap; }
 
-    /* ---------- Temas festivos ---------- */
     #capa-particulas { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
     #capa-particulas span { position: absolute; top: -8vh; opacity: .9; filter: drop-shadow(0 1px 2px rgba(0,0,0,.18)); animation: caerFiesta linear infinite; }
     @keyframes caerFiesta {
@@ -328,26 +297,268 @@
     .tema-colores i { width: 12px; height: 12px; border-radius: 999px; border: 1px solid rgba(15,23,42,.15); display: inline-block; }
     .tema-sugerido { position: absolute; top: -8px; right: 8px; padding: 1px 7px; border-radius: 999px; font-size: 9px; font-weight: 800; color: #fff; background: rgb(var(--n-500)); box-shadow: 0 2px 6px -2px rgb(var(--n-700)); }
     @media print { #capa-particulas, #cinta-festiva, #pie-temas { display: none !important; } }
+    /* ---------- Cantos: celdas, panel de etiquetas ---------- */
+    .escala-tabla select.canto-sel { font-size: calc(0.72rem * var(--escala-fuente)); text-overflow: ellipsis; }
+    .canto-sel.canto-sin-reemplazo { outline: 1.5px dashed #f59e0b; outline-offset: -2px; }
+    #panel-cantos { border: 1px solid rgb(var(--v-200)); background: linear-gradient(90deg, rgb(var(--v-50) / .7), rgb(var(--n-50) / .55)); border-radius: 10px; padding: 8px 10px; }
+    .etq-card { background: #fff; border: 1px solid rgb(var(--v-200)); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; }
+    .etq-fila { display: flex; align-items: center; gap: 6px; }
+    .etq-fila-2 { justify-content: space-between; flex-wrap: wrap; }
+    .etq-id { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #fff; background: rgb(var(--n-500)); white-space: nowrap; }
+    .etq-select { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; padding: 3px 6px; border: 1px solid rgb(var(--v-300)); border-radius: 7px; background: #fff; color: rgb(var(--v-900)); outline: none; }
+    .etq-select:focus { box-shadow: 0 0 0 2px rgb(var(--n-400) / .5); }
+    .etq-btn { flex: none; width: 26px; height: 26px; border-radius: 7px; font-size: 11px; color: #64748b; background: #fff; border: 1px solid #e2e8f0; cursor: pointer; }
+    .etq-btn:hover { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+    .etq-tipo-grupo { display: inline-flex; border-radius: 7px; overflow: hidden; border: 1px solid #e2e8f0; }
+    .etq-tipo-grupo button { padding: 2px 7px; font-size: 10px; font-weight: 800; color: #64748b; background: #fff; cursor: pointer; }
+    .etq-tipo-grupo button.on.D { color: #fff; background: #059669; }
+    .etq-tipo-grupo button.on.G { color: #fff; background: #ea580c; }
+    .etq-tipo-fijo { padding: 2px 8px; border-radius: 7px; font-size: 10px; font-weight: 800; color: #fff; }
+    .etq-tipo-fijo.DELGADO { background: #059669; }
+    .etq-tipo-fijo.GRUESO { background: #ea580c; }
+    .etq-uso { font-size: 10.5px; font-weight: 700; color: rgb(var(--v-800)); }
+    .etq-uso.etq-uso-cero { color: #94a3b8; font-weight: 600; }
+    .etq-acciones { display: inline-flex; gap: 4px; }
+    .etq-mini { padding: 2px 7px; font-size: 10px; font-weight: 800; border-radius: 6px; color: rgb(var(--v-800)); background: rgb(var(--v-50)); border: 1px solid rgb(var(--v-200)); cursor: pointer; }
+    .etq-mini:hover { background: rgb(var(--n-50)); border-color: rgb(var(--n-300)); color: rgb(var(--n-700)); }
+    .etq-mini-x:hover { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    @media print { #panel-cantos { display: none !important; } }
+    /* ---------- Cantos: celdas pintadas y desglose ---------- */
+    .canto-sel.canto-color, .canto-sel.canto-color:focus { background-color: var(--canto-bg); color: var(--canto-fg); box-shadow: inset 4px 0 0 var(--canto-tipo, transparent); }
+    @media print { .canto-sel.canto-color { background-color: var(--canto-bg) !important; color: var(--canto-fg) !important; } }
+    .etq-color { flex: none; width: 26px; height: 26px; padding: 0; border: 1px solid #e2e8f0; border-radius: 7px; background: #fff; cursor: pointer; }
+    .cs-td { padding: 5px 10px; border-top: 1px solid #e2e8f0; }
+    .cs-chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .cs-tipo { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; }
+    .cs-tipo.DELGADO { color: #047857; background: #d1fae5; }
+    .cs-tipo.GRUESO { color: #c2410c; background: #ffedd5; }
+    .cs-grupo { display: inline-flex; border: 1px solid rgb(var(--v-300)); border-radius: 8px; overflow: hidden; font-size: 11px; font-weight: 700; }
+    .cs-grupo button { padding: 3px 10px; color: rgb(var(--v-800)); background: #fff; cursor: pointer; }
+    .cs-grupo button.on { color: #fff; background: rgb(var(--v-600)); }
+
+    /* ---------- Temas divertidos: sombreros, puntero, mascotas, esquinas, confeti ---------- */
+    .l1 { display: inline; }
+    .ola { display: inline-block; animation: olaLetra 1.7s ease-in-out infinite; }
+    @keyframes olaLetra { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .mascota { flex: none; font-size: 26px; line-height: 1; animation: balanceoMascota 2.4s ease-in-out infinite alternate; filter: drop-shadow(0 2px 2px rgba(15, 23, 42, .25)); }
+    .mascota.m2 { animation-delay: -1.2s; }
+    @keyframes balanceoMascota { from { transform: rotate(-9deg) translateY(0); } to { transform: rotate(9deg) translateY(-3px); } }
+
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) #contenedor-principal::before,
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) #contenedor-principal::after {
+      position: absolute; top: -20px; z-index: 3; font-size: 30px; line-height: 1; pointer-events: none;
+      filter: drop-shadow(0 2px 2px rgba(15, 23, 42, .25)); animation: balanceoMascota 3s ease-in-out infinite alternate;
+    }
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) #contenedor-principal::before { content: var(--esq-izq); left: -6px; }
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) #contenedor-principal::after { content: var(--esq-der); right: -6px; animation-delay: -1.5s; }
+
+    /* Puntero con la temática */
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) * { cursor: var(--cursor-normal); }
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) button,
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) select,
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) a,
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) label,
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) [onclick],
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) .cursor-pointer,
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) input[type="checkbox"],
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) input[type="color"] { cursor: var(--cursor-pointer); }
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) input[type="number"],
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) input[type="text"],
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) textarea { cursor: text; }
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) button:disabled { cursor: not-allowed; }
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) #canvas-3d-pieza { cursor: grab; }
+    html[data-efectos="on"][data-tema]:not([data-tema="estandar"]) #canvas-3d-pieza:active { cursor: grabbing; }
+
+    #capa-pop { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
+    #capa-pop span { position: absolute; animation: popFiesta .9s ease-out forwards; }
+    @keyframes popFiesta {
+      from { transform: translate(-50%, -50%) scale(.4); opacity: 1; }
+      to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(200deg); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ola, .mascota, .l1::before, #contenedor-principal::before, #contenedor-principal::after { animation: none !important; }
+    }
+    @media print { #capa-pop, #contenedor-principal::before, #contenedor-principal::after, .l1::before, .mascota { display: none !important; } }
+
+    /* ---------- Cantos por separado: tarjetas ---------- */
+    .cs-card { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: #fff; border: 1.5px solid rgb(var(--v-200)); border-left: 6px solid var(--cs-borde, #10b981); border-radius: 12px; box-shadow: 0 4px 12px -8px rgb(var(--sombra) / .5); }
+    .cs-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .cs-card-nombre { font-size: 13px; font-weight: 800; color: #0f172a; line-height: 1.2; }
+    .cs-card-metros { display: flex; align-items: baseline; gap: 4px; }
+    .cs-card-metros b { font-size: 26px; font-weight: 800; line-height: 1; color: rgb(var(--n-600)); }
+    .cs-card-metros span { font-size: 12px; font-weight: 700; color: rgb(var(--n-700)); }
+    .cs-card-sub { font-size: 11px; font-weight: 600; color: #64748b; }
+    .cs-card-total { background: linear-gradient(135deg, rgb(var(--v-50)), rgb(var(--n-50))); border-left-color: rgb(var(--v-600)); }
+
+    /* ---------- Franja superior ---------- */
+    #franja-superior { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 20px; margin: -0.5rem -0.5rem 1rem; background: linear-gradient(90deg, rgb(var(--v-900)), rgb(var(--v-700)) 55%, rgb(var(--v-600))); border-bottom: 4px solid rgb(var(--n-500)); box-shadow: 0 8px 24px -12px rgb(var(--sombra) / .8); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    @media (min-width: 640px) { #franja-superior { margin: -1.25rem -1.25rem 1.25rem; } }
+    #franja-logo { flex: none; display: flex; align-items: center; background: #fff; border-radius: 10px; padding: 4px 12px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+    #franja-logo svg { height: 46px; width: auto; display: block; }
+    #franja-titulo { flex: 1; text-align: center; color: #fff; font-size: clamp(20px, 3.4vw, 38px); font-weight: 800; letter-spacing: .02em; line-height: 1.1; text-shadow: 0 2px 6px rgba(0,0,0,.3); }
+    #franja-titulo small { display: block; margin-top: 3px; font-size: clamp(10px, 1.1vw, 13px); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--n-200)); text-shadow: none; }
+    #franja-relleno { flex: none; width: 150px; }
+    @media (max-width: 760px) { #franja-relleno { display: none; } #franja-logo svg { height: 36px; } }
+
+    /* ---------- Diseño más limpio ---------- */
+    #panel-inferior > div:first-child > div { background: #fff !important; border-color: #e2e8f0 !important; box-shadow: none !important; padding: .85rem 1rem !important; }
+    #panel-inferior > div:first-child > div .text-3xl, #panel-inferior > div:first-child > div .text-2xl { line-height: 1.1; }
+    #panel-inferior > div:first-child > div > div:last-child { opacity: .55; }
+    #bloque-prioridad-ranura { padding: .6rem .9rem !important; }
+    #bloque-tablero { padding-bottom: .75rem !important; margin-bottom: .9rem !important; }
+    #bloque-tablero > div { box-shadow: none !important; }
+
+    /* ---------- Tabla cómoda + encabezado de un solo verde ---------- */
+    .escala-tabla td, .escala-tabla input, .escala-tabla select { font-size: calc(0.92rem * var(--escala-fuente)); }
+    #tabla-body td { height: calc(2.6rem * var(--escala-fuente)); }
+    #tabla-body input, #tabla-body select { font-weight: 600; text-align: center; }
+    /* Cantos DELGADO = verde, GRUESO = naranja (como antes) */
+    #tabla-body select.text-emerald-700 { color: #047857; background-color: transparent; font-weight: 800; }
+    #tabla-body select.text-orange-600 { color: #ea580c; background-color: transparent; font-weight: 800; }
+    #tabla-body select.text-emerald-700 option { color: #047857; }
+    #tabla-body select.text-orange-600 option { color: #ea580c; }
+    #tabla-body tr:nth-child(even) td { background-color: #f8fafc; }
+    #tabla-body tr:hover td { background-color: rgb(var(--v-50)); }
+    .grid-table th, .grid-table td { border-color: #eef2f7; }
+    #tabla-despiece thead th { border-color: rgba(255,255,255,.18) !important; letter-spacing: .04em; }
+    #tabla-despiece thead tr:first-child th:not([class*="bg-orange"]) { background-color: #065f46 !important; }
+    #tabla-despiece thead tr:nth-child(2) th:not([class*="bg-orange"]) { background-color: #047857 !important; font-weight: 700; }
+    #tabla-despiece thead tr:first-child th { border-left: 1px solid rgba(255,255,255,.3) !important; }
+    #tabla-body .nav-cell:focus { outline: 2px solid #ea580c; outline-offset: -2px; background-color: #fff7ed !important; border-radius: 4px; }
+    #contenedor-tabla { border-color: #e2e8f0; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+
+    /* ---------- Barra de totales fija ---------- */
+    body { padding-bottom: 3.4rem; }
+    #barra-totales { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.6rem; padding: .5rem 1rem; background: rgba(255,255,255,.96); backdrop-filter: blur(6px); border-top: 2px solid #059669; box-shadow: 0 -4px 14px rgba(15,23,42,.08); }
+    #barra-totales .bt { display: inline-flex; align-items: baseline; gap: .4rem; font-size: 12px; font-weight: 700; color: #64748b; white-space: nowrap; }
+    #barra-totales .bt b { font-size: 18px; font-weight: 800; color: #065f46; }
+    #barra-totales .bt.n b { color: #ea580c; }
+    #barra-totales .bt small { font-size: 11px; font-weight: 700; color: #94a3b8; }
+    body:has(.revisando) #barra-totales { display: none; }
+    @media print { #barra-totales { display: none !important; } body { padding-bottom: 0; } }
+    /* ---------- Cantos por color ---------- */
+    .etq-color-canto { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border: 1px solid rgb(var(--v-300)); border-radius: 7px; background: #fff; color: rgb(var(--v-900)); outline: none; }
+    .etq-color-canto:focus { box-shadow: 0 0 0 2px rgb(var(--n-400) / .5); }
+    .etq-resultado { min-height: 20px; flex-wrap: wrap; row-gap: 0; }
+    .etq-codigo { font-size: 12px; color: rgb(var(--v-900)); }
+    .etq-codigo i { color: rgb(var(--n-500)); font-size: 10px; margin-right: 2px; }
+    .etq-codigo b { background: rgb(var(--v-100)); padding: 1px 7px; border-radius: 6px; }
+    .etq-desc { font-size: 10.5px; font-weight: 600; color: #64748b; }
+    .etq-ayuda { font-size: 10.5px; color: #94a3b8; font-style: italic; }
+    .etq-msg { font-size: 11px; font-weight: 700; color: #b45309; }
+    .etq-tipo-grupo button:disabled { cursor: not-allowed; }
+    .etq-tipo-grupo button.no { opacity: .35; text-decoration: line-through; }
+    .cs-desc { display: block; font-size: 10px; font-weight: 600; color: #64748b; line-height: 1.2; margin-top: 1px; }
+    .hoja-ojo { font-size: 10px; color: #0284c7; }
+
+    /* ---------- Revisión de medidas (solo lectura) ---------- */
+    .rev-oculto { display: none !important; }
+    .revisar-on { background-color: #ea580c !important; }
+    .rev-contador { padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #0369a1; background: #e0f2fe; }
+    .rev-contador.completo { color: #fff; background: #16a34a; }
+    .revisando #bloque-tablero, .revisando #panel-cantos, .revisando #bloque-prioridad-ranura, .revisando #panel-inferior { display: none; }
+    .revisando .escala-tabla { --escala-fuente: var(--rev-escala, 1.6); }
+    /* Revisión: la tabla siempre cabe en la pantalla (todas las columnas visibles); el control solo agranda la letra */
+    .revisando .grid-table { width: 100%; min-width: 0; table-layout: auto; }
+    .revisando .grid-table th { width: auto !important; font-size: .8rem !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .revisando tbody td { overflow: hidden; }
+    .revisando thead tr:first-child th:nth-child(5), .revisando thead tr:first-child th:nth-child(6),
+    .revisando thead tr:first-child th:nth-child(8), .revisando thead tr:first-child th:nth-child(9),
+    .revisando thead tr:nth-child(2) th:nth-child(n+10):nth-child(-n+15), .revisando thead tr:nth-child(2) th:nth-child(n+18),
+    .revisando tbody td:nth-child(n+10):nth-child(-n+15), .revisando tbody td:nth-child(n+18) { display: none; }
+    .revisando tbody td:nth-child(1) { width: 4%; }
+    .revisando tbody td:nth-child(2) { width: 6%; }
+    .revisando tbody td:nth-child(3), .revisando tbody td:nth-child(4) { width: 8%; }
+    .revisando tbody td:nth-child(5) { width: 5%; }
+    .revisando tbody td:nth-child(n+6):nth-child(-n+9) { width: 11%; }
+    .revisando tbody td:nth-child(16) { width: 15%; }
+    .revisando tbody td:nth-child(17) { width: 10%; }
+    /* En revisión solo crece la letra: la plantilla (alto de filas, espacios) no se agranda */
+    .revisando #tabla-body td { height: 2.6rem; }
+    .revisando #tabla-body input, .revisando #tabla-body select { pointer-events: none; user-select: none; font-weight: 700; width: 100%; min-width: 0; text-overflow: ellipsis; }
+    .revisando #tabla-body input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+    .revisando #tabla-body input::-webkit-inner-spin-button, .revisando #tabla-body input::-webkit-outer-spin-button { display: none; }
+    .revisando .escala-tabla select.canto-sel { font-size: calc(0.8rem * var(--escala-fuente)); }
+    .revisando tbody tr { cursor: pointer; }
+    .revisando tbody tr:hover td { background-color: rgb(var(--v-50)); }
+    .revisando tbody tr.rev-vacia { display: none; }
+    .revisando tbody tr.fila-revisada td { background-color: #bbf7d0 !important; }
+    .revisando tbody tr.fila-revisada td:first-child { box-shadow: inset 8px 0 0 #16a34a; }
+    .revisando tbody tr.fila-revisada td:first-child::before { content: '✓ '; color: #15803d; font-weight: 900; }
+    /* Fila activa (se mueve con las flechas ↑ ↓): solo una a la vez */
+    .revisando tbody tr.fila-foco td { background-color: #fde68a !important; box-shadow: inset 0 3px 0 #ea580c, inset 0 -3px 0 #ea580c; }
+    .revisando tbody tr.fila-foco td:first-child { box-shadow: inset 8px 0 0 #ea580c, inset 0 3px 0 #ea580c, inset 0 -3px 0 #ea580c; }
+    .revisando tbody tr.fila-foco.fila-revisada td { background-color: #86efac !important; }
+    .revisando tbody tr.fila-foco.fila-revisada td:first-child { box-shadow: inset 8px 0 0 #16a34a, inset 0 3px 0 #ea580c, inset 0 -3px 0 #ea580c; }
+    @media print { .revisando tbody tr.fila-foco td { box-shadow: none !important; } }
+    @media print {
+      .revisando tbody tr.fila-revisada td { background-color: #bbf7d0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #barra-revision { display: none !important; }
+    }
+    /* ---------- Buscador de cantos ---------- */
+    #buscador-cantos { position: fixed; z-index: 80; display: flex; flex-direction: column; background: #fff; border: 1.5px solid rgb(var(--n-400));
+      border-radius: 12px; box-shadow: 0 18px 40px -12px rgb(var(--sombra) / .55), 0 4px 12px rgba(15, 23, 42, .12); overflow: hidden; }
+    #buscador-cantos.hidden { display: none; }
+    .bc-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: linear-gradient(90deg, rgb(var(--v-50)), rgb(var(--n-50))); border-bottom: 1px solid rgb(var(--v-200)); }
+    .bc-titulo { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: rgb(var(--v-900)); }
+    .bc-seg { display: inline-flex; border: 1px solid rgb(var(--v-300)); border-radius: 8px; overflow: hidden; }
+    .bc-seg button { padding: 2px 9px; font-size: 10px; font-weight: 800; color: #64748b; background: #fff; cursor: pointer; }
+    .bc-seg button.on { color: #fff; background: #059669; }
+    .bc-seg button.on[data-t="GRUESO"] { background: #ea580c; }
+    .bc-seg button.hint { box-shadow: inset 0 0 0 2px #fde047; }
+    .bc-lista { overflow-y: auto; overscroll-behavior: contain; }
+    .bc-sec { position: sticky; top: 0; padding: 3px 10px; font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--v-800)); background: rgb(var(--v-100)); }
+    .bc-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
+    .bc-item.activo { background: rgb(var(--n-50)); box-shadow: inset 3px 0 0 rgb(var(--n-500)); }
+    .bc-item.actual .bc-nombre { color: rgb(var(--v-700)); }
+    .bc-txt { min-width: 0; }
+    .bc-nombre { font-size: 13px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bc-nombre mark, .bc-desc mark { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; }
+    .bc-check { color: #16a34a; font-size: 10px; }
+    .bc-desc { font-size: 10.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bc-desc b { color: rgb(var(--v-800)); font-weight: 800; }
+    .bc-tipos { display: inline-flex; gap: 4px; flex: none; }
+    .bc-chip { width: 24px; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 800; color: #64748b; background: #f1f5f9; border: 1px solid #e2e8f0; cursor: pointer; }
+    .bc-chip.D:hover:not(:disabled), .bc-chip.D.pref { color: #fff; background: #059669; border-color: #047857; }
+    .bc-chip.G:hover:not(:disabled), .bc-chip.G.pref { color: #fff; background: #ea580c; border-color: #c2410c; }
+    .bc-chip:disabled { opacity: .3; cursor: not-allowed; text-decoration: line-through; }
+    .bc-vacio { padding: 14px 12px; font-size: 12px; color: #64748b; }
+    .bc-pie { padding: 5px 10px; font-size: 10px; color: #64748b; background: #f8fafc; border-top: 1px solid #e2e8f0; }
+    .bc-pie b { color: #0f172a; }
+    @media print { #buscador-cantos { display: none !important; } }
   </style>
 </head>
 <body class="fondo-destello min-h-screen text-slate-700 p-2 sm:p-5">
 
-  <!-- Ventanita Cute Auto-Desaparecible al Copiar -->
-  <div id="ventana-copiado" class="hidden no-print fixed inset-0 z-[60] flex items-center justify-center p-4 aviso-fijo">
-    <div id="caja-ventana-copiado" class="pointer-events-auto relative max-w-xs w-full bg-gradient-to-b from-emerald-50/95 via-white to-orange-50/70 border-2 border-emerald-300 rounded-[2rem] shadow-2xl p-6 text-center ventana-cute-anim">
-      <div class="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-emerald-400 via-teal-400 to-amber-300 text-white flex items-center justify-center text-3xl shadow-md mb-3">
-        <i class="fa-solid fa-heart"></i>
+  <!-- Franja superior: logo + nombre -->
+  <header id="franja-superior">
+    <div id="franja-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 92" role="img" aria-label="Representaciones Martin SAC">
+        <rect x="0" y="8" width="62" height="74" rx="3" fill="#f58220"/>
+        <path d="M9 8 H25 L31 36 L37 8 H53 V50 L40 76 H22 L9 50 Z" fill="#1f9d3a"/>
+        <path d="M31 36 L24 76 H38 Z" fill="#f58220"/>
+        <text x="74" y="58" font-family="Inter, Arial, sans-serif" font-size="58" font-weight="900" fill="#1f9d3a" letter-spacing="1">MARTIN</text>
+        <text x="75" y="81" font-family="Inter, Arial, sans-serif" font-size="16.5" font-weight="500" fill="#334155">Representaciones Martin SAC</text>
+      </svg>
+    </div>
+    <div id="franja-titulo">La Mesa del Maestro<small>Planilla de despiece &middot; Optiplanning</small></div>
+    <div id="franja-relleno" aria-hidden="true"></div>
+  </header>
+
+  <!-- Aviso de copiado (éxito o error): bloquea la pantalla hasta pulsar el botón rojo -->
+  <div id="ventana-copiado" class="hidden no-print fixed inset-0 z-[70] flex items-center justify-center p-4" style="background:rgba(248,113,113,.22);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)" role="alertdialog" aria-modal="true" aria-labelledby="titulo-ventana-copiado">
+    <div id="caja-ventana-copiado" class="relative max-w-xs w-full bg-gradient-to-b from-emerald-50/95 via-white to-orange-50/70 border-2 border-emerald-300 rounded-[2rem] shadow-2xl p-6 text-center ventana-cute-anim">
+      <div id="icono-ventana-copiado" class="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-emerald-400 via-teal-400 to-amber-300 text-white flex items-center justify-center text-3xl shadow-md mb-3">
+        <i id="i-ventana-copiado" class="fa-solid fa-heart"></i>
       </div>
-      <span class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 bg-orange-100/80 px-3 py-1 rounded-full mb-2">
-        <i class="fa-solid fa-sparkles"></i>
+      <span id="badge-ventana-copiado" class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 bg-orange-100/80 px-3 py-1 rounded-full mb-2">
+        <i class="fa-solid fa-star"></i>
         <span>¡Qué bonito quedó!</span>
       </span>
       <h3 id="titulo-ventana-copiado" class="text-lg font-extrabold text-emerald-900">¡Ya lo tienes copiadito!</h3>
       <p id="texto-ventana-copiado" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
-      <p class="mt-3 text-xs font-semibold text-emerald-700">¡A pegar y disfrutar! ✨</p>
-      <button type="button" id="btn-transmitir" class="btn-transmitir" onclick="ocultarVentanaCopiado()">
-        <span class="sirena">🚨</span> <span id="texto-btn-transmitir"></span>
-      </button>
+      <p id="pie-ventana-copiado" class="mt-3 text-xs font-semibold text-emerald-700">¡A pegar y disfrutar!</p>
+      <button type="button" id="btn-cerrar-copiado" onclick="ocultarVentanaCopiado()" class="mt-4 w-full py-3 rounded-2xl bg-gradient-to-b from-red-500 to-red-700 hover:from-red-600 hover:to-red-800 text-white font-extrabold text-sm uppercase tracking-wide shadow-lg border-b-4 border-red-900 cursor-pointer focus:outline-none focus:ring-4 focus:ring-red-300"></button>
     </div>
   </div>
 
@@ -384,7 +595,7 @@
             <canvas id="canvas-3d-pieza" class="block w-full h-[340px] sm:h-[480px] cursor-grab active:cursor-grabbing" style="touch-action:none"></canvas>
             <div id="m3d-etiquetas" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
             <div id="m3d-aviso" class="hidden absolute inset-0 flex items-center justify-center text-center p-6 text-sm text-slate-200">No se pudo iniciar el visor 3D. Revisa tu conexión a internet (se carga Three.js) y que tu navegador tenga WebGL activo.</div>
-            <div class="absolute bottom-2 left-3 text-[10px] text-slate-400 pointer-events-none">Arrastrar: girar · Rueda: zoom · Shift o clic derecho: mover · Doble clic: vista Iso</div>
+            <div class="absolute bottom-2 left-3 text-[10px] text-slate-400 pointer-events-none">Arrastrar: girar · Rueda: zoom</div>
           </div>
 
           <div class="flex flex-wrap gap-3 text-[11px] text-slate-600 bg-emerald-50/60 border border-emerald-200 rounded-lg px-3 py-2">
@@ -392,7 +603,7 @@
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-orange-500 inline-block"></span> Canto Grueso</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span> Perforación</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-300 border border-amber-600 inline-block"></span> Ranura</span>
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block border border-rose-500" style="background:linear-gradient(#e2be91 0 22%, #c9a778 22% 78%, #e2be91 78% 100%)"></span> Corte 45° (alma entre melamina)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block border border-rose-500" style="background:linear-gradient(#e2be91 0 22%, #c9a778 22% 78%, #e2be91 78% 100%)"></span> Corte 45°</span>
           </div>
         </div>
 
@@ -443,15 +654,15 @@
             <div class="grid grid-cols-3 gap-2">
               <div>
                 <label class="block text-slate-600 font-semibold mb-1">Dist. (mm)</label>
-                <input type="number" id="m3d-ran-dist" step="0.5" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
+                <input type="number" id="m3d-ran-dist" step="0.1" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
               </div>
               <div>
                 <label class="block text-slate-600 font-semibold mb-1">Prof. (mm)</label>
-                <input type="number" id="m3d-ran-prof" step="0.5" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
+                <input type="number" id="m3d-ran-prof" step="0.1" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
               </div>
               <div>
                 <label class="block text-slate-600 font-semibold mb-1">Esp. (mm)</label>
-                <input type="number" id="m3d-ran-es" step="0.5" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
+                <input type="number" id="m3d-ran-es" step="0.1" oninput="dibujarPieza3D()" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold">
               </div>
             </div>
             <div id="m3d-resumen" class="bg-white border border-emerald-200 rounded-lg p-2.5 space-y-1 text-[11px] text-slate-700"></div>
@@ -470,6 +681,33 @@
     </div>
   </div>
 
+  <!-- Modal: lista de cantos de OptiPlanning -->
+  <div id="modal-cantos" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-700 to-emerald-600 text-white flex items-center justify-between">
+        <span class="font-bold text-sm"><i class="fa-solid fa-tape mr-2"></i>Lista de cantos de OptiPlanning</span>
+        <button type="button" onclick="cerrarModalCantos()" class="w-7 h-7 rounded-full hover:bg-white/20 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto">
+        <p class="text-[11px] text-slate-500 mb-3">Código de OptiPlanning, descripción y si es <b>DELGADO</b> o <b>GRUESO</b>.</p>
+        <div class="flex items-center gap-2 mb-2">
+          <input id="editor-cantos-buscar" type="text" oninput="filtrarEditorCantos(this.value)" placeholder="Buscar por código o descripción…" class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-emerald-400">
+          <span id="editor-cantos-contador" class="text-[11px] font-bold text-slate-500 whitespace-nowrap"></span>
+        </div>
+        <div id="editor-cantos-filas" class="space-y-2 max-h-[46vh] overflow-y-auto pr-1"></div>
+        <div id="editor-cantos-error" class="hidden mt-2 text-xs font-bold text-red-600"></div>
+        <button type="button" onclick="agregarFilaEditorCantos()" class="mt-3 px-3 py-1.5 rounded-lg border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-50 cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Agregar canto</button>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-t flex items-center justify-between gap-2">
+        <button type="button" onclick="restablecerListaCantos()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 cursor-pointer">Restablecer mi lista original</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="cerrarModalCantos()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 bg-white border border-slate-300 hover:bg-slate-100 cursor-pointer">Cancelar</button>
+          <button type="button" onclick="guardarEditorCantos()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer">Guardar lista</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Configuración de Atajos -->
   <div id="modal-atajos" class="hidden no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5" onclick="if(event.target === this) cerrarModalAtajos()">
     <div class="bg-white border border-emerald-200 rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden">
@@ -483,7 +721,7 @@
         </button>
       </div>
       <div class="p-4 space-y-3 text-xs">
-        <p class="text-slate-600">Haz clic en la casilla de un atajo y presiona la tecla que prefieras.</p>
+        <p class="text-slate-500">Clic en la casilla y pulsa la tecla.</p>
         <div id="lista-atajos-config" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         <div class="flex flex-wrap justify-between gap-2 pt-3 border-t border-slate-200">
           <button type="button" onclick="restablecerAtajosDefecto()" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold cursor-pointer">
@@ -502,15 +740,16 @@
 
   <!-- Decoración de los temas festivos (solo pantalla) -->
   <div id="capa-particulas" class="no-print" aria-hidden="true"></div>
+  <div id="capa-pop" class="no-print" aria-hidden="true"></div>
   <div id="cinta-festiva" class="hidden no-print" aria-hidden="true"></div>
 
   <div id="contenedor-principal" class="max-w-[1680px] mx-auto print-container bg-white rounded-xl shadow-sm border border-emerald-200 p-4 sm:p-6">
     <!-- Encabezado: Barra de Formatos + Ficha del Tablero -->
-    <div class="border-b-2 border-emerald-600 pb-4 mb-5">
+    <div id="bloque-tablero" class="border-b-2 border-emerald-600 pb-4 mb-5">
       <div class="no-print mb-3 bg-white border border-emerald-200 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
         <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
           <i class="fa-solid fa-vector-square text-orange-500"></i>
-          Formatos de Plancha:
+          Formatos
         </span>
         <div id="barra-formatos" class="flex flex-wrap gap-2.5 items-center"></div>
       </div>
@@ -519,13 +758,13 @@
         <div class="font-bold text-emerald-800 border-b border-emerald-100 pb-1.5 mb-3 flex flex-wrap items-center justify-between gap-2">
           <span class="uppercase tracking-wider text-xs flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-orange-500"></span>
-            Datos del Tablero
+            Tablero
           </span>
-          <span id="info-limites-tablero" class="text-[11px] text-orange-600 font-semibold no-print"></span>
+          <span id="info-limites-tablero" class="text-[11px] text-orange-600 font-semibold no-print cursor-help"></span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
           <div>
-            <label class="text-slate-600 font-medium block text-[11px] mb-1">FORMATO (Largo x Ancho mm):</label>
+            <label class="text-slate-600 font-medium block text-[11px] mb-1">Formato</label>
             <div class="flex items-center gap-2">
               <input type="number" id="tablero-largo" value="2440" min="1" oninput="actualizarEstadoBotonesFormato(); revalidarTodo()" class="w-full text-center bg-white border border-emerald-200 rounded px-2 py-1 font-bold text-emerald-900 focus:ring-1 focus:ring-emerald-500 outline-none">
               <span class="text-slate-400 font-bold text-xs">×</span>
@@ -533,14 +772,14 @@
             </div>
           </div>
           <div>
-            <label class="text-slate-600 font-medium block text-[11px] mb-1">CONDICIÓN DE CORTE:</label>
+            <label class="text-slate-600 font-medium block text-[11px] mb-1">Corte</label>
             <button type="button" id="btn-refilado" onclick="alternarRefilado()" class="w-full py-1 px-3 rounded border font-bold text-xs sm:text-sm transition-all flex items-center justify-between bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 shadow-2xs cursor-pointer">
               <span id="texto-refilado"><i class="fa-solid fa-scissors mr-1.5"></i>Refilado</span>
               <span id="badge-refilado" class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded font-semibold">-15 mm</span>
             </button>
           </div>
           <div>
-            <label class="text-slate-600 font-medium block text-[11px] mb-1">ESPESOR (mm):</label>
+            <label class="text-slate-600 font-medium block text-[11px] mb-1">Espesor</label>
             <div class="relative flex items-center">
               <input type="number" id="tablero-espesor" value="18" step="0.5" min="1" oninput="revalidarTodo()" class="w-full bg-white border border-emerald-200 rounded px-2.5 py-1 font-bold text-orange-600 focus:ring-1 focus:ring-emerald-500 outline-none">
               <span class="absolute right-2.5 text-xs text-slate-400 font-medium pointer-events-none">mm</span>
@@ -565,12 +804,12 @@
     <div class="no-print bg-white p-2.5 rounded-lg border border-slate-200 mb-4 flex flex-wrap gap-3 items-center justify-between">
       <div class="flex flex-wrap gap-2 items-center">
         <button onclick="agregarFila(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
-          <i class="fa-solid fa-plus"></i> Agregar Fila
+          <i class="fa-solid fa-plus"></i> Fila
         </button>
-        <button onclick="eliminarUltimaFila()" class="bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-300 font-semibold py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
-          <i class="fa-solid fa-minus"></i> Quitar Fila
+        <button onclick="eliminarUltimaFila()" title="Quitar la última fila" class="bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-300 font-semibold py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-minus"></i>
         </button>
-        <button onclick="limpiarTabla()" class="bg-white hover:bg-orange-50 text-slate-600 hover:text-orange-600 border border-slate-200 hover:border-orange-200 font-medium py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+        <button onclick="limpiarTabla()" title="Limpiar hoja" class="bg-white hover:bg-orange-50 text-slate-600 hover:text-orange-600 border border-slate-200 hover:border-orange-200 font-medium py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
           <i class="fa-solid fa-eraser"></i> Limpiar Hoja
         </button>
 
@@ -579,28 +818,62 @@
           <button type="button" id="badge-escala-fuente" onclick="ajustarEscalaFuente(0, true)" title="Restablecer 100%" class="px-2.5 py-1.5 bg-white text-emerald-800 border-x border-slate-300 cursor-pointer">100%</button>
           <button type="button" onclick="ajustarEscalaFuente(0.1)" title="Agrandar tamaño" class="px-2.5 py-1.5 hover:bg-slate-200 text-slate-700 cursor-pointer">A+</button>
         </div>
+        <button type="button" id="btn-revisar" onclick="alternarModoRevision()" title="Revisar medidas: solo lectura, un clic marca toda la fila. Flechas ↑ ↓ para moverte." class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-1.5 px-3 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer"><i class="fa-solid fa-eye"></i> Revisar</button>
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
-        <div id="leyenda-atajos" class="text-xs bg-emerald-50/60 border border-emerald-200 px-3 py-1.5 rounded-md flex flex-wrap items-center gap-2.5 text-slate-700"></div>
-        <button type="button" onclick="abrirModalAtajos()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-1.5 px-3 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
-          <i class="fa-solid fa-sliders"></i> Atajos
+        <div id="leyenda-atajos" class="hidden text-xs bg-emerald-50/60 border border-emerald-200 px-3 py-1.5 rounded-md flex flex-wrap items-center gap-2.5 text-slate-700"></div>
+        <button type="button" id="btn-atajos" onclick="abrirModalAtajos()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-1.5 px-3 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-keyboard"></i> Atajos
         </button>
-        <button type="button" onclick="copiarPortapapelesOptiplanning()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
-          <i class="fa-solid fa-copy"></i> Copiar Optiplanning
+        <button type="button" onclick="copiarPortapapelesOptiplanning()" title="Copiar para Optiplanning" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-copy"></i> Copiar
         </button>
         <button type="button" onclick="window.print()" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
-          <i class="fa-solid fa-print"></i> Imprimir / PDF
+          <i class="fa-solid fa-print"></i> Imprimir
         </button>
       </div>
+    </div>
+
+    <!-- Panel de cantos: etiquetas (CANTO 1, CANTO 2…) → nombre real de OptiPlanning -->
+    <div id="panel-cantos" class="no-print mb-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-tape text-orange-500"></i> Cantos
+        </span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-slate-400 hidden lg:inline mr-1 cursor-help" title="En una celda de canto: D delgado · G grueso · 1–8 etiqueta · Supr vaciar"><i class="fa-regular fa-circle-question"></i></span>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-900 cursor-pointer select-none bg-white border border-emerald-300 rounded-lg px-2 py-1" title="Activado: etiquetas CANTO 1, 2, 3… y lista OptiPlanning. Desactivado: solo DELGADO y GRUESO."><input type="checkbox" id="chk-etiquetado" class="accent-orange-500" checked onchange="alternarEtiquetado(this.checked)"> Etiquetas</label>
+          <button id="btn-mas-etiqueta" type="button" onclick="agregarEtiquetaCanto()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-800 text-[11px] font-bold hover:bg-emerald-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Etiqueta</button>
+          <button id="btn-editar-lista" type="button" onclick="abrirModalCantos()" title="Editar lista de cantos de OptiPlanning" class="px-2.5 py-1 rounded-lg bg-white border border-orange-300 text-orange-700 text-[11px] font-bold hover:bg-orange-50 cursor-pointer"><i class="fa-solid fa-list-check mr-1"></i>Lista</button>
+        </div>
+      </div>
+      <div id="lista-etiquetas-canto" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2"></div>
     </div>
 
     <!-- Pestañas: libro de hojas -->
     <div class="hidden print:block text-[11px] font-bold text-emerald-800 mb-1">Hoja: <span id="nombre-hoja-print"></span></div>
     <div id="barra-hojas" role="tablist" class="barra-hojas no-print" title="Alt + RePág / AvPág: cambiar de hoja"></div>
 
+    <!-- Revisión de medidas (solo lectura) -->
+    <div id="barra-revision" class="hidden no-print mb-3 rounded-xl border-2 border-sky-300 bg-gradient-to-r from-sky-50 to-white px-3.5 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <span class="text-xs font-extrabold uppercase tracking-wider text-sky-800"><i class="fa-solid fa-eye mr-1.5"></i>Revisión</span>
+      <span id="rev-contador" class="rev-contador">Revisadas 0 de 0</span>
+      <div class="flex flex-wrap items-center gap-2 ml-auto">
+        <div class="inline-flex items-center gap-1.5 bg-white border border-sky-300 rounded-lg px-2 py-1" title="Tamaño de la letra">
+          <button type="button" onclick="ajustarEscalaRevision(-0.2)" class="px-1.5 text-sky-800 font-extrabold cursor-pointer" title="Más pequeño">A−</button>
+          <input type="range" id="rev-rango" min="1" max="3" step="0.1" value="1.6" oninput="fijarEscalaRevision(this.value)" class="w-28 sm:w-40 accent-sky-600">
+          <button type="button" onclick="ajustarEscalaRevision(0.2)" class="px-1.5 text-sky-800 font-extrabold text-base cursor-pointer" title="Más grande">A+</button>
+          <span id="rev-escala-texto" class="text-[11px] font-bold text-sky-800 w-9 text-right">160%</span>
+        </div>
+        <button type="button" onclick="marcarTodasRevisadas(true)" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-800 text-[11px] font-bold hover:bg-emerald-50 cursor-pointer"><i class="fa-solid fa-check-double mr-1"></i>Marcar todo</button>
+        <button type="button" onclick="marcarTodasRevisadas(false)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-600 text-[11px] font-bold hover:bg-slate-100 cursor-pointer"><i class="fa-regular fa-square mr-1"></i>Desmarcar todo</button>
+        <button type="button" onclick="alternarModoRevision(false)" class="px-3 py-1 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-eye-slash mr-1"></i>Salir de revisión</button>
+      </div>
+    </div>
+
     <!-- Tabla Principal de Despiece -->
-    <div class="overflow-x-auto rounded-lg border border-emerald-200 escala-tabla">
+    <div id="contenedor-tabla" class="overflow-x-auto rounded-lg border border-emerald-200 escala-tabla">
       <table id="tabla-despiece" class="w-full grid-table text-center text-xs sm:text-sm">
         <thead>
           <tr class="bg-emerald-700 text-white font-bold text-[11px] tracking-wider uppercase">
@@ -627,10 +900,10 @@
             <th class="py-1.5 px-1 w-20">LARGO</th>
             <th class="py-1.5 px-1 w-20">ANCHO</th>
             <th class="py-1.5 px-1 w-11 bg-emerald-700" title="1 = Veta en LARGO | 0 = Veta en ANCHO">1 / 0</th>
-            <th class="py-1.5 px-1 w-20">L1</th>
-            <th class="py-1.5 px-1 w-20">L2</th>
-            <th class="py-1.5 px-1 w-20">A1</th>
-            <th class="py-1.5 px-1 w-20">A2</th>
+            <th class="py-1.5 px-1 w-28">L1</th>
+            <th class="py-1.5 px-1 w-28">L2</th>
+            <th class="py-1.5 px-1 w-28">A1</th>
+            <th class="py-1.5 px-1 w-28">A2</th>
             <th class="py-1.5 px-1 w-14 bg-emerald-700">CANT.</th>
             <th class="py-1.5 px-1 w-20 bg-emerald-700">LADO</th>
             <th class="py-1.5 px-1 w-20">LADO</th>
@@ -656,11 +929,9 @@
         </div>
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-emerald-900 block">
-            Orden de Proceso para Ranuras (Todo el Despiece)
+            Orden de ranuras
           </span>
-          <span id="estado-prioridad-ranura" class="text-[11px] text-slate-500">
-            Se activa automáticamente cuando ingresas datos en las casillas de ranura.
-          </span>
+          <span id="estado-prioridad-ranura" class="text-[11px] text-slate-500"></span>
         </div>
       </div>
       <div class="w-full sm:w-64">
@@ -673,7 +944,7 @@
     </div>
 
     <!-- Panel Inferior -->
-    <div class="mt-5 pt-4 border-t border-slate-200">
+    <div id="panel-inferior" class="mt-5 pt-4 border-t border-slate-200">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         <div class="relative bg-gradient-to-br from-emerald-50 to-white border border-emerald-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
           <span class="absolute top-2.5 right-2.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">Filas: <span id="filas-activas">0</span>/<span id="total-filas">0</span></span>
@@ -686,39 +957,53 @@
         <div class="relative bg-gradient-to-br from-emerald-50/70 to-white border border-emerald-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
           <span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">Neto: <span id="canto-delgado-neto">0.00</span> m</span>
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-1"><i class="fa-solid fa-tape mr-1 text-emerald-600"></i>Canto Delgado</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-1" title="Incluye +20.5% adicional"><i class="fa-solid fa-tape mr-1 text-emerald-600"></i>Canto Delgado</span>
             <div class="flex items-baseline gap-1"><span class="text-2xl xl:text-3xl font-extrabold text-emerald-700" id="total-canto-delgado">0.00</span><span class="text-xs font-bold text-emerald-800">m</span></div>
-            <span class="text-[10px] text-slate-500">Incluye +20.5% adicional</span>
+            
           </div>
           <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg self-end"><i class="fa-solid fa-ruler"></i></div>
         </div>
         <div class="relative bg-gradient-to-br from-orange-50/70 to-white border border-orange-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
           <span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full border border-orange-200">Neto: <span id="canto-grueso-neto">0.00</span> m</span>
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 block mb-1"><i class="fa-solid fa-tape mr-1 text-orange-500"></i>Canto Grueso</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 block mb-1" title="Incluye +20.5% adicional"><i class="fa-solid fa-tape mr-1 text-orange-500"></i>Canto Grueso</span>
             <div class="flex items-baseline gap-1"><span class="text-2xl xl:text-3xl font-extrabold text-orange-600" id="total-canto-grueso">0.00</span><span class="text-xs font-bold text-orange-700">m</span></div>
-            <span class="text-[10px] text-slate-500">Incluye +20.5% adicional</span>
+            
           </div>
           <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg self-end"><i class="fa-solid fa-ruler-combined"></i></div>
         </div>
         <div class="relative bg-gradient-to-br from-white to-emerald-50/40 border border-emerald-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
           <span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-emerald-700 text-white px-2 py-0.5 rounded-full shadow-2xs">Piezas perf.: <span id="piezas-con-perforacion">0</span></span>
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-1"><i class="fa-solid fa-circle-dot mr-1 text-emerald-600"></i>Perforaciones</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-1" title="Cant. piezas × perforaciones por fila"><i class="fa-solid fa-circle-dot mr-1 text-emerald-600"></i>Perforaciones</span>
             <div class="text-2xl xl:text-3xl font-extrabold text-emerald-700" id="total-perforaciones">0</div>
-            <span class="text-[10px] text-slate-500">Cant. piezas × Perf. fila</span>
+            
           </div>
           <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg self-end"><i class="fa-solid fa-bullseye"></i></div>
         </div>
         <div class="relative bg-gradient-to-br from-orange-50/70 to-white border border-orange-300 rounded-xl p-4 shadow-xs flex items-center justify-between">
           <span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-orange-500 text-white px-2 py-0.5 rounded-full shadow-2xs">Piezas ran.: <span id="piezas-con-ranura">0</span></span>
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 block mb-1"><i class="fa-solid fa-ruler-horizontal mr-1 text-orange-500"></i>Ranuras</span>
-            <div class="flex items-baseline gap-1"><span class="text-2xl xl:text-3xl font-extrabold text-orange-600" id="total-metros-ranura">0.00</span><span class="text-xs font-bold text-orange-700">m</span></div>
-            <span class="text-[10px] text-slate-500">Piezas × Medida lado ranura</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 block mb-1" title="Piezas × medida del lado de la ranura"><i class="fa-solid fa-ruler-horizontal mr-1 text-orange-500"></i>Ranuras</span>
+            <div class="flex items-baseline gap-1"><span class="text-2xl xl:text-3xl font-extrabold text-orange-600" id="total-metros-ranura">0.0</span><span class="text-xs font-bold text-orange-700">m</span></div>
+            
           </div>
           <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg self-end"><i class="fa-solid fa-grip-lines"></i></div>
         </div>
+      </div>
+
+      <!-- Cantos por separado: metros de cada canto -->
+      <div id="cantos-separados" class="mt-4 rounded-xl border border-emerald-300 bg-white overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-gradient-to-r from-emerald-50 to-orange-50 border-b border-emerald-200">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800"><i class="fa-solid fa-layer-group mr-1.5 text-orange-500"></i><span title="Metros de cada canto. El número grande incluye +20.5%">Cantos por separado</span></span>
+          <div class="flex items-center gap-2 no-print">
+            <div class="cs-grupo">
+              <button type="button" id="cs-btn-hoja" class="on" onclick="cambiarAmbitoCantos('hoja')">Esta hoja</button><button type="button" id="cs-btn-libro" onclick="cambiarAmbitoCantos('libro')">Todo el libro</button>
+            </div>
+            <button type="button" onclick="copiarCantosPorSeparado()" class="px-2.5 py-1 rounded-lg bg-white border border-orange-300 text-orange-700 text-[11px] font-bold hover:bg-orange-50 cursor-pointer"><i class="fa-regular fa-copy mr-1"></i>Copiar lista</button>
+          </div>
+        </div>
+        <div id="cs-filas" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 p-3"></div>
       </div>
     </div>
   </div>
@@ -729,10 +1014,22 @@
         <i class="fa-solid fa-wand-magic-sparkles text-orange-500"></i>
         Temas festivos del Perú
       </span>
-      <span id="tema-estado" class="text-[11px] font-semibold text-slate-500"></span>
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-900 cursor-pointer select-none"><input type="checkbox" id="chk-efectos" class="accent-orange-500" checked onchange="alternarEfectos(this.checked)" title="Sombreros, puntero y confeti al clic"> Efectos</label>
+        <span id="tema-estado" class="text-[11px] font-semibold text-slate-500"></span>
+      </div>
     </div>
     <div id="lista-temas" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-3"></div>
   </footer>
+
+
+  <div id="barra-totales" class="no-print" aria-live="polite">
+    <span class="bt"><i class="fa-solid fa-cubes"></i> Piezas <b id="bt-piezas">0</b></span>
+    <span class="bt"><i class="fa-solid fa-tape"></i> Delgado <b id="bt-delgado">0.00</b><small>m</small></span>
+    <span class="bt n"><i class="fa-solid fa-tape"></i> Grueso <b id="bt-grueso">0.00</b><small>m</small></span>
+    <span class="bt"><i class="fa-solid fa-circle-dot"></i> Perforaciones <b id="bt-perf">0</b></span>
+    <span class="bt n"><i class="fa-solid fa-grip-lines"></i> Ranuras <b id="bt-ran">0.0</b><small>m</small></span>
+  </div>
 
   <script>
     const DESCUENTO_REFILADO = 15;
@@ -771,8 +1068,7 @@
     let escalaFuente = cargarEscalaFuente();
     let estadoRefilado = true;
     let medidasRanuraHabilitadas = true;
-    let temporizadorVentanaCopiado = null;
-    let temporizadorOcultarVentana = null;
+    let avisoCopiadoFoco = null;
     let texturaMaderaCanvas = null;
 
     // Estado del visor 3D
@@ -817,6 +1113,8 @@
     function renderizarLeyendaAtajos() {
       const el = document.getElementById('leyenda-atajos');
       if (!el) return;
+      const btnAt = document.getElementById('btn-atajos');
+      if (btnAt) btnAt.title = `← → mover · Enter celda · ${formatearCodeTecla(atajos.siguienteFila)} +fila · ${formatearCodeTecla(atajos.cantoDelgado)} / ${formatearCodeTecla(atajos.cantoGrueso)} cantos`;
       el.innerHTML = `
         <span><kbd class="bg-white border border-slate-300 font-bold px-1.5 py-0.5 rounded">←/→</kbd> Mover</span>
         <span class="text-slate-300">|</span>
@@ -891,6 +1189,8 @@
       validarPrioridadRanuraGlobal();
       regenerarTexturaMadera();
       initInteraccion3D();
+      iniciarRevision();
+      renderizarPanelCantos();
       iniciarLibro();
       iniciarTemas();
       const primerInput = document.querySelector('#tabla-body .nav-cell');
@@ -937,6 +1237,7 @@
     }
 
     function eliminarFilaEspecifica(fila) {
+      if (typeof revision !== 'undefined' && revision.activo) return;
       const tbody = document.getElementById('tabla-body');
       const filas = tbody.querySelectorAll('tr');
       if (!fila || filas.length <= 1) return;
@@ -951,6 +1252,7 @@
     }
 
     function eliminarUltimaFila() {
+      if (typeof revision !== 'undefined' && revision.activo) return;
       const tbody = document.getElementById('tabla-body');
       const ultima = tbody.lastElementChild;
       if (ultima && tbody.querySelectorAll('tr').length > 1) eliminarFilaEspecifica(ultima);
@@ -1047,7 +1349,7 @@
 
     // Listener global en captura para Supr en selects
     document.addEventListener('keydown', function(e) {
-      if (!document.getElementById('modal-3d').classList.contains('hidden') || !document.getElementById('modal-atajos').classList.contains('hidden') || !document.getElementById('ventana-copiado').classList.contains('hidden')) return;
+      if (!document.getElementById('modal-3d').classList.contains('hidden') || !document.getElementById('modal-atajos').classList.contains('hidden')) return;
       const activo = document.activeElement;
       if (!activo || !activo.closest('#tabla-body')) return;
       if (coincideAtajo(e, 'borrarCelda') && activo.tagName === 'SELECT') {
@@ -1147,7 +1449,9 @@
     function actualizarIndicadorLimites() {
       const { maxLargo, maxAncho, refilado } = obtenerLimitesTablero();
       const etiquetaRefilado = refilado ? 'Refilado (-15 mm)' : 'Sin refilar';
-      document.getElementById('info-limites-tablero').textContent = (maxLargo !== null && maxAncho !== null)
+      const elLimites = document.getElementById('info-limites-tablero');
+      elLimites.textContent = (maxLargo !== null && maxAncho !== null) ? `Máx ${maxLargo} × ${maxAncho}` : '';
+      elLimites.title = (maxLargo !== null && maxAncho !== null)
         ? `${etiquetaRefilado} · Máx: ${maxLargo} × ${maxAncho} mm · Mín: 250 × 50 mm · Canto grueso ≥ 70 mm`
         : `Mín: 250 × 50 mm · Canto grueso ≥ 70 mm`;
     }
@@ -1175,12 +1479,12 @@
         if (selectGlobal.value === '') {
           bloque.classList.add('alerta-bloque-obligatorio');
           selectGlobal.classList.add('alerta-medida');
-          textoEstado.innerHTML = '<strong class="text-rose-700">Obligatorio:</strong> Se detectaron ranuras. Elige "Primero Ranura" o "Primero Canto" antes de copiar.';
+          textoEstado.innerHTML = '<strong class="text-rose-700">Obligatorio:</strong> elige el orden antes de copiar.';
         } else {
-          textoEstado.innerHTML = `<span class="text-emerald-700 font-semibold">Configurado para todo el despiece:</span> ${selectGlobal.value}.`;
+          textoEstado.innerHTML = `<span class="text-emerald-700 font-semibold">${selectGlobal.value}</span>`;
         }
       } else {
-        textoEstado.textContent = 'Se activa automáticamente cuando ingresas datos en las casillas de ranura.';
+        textoEstado.textContent = '';
       }
       return !(tieneRanuras && selectGlobal.value === '');
     }
@@ -1202,8 +1506,8 @@
 
     function obtenerMedidaGrueso70a139(largo, ancho, cL1, cL2, cA1, cA2) {
       const candidatos = [];
-      if (((cL1 && cL1.value === 'GRUESO') || (cL2 && cL2.value === 'GRUESO')) && esMedida70a139(largo)) candidatos.push(largo);
-      if (((cA1 && cA1.value === 'GRUESO') || (cA2 && cA2.value === 'GRUESO')) && esMedida70a139(ancho)) candidatos.push(ancho);
+      if (((cL1 && tipoCanto(cL1.value) === 'GRUESO') || (cL2 && tipoCanto(cL2.value) === 'GRUESO')) && esMedida70a139(largo)) candidatos.push(largo);
+      if (((cA1 && tipoCanto(cA1.value) === 'GRUESO') || (cA2 && tipoCanto(cA2.value) === 'GRUESO')) && esMedida70a139(ancho)) candidatos.push(ancho);
       return candidatos.length ? Math.min(...candidatos) : null;
     }
 
@@ -1270,7 +1574,8 @@
       const todosSelectsCanto = [cL1, cL2, cA1, cA2];
 
       fila.classList.remove('fila-amarilla-suave');
-      [inputLargo, inputAncho, ...todosSelectsCanto].forEach(el => { if (el) el.removeAttribute('title'); });
+      [inputLargo, inputAncho].forEach(el => { if (el) el.removeAttribute('title'); });
+      todosSelectsCanto.forEach(s => { if (s) s.title = describirCanto(s.value); });
       [inputLargo, inputAncho, ...todosSelectsCanto, selectPerfLado, selectRanLado, inputRanDist, inputRanProf, inputRanEs].forEach(el => {
         if (el) el.classList.remove('alerta-medida');
       });
@@ -1287,19 +1592,19 @@
       if (largo !== null && maxLargo !== null && largo > maxLargo) pintarLargoEnRojo = true;
       if (ancho !== null && maxAncho !== null && ancho > maxAncho) pintarAnchoEnRojo = true;
 
-      if (largo !== null && largo >= 5 && largo <= 57 && selectsCantoLargo.some(s => s && s.value === 'DELGADO')) {
-        selectsCantoLargo.forEach(s => { if (s && s.value === 'DELGADO') s.classList.add('alerta-medida'); });
+      if (largo !== null && largo >= 5 && largo <= 57 && selectsCantoLargo.some(s => s && tipoCanto(s.value) === 'DELGADO')) {
+        selectsCantoLargo.forEach(s => { if (s && tipoCanto(s.value) === 'DELGADO') s.classList.add('alerta-medida'); });
         pintarLargoEnRojo = true;
       }
-      if (ancho !== null && ancho >= 5 && ancho <= 57 && selectsCantoAncho.some(s => s && s.value === 'DELGADO')) {
-        selectsCantoAncho.forEach(s => { if (s && s.value === 'DELGADO') s.classList.add('alerta-medida'); });
+      if (ancho !== null && ancho >= 5 && ancho <= 57 && selectsCantoAncho.some(s => s && tipoCanto(s.value) === 'DELGADO')) {
+        selectsCantoAncho.forEach(s => { if (s && tipoCanto(s.value) === 'DELGADO') s.classList.add('alerta-medida'); });
         pintarAnchoEnRojo = true;
       }
 
       // Canto grueso: la medida del lado no puede ser menor a 70 mm (de 70 a 139 sigue el aviso amarillo de partir/cortar)
       const TEXTO_GRUESO_MIN = 'Canto grueso: la medida mínima es 70 mm';
-      const gruesosLargo = selectsCantoLargo.filter(s => s && s.value === 'GRUESO');
-      const gruesosAncho = selectsCantoAncho.filter(s => s && s.value === 'GRUESO');
+      const gruesosLargo = selectsCantoLargo.filter(s => s && tipoCanto(s.value) === 'GRUESO');
+      const gruesosAncho = selectsCantoAncho.filter(s => s && tipoCanto(s.value) === 'GRUESO');
       if (largo !== null && largo > 0 && largo < 70 && gruesosLargo.length) {
         gruesosLargo.forEach(s => { s.classList.add('alerta-medida'); s.title = TEXTO_GRUESO_MIN; });
         if (inputLargo) inputLargo.title = TEXTO_GRUESO_MIN;
@@ -1335,7 +1640,7 @@
         if (['L1', 'L2'].includes(selectRanLado.value) && ancho > largo) { selectRanLado.classList.add('alerta-medida'); inputLargo.classList.add('alerta-medida'); }
         else if (['A1', 'A2'].includes(selectRanLado.value) && largo > ancho) { selectRanLado.classList.add('alerta-medida'); inputAncho.classList.add('alerta-medida'); }
         const cantoMismo = { L1: cL1, L2: cL2, A1: cA1, A2: cA2 }[selectRanLado.value];
-        if (cantoMismo && cantoMismo.value === 'GRUESO') { cantoMismo.classList.add('alerta-medida'); selectRanLado.classList.add('alerta-medida'); }
+        if (cantoMismo && tipoCanto(cantoMismo.value) === 'GRUESO') { cantoMismo.classList.add('alerta-medida'); selectRanLado.classList.add('alerta-medida'); }
       }
 
       if (medidasRanuraHabilitadas) {
@@ -1374,9 +1679,9 @@
           <td class="p-0.5"><input type="number" min="0" onchange="actualizarTotales(); validarFila(this.closest('tr'))" oninput="actualizarTotales(); validarFila(this.closest('tr'))" class="nav-cell w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-semibold outline-none"></td>
           <td class="p-0.5">${crearSelectLado('perf')}</td>
           <td class="p-0.5">${crearSelectLado('ran')}</td>
-          <td class="p-0.5"><input type="number" step="0.5" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
-          <td class="p-0.5"><input type="number" step="0.5" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
-          <td class="p-0.5"><input type="number" step="0.5" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
+          <td class="p-0.5"><input type="number" step="0.1" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
+          <td class="p-0.5"><input type="number" step="0.1" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
+          <td class="p-0.5"><input type="number" step="0.1" ${disAttr} oninput="validarFila(this.closest('tr')); validarPrioridadRanuraGlobal(); actualizarTotales()" class="nav-cell ${disClass} w-full text-center bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-700 outline-none"></td>
           <td class="p-0.5"><input type="text" data-auto-desc1="false" oninput="this.dataset.autoDesc1 = 'false'" class="nav-cell w-full text-left px-2 bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-medium outline-none"></td>
           <td class="p-0.5"><input type="text" class="nav-cell w-full text-left px-2 bg-transparent focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 rounded py-1 text-slate-800 font-medium outline-none"></td>
           <td class="p-0.5 text-center bg-orange-50/40"><input type="checkbox" onchange="validarFila(this.closest('tr'))" class="nav-cell w-4 h-4 accent-orange-600 cursor-pointer"></td>
@@ -1396,28 +1701,6 @@
       else if (coincideAtajo(event, 'borrarCelda') || event.key === 'Backspace' || event.key === ' ') { event.preventDefault(); selectEl.value = ''; }
     }
 
-    function crearSelectCanto() {
-      return `
-        <select data-tipo="canto" onchange="aplicarEstiloCanto(this); validarFila(this.closest('tr')); actualizarTotales()" onkeydown="manejarTeclaCanto(event, this)" class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/70 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded cursor-pointer font-semibold uppercase outline-none appearance-none">
-          <option value="" selected></option>
-          <option value="DELGADO" class="text-emerald-700 font-semibold">DELGADO</option>
-          <option value="GRUESO" class="text-orange-600 font-semibold">GRUESO</option>
-        </select>
-      `;
-    }
-
-    function manejarTeclaCanto(event, selectEl) {
-      if (coincideAtajo(event, 'cantoDelgado')) { event.preventDefault(); selectEl.value = 'DELGADO'; aplicarEstiloCanto(selectEl); validarFila(selectEl.closest('tr')); actualizarTotales(); }
-      else if (coincideAtajo(event, 'cantoGrueso')) { event.preventDefault(); selectEl.value = 'GRUESO'; aplicarEstiloCanto(selectEl); validarFila(selectEl.closest('tr')); actualizarTotales(); }
-      else if (coincideAtajo(event, 'borrarCelda') || event.key === 'Backspace' || event.key === ' ') { event.preventDefault(); vaciarCasillero(selectEl); }
-    }
-
-    function aplicarEstiloCanto(selectEl) {
-      selectEl.classList.remove('text-emerald-700', 'text-orange-600', 'bg-emerald-50/40', 'bg-orange-50/40');
-      if (selectEl.value === 'DELGADO') selectEl.classList.add('text-emerald-700', 'bg-emerald-50/40');
-      else if (selectEl.value === 'GRUESO') selectEl.classList.add('text-orange-600', 'bg-orange-50/40');
-    }
-
     function crearSelectLado(tipo) {
       const extra = tipo === 'ran' ? 'validarPrioridadRanuraGlobal();' : '';
       return `
@@ -1428,6 +1711,7 @@
     }
 
     function agregarFila(enfocar = false) {
+      if (typeof revision !== 'undefined' && revision.activo) return;
       const tbody = document.getElementById('tabla-body');
       tbody.insertAdjacentHTML('beforeend', crearFilaHTML(tbody.querySelectorAll('tr').length + 1));
       const ultima = tbody.lastElementChild;
@@ -1437,6 +1721,7 @@
     }
 
     function limpiarTabla() {
+      if (typeof revision !== 'undefined' && revision.activo) return;
       const tbody = document.getElementById('tabla-body');
       tbody.innerHTML = '';
       document.getElementById('prioridad-ranura-global').value = '';
@@ -1455,10 +1740,10 @@
         const cant = parseInt(fila.querySelector('td:nth-child(2) input')?.value) || 0;
         const largo = parseFloat(fila.querySelector('td:nth-child(3) input')?.value) || 0;
         const ancho = parseFloat(fila.querySelector('td:nth-child(4) input')?.value) || 0;
-        const cL1 = fila.querySelector('td:nth-child(6) select')?.value || '';
-        const cL2 = fila.querySelector('td:nth-child(7) select')?.value || '';
-        const cA1 = fila.querySelector('td:nth-child(8) select')?.value || '';
-        const cA2 = fila.querySelector('td:nth-child(9) select')?.value || '';
+        const cL1 = tipoCanto(fila.querySelector('td:nth-child(6) select')?.value || '');
+        const cL2 = tipoCanto(fila.querySelector('td:nth-child(7) select')?.value || '');
+        const cA1 = tipoCanto(fila.querySelector('td:nth-child(8) select')?.value || '');
+        const cA2 = tipoCanto(fila.querySelector('td:nth-child(9) select')?.value || '');
         const cantPerf = parseInt(fila.querySelector('td:nth-child(10) input')?.value) || 0;
         const ladoPerf = fila.querySelector('td:nth-child(11) select')?.value || '';
         const ladoRan = fila.querySelector('td:nth-child(12) select')?.value || '';
@@ -1482,10 +1767,14 @@
       document.getElementById('total-canto-grueso').textContent = ((mmGrueso / 1000) * FACTOR_MERMA_CANTO).toFixed(2);
       document.getElementById('total-perforaciones').textContent = totalPerf;
       document.getElementById('piezas-con-perforacion').textContent = piezasPerf;
-      document.getElementById('total-metros-ranura').textContent = (mmRanura / 1000).toFixed(2);
+      document.getElementById('total-metros-ranura').textContent = (mmRanura / 1000).toFixed(1);
       document.getElementById('piezas-con-ranura').textContent = piezasRan;
+      [['bt-piezas','total-piezas'],['bt-delgado','total-canto-delgado'],['bt-grueso','total-canto-grueso'],['bt-perf','total-perforaciones'],['bt-ran','total-metros-ranura']]
+        .forEach(([a, b]) => { const x = document.getElementById(a), y = document.getElementById(b); if (x && y) x.textContent = y.textContent; });
       validarPrioridadRanuraGlobal();
       if (typeof refrescarBadgesHojas === 'function') refrescarBadgesHojas();
+      if (typeof actualizarUsosEtiquetas === 'function') actualizarUsosEtiquetas();
+      if (typeof renderizarCantosPorSeparado === 'function') renderizarCantosPorSeparado();
     }
 
     /* ================= VISTA 3D (Three.js) ================= */
@@ -1809,10 +2098,16 @@
         largo, ancho, espesorReal, T,
         veta: f.querySelector('td:nth-child(5) select')?.value || '',
         cantos: {
-          L1: f.querySelector('td:nth-child(6) select')?.value || '',
-          L2: f.querySelector('td:nth-child(7) select')?.value || '',
-          A1: f.querySelector('td:nth-child(8) select')?.value || '',
-          A2: f.querySelector('td:nth-child(9) select')?.value || ''
+          L1: tipoCanto(f.querySelector('td:nth-child(6) select')?.value || ''),
+          L2: tipoCanto(f.querySelector('td:nth-child(7) select')?.value || ''),
+          A1: tipoCanto(f.querySelector('td:nth-child(8) select')?.value || ''),
+          A2: tipoCanto(f.querySelector('td:nth-child(9) select')?.value || '')
+        },
+        cantoNombres: {
+          L1: exportarCanto(f.querySelector('td:nth-child(6) select')?.value || ''),
+          L2: exportarCanto(f.querySelector('td:nth-child(7) select')?.value || ''),
+          A1: exportarCanto(f.querySelector('td:nth-child(8) select')?.value || ''),
+          A2: exportarCanto(f.querySelector('td:nth-child(9) select')?.value || '')
         },
         perf: {
           cant: Math.max(0, parseInt(f.querySelector('td:nth-child(10) input')?.value) || 0),
@@ -2079,7 +2374,7 @@
         const es45 = p.corte45.lados.includes(id);
         const el = document.createElement('div');
         el.className = 'absolute left-0 top-0 whitespace-nowrap rounded px-2 py-1 text-[11px] font-bold text-slate-50 border ' + (es45 ? 'border-rose-400 bg-rose-950/90' : 'border-emerald-400/70 bg-slate-900/90');
-        const canto = p.cantos[id] && !es45 ? ' · ' + p.cantos[id] : '';
+        const canto = p.cantos[id] && !es45 ? ' · ' + p.cantoNombres[id] : '';
         el.textContent = `${id}: ${medidas[id]} mm${canto}${es45 ? ' · corte 45°' : ''}`;
         cont.appendChild(el);
         etiquetas3D.push({ el, pos: posEtiquetas[id] });
@@ -2306,7 +2601,8 @@
         c: Array.from(tr.querySelectorAll('input, select')).map(el => el.type === 'checkbox' ? el.checked : el.value),
         auto: tr.querySelector('td:nth-child(16) input')?.dataset.autoDesc1 === 'true',
         l45: tr.dataset.corte45Lados || '',
-        c45: tr.dataset.corte45Cara || ''
+        c45: tr.dataset.corte45Cara || '',
+        rv: tr.classList.contains('fila-revisada')
       }));
       return {
         largo: document.getElementById('tablero-largo').value,
@@ -2315,11 +2611,13 @@
         refilado: estadoRefilado,
         medidas: medidasRanuraHabilitadas,
         prioridad: document.getElementById('prioridad-ranura-global').value,
+        rev: { activo: revision.activo, escala: revision.escala },
         filas
       };
     }
 
     function aplicarEstadoHoja(est) {
+      revision = { activo: false, escala: Math.min(REV_ESCALA_MAX, (est.rev && est.rev.escala) || REV_ESCALA_DEFECTO) };
       document.getElementById('tablero-largo').value = est.largo;
       document.getElementById('tablero-ancho').value = est.ancho;
       document.getElementById('tablero-espesor').value = est.espesor;
@@ -2335,19 +2633,25 @@
         tr.querySelectorAll('input, select').forEach((el, idx) => {
           const v = f.c[idx];
           if (v === undefined) return;
-          if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+          if (el.type === 'checkbox') { el.checked = !!v; return; }
+          if (el.tagName === 'SELECT' && v !== '' && !Array.from(el.options).some(o => o.value === v)) el.add(new Option(v, v));
+          el.value = v;
         });
+        [13, 14, 15].forEach(k => { const r = tr.querySelector(`td:nth-child(${k}) input`); if (r && r.value !== '') r.value = fmtUnDecimal(r.value); });
         tr.querySelectorAll('select[data-tipo="canto"]').forEach(aplicarEstiloCanto);
         const d1 = tr.querySelector('td:nth-child(16) input');
         if (d1) d1.dataset.autoDesc1 = f.auto ? 'true' : 'false';
         if (f.l45) tr.dataset.corte45Lados = f.l45;
         if (f.c45) tr.dataset.corte45Cara = f.c45;
+        if (f.rv) tr.classList.add('fila-revisada');
       });
       if (est.filas.length === 0) for (let i = 0; i < 8; i++) agregarFila(false);
       document.getElementById('prioridad-ranura-global').value = est.prioridad || '';
       document.getElementById('alerta-exportacion').classList.add('hidden');
       actualizarEstadoBotonesFormato();
       revalidarTodo();
+      revision.activo = !!(est.rev && est.rev.activo);
+      aplicarModoRevision();
     }
 
     function estadoHojaNueva(base) {
@@ -2375,8 +2679,8 @@
                ondragstart="hojaArrastrada=${i}; event.dataTransfer.effectAllowed='move'" ondragover="event.preventDefault()"
                ondrop="event.preventDefault(); moverHoja(hojaArrastrada, ${i})" title="Doble clic para renombrar · Arrastra para reordenar">
             <span class="hoja-punto"></span>
-            <span class="hoja-nombre">${nombre}</span>
-            <span class="hoja-badge" data-badge="${i}">0</span>
+            <span class="hoja-nombre">${conSombrero(nombre)}</span>
+            ${(i === libro.activa ? revision.activo : (h.estado && h.estado.rev && h.estado.rev.activo)) ? '<i class="fa-solid fa-eye hoja-ojo" title="Hoja en modo revisión"></i>' : ''}<span class="hoja-badge" data-badge="${i}">0</span>
             ${libro.hojas.length > 1 ? `<button type="button" class="hoja-cerrar" title="Eliminar hoja" onclick="event.stopPropagation(); eliminarHoja(${i})"><i class="fa-solid fa-xmark"></i></button>` : ''}
           </div>`;
       }).join('');
@@ -2533,7 +2837,7 @@
       window.addEventListener('pagehide', guardarLibro);
       document.addEventListener('keydown', (e) => {
         if (!e.altKey || (e.key !== 'PageDown' && e.key !== 'PageUp')) return;
-        if (!document.getElementById('modal-3d').classList.contains('hidden') || !document.getElementById('modal-atajos').classList.contains('hidden') || !document.getElementById('ventana-copiado').classList.contains('hidden')) return;
+        if (!document.getElementById('modal-3d').classList.contains('hidden') || !document.getElementById('modal-atajos').classList.contains('hidden')) return;
         e.preventDefault();
         const n = libro.hojas.length;
         cambiarHoja((libro.activa + (e.key === 'PageDown' ? 1 : -1) + n) % n);
@@ -2618,6 +2922,483 @@
       return null;
     }
 
+
+    function renderizarSelectorTemas() {
+      const lista = document.getElementById('lista-temas');
+      if (!lista) return;
+      const sugerido = temaSugeridoHoy();
+      lista.innerHTML = Object.entries(TEMAS).map(([id, t]) => `
+        <button type="button" class="tema-chip" data-tema="${id}" onclick="aplicarTema('${id}')" aria-pressed="false">
+          <span class="tema-emoji">${t.emoji}</span>
+          <span class="tema-nombre">${conSombrero(t.nombre)}</span>
+          <span class="tema-fecha">${t.fecha}</span>
+          <span class="tema-colores">
+            <i style="background:${ESCALAS_COLOR[t.verde][5]}"></i><i style="background:${ESCALAS_COLOR[t.naranja][5]}"></i><i style="background:${t.fiesta[0]}"></i>
+          </span>
+          ${id === sugerido ? '<span class="tema-sugerido">Sugerido hoy</span>' : ''}
+        </button>`).join('');
+    }
+
+
+
+    /* =====================================================================
+       CANTOS: ETIQUETAS REEMPLAZABLES + LISTA DE OPTIPLANNING
+       ---------------------------------------------------------------------
+       >>> AQUÍ ESTÁ LA LISTA DE CANTOS DE OPTIPLANNING (CANTOS_OPTIPLANNING_DEFECTO).
+           También se puede editar sin tocar el código con el botón "Editar lista" del panel de cantos.
+       >>> AQUÍ ESTÁN LAS ETIQUETAS RÁPIDAS (ETIQUETAS_CANTO_DEFECTO): CANTO 1, CANTO 2, CANTO 3.
+           El panel "Cantos: etiquetas → nombre OptiPlanning" (encima de la tabla) permite agregar más (máx. 8).
+       ===================================================================== */
+    const STORAGE_CANTOS_KEY = 'optiplanning_cantos_v1';
+    const MAX_ETIQUETAS_CANTO = 8;
+    const NUMEROS_CIRCULO = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
+
+    // tipo: 'DELGADO' (*D) o 'GRUESO' (*G). "BLANCO GLOS 1M" no trae sufijo: se asumió GRUESO (1 mm); cámbialo aquí o en "Editar lista".
+
+    function escHTML(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+    const esTipoCanto = (t) => t === 'DELGADO' || t === 'GRUESO';
+
+
+    function guardarConfigCantos() {
+      try { localStorage.setItem(STORAGE_CANTOS_KEY, JSON.stringify(configCantos)); } catch (e) { /* sin almacenamiento */ }
+    }
+
+    const buscarCantoLista = (nombre) => configCantos.lista.find(c => c.nombre === nombre);
+    const buscarEtiqueta = (id) => configCantos.etiquetas.find(e => e.id === id);
+
+    // Mantiene la clasificación de cada etiqueta alineada con la de su nombre de OptiPlanning.
+    function sincronizarTiposEtiquetas() {
+      configCantos.etiquetas.forEach(e => { const c = e.reemplazo ? buscarCantoLista(e.reemplazo) : null; if (c) e.tipo = c.tipo; });
+    }
+
+    // Devuelve la clasificación y el nombre a exportar de cualquier valor de celda.
+    function resolverCanto(valor) {
+      if (!valor) return { tipo: '', exporta: '' };
+      if (valor === 'DELGADO' || valor === 'GRUESO') return { tipo: valor, exporta: valor };
+      const e = buscarEtiqueta(valor);
+      if (e) {
+        const entrada = e.reemplazo ? buscarCantoLista(e.reemplazo) : null;
+        return { tipo: entrada ? entrada.tipo : e.tipo, exporta: e.reemplazo || valor, etiqueta: valor, sinReemplazo: !e.reemplazo };
+      }
+      const entrada = buscarCantoLista(valor);
+      const tipo = entrada ? entrada.tipo : (/\*G$/.test(valor) ? 'GRUESO' : 'DELGADO');
+      return { tipo, exporta: valor };
+    }
+    const tipoCanto = (valor) => resolverCanto(valor).tipo;
+    const exportarCanto = (valor) => resolverCanto(valor).exporta;
+
+
+    function textoOpcionEtiqueta(e, i) {
+      return e.reemplazo ? `${e.reemplazo} ${NUMEROS_CIRCULO[i] || '#' + (i + 1)}` : e.id;
+    }
+
+
+    function crearSelectCanto() {
+      return `
+        <select data-tipo="canto" onchange="aplicarEstiloCanto(this); validarFila(this.closest('tr')); actualizarTotales()" onkeydown="manejarTeclaCanto(event, this)" class="nav-cell canto-sel select-print w-full bg-transparent border-0 focus:bg-emerald-50/70 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded cursor-pointer font-semibold uppercase outline-none appearance-none">${opcionesCantoHTML()}
+        </select>
+      `;
+    }
+
+    // Atajos en una celda de canto: D = DELGADO, G = GRUESO (configurables), 1–8 = CANTO 1…8, Supr/Retroceso = vaciar.
+
+
+    // Vuelve a dibujar las opciones de todas las celdas de canto de la hoja visible, conservando lo seleccionado.
+    function refrescarOpcionesCantos() {
+      document.querySelectorAll('#tabla-body select[data-tipo="canto"]').forEach(s => {
+        const v = s.value;
+        s.innerHTML = opcionesCantoHTML();
+        if (v && !Array.from(s.options).some(o => o.value === v)) s.add(new Option(v, v));
+        s.value = v;
+        aplicarEstiloCanto(s);
+      });
+      revalidarTodo();
+    }
+
+    /* ---------- Uso de cada etiqueta (todas las hojas) ---------- */
+    function contarUsoEtiqueta(id) {
+      let n = document.querySelectorAll('#tabla-body select[data-tipo="canto"]').length
+        ? Array.from(document.querySelectorAll('#tabla-body select[data-tipo="canto"]')).filter(s => s.value === id).length : 0;
+      if (typeof libro !== 'undefined' && libro) {
+        libro.hojas.forEach((h, i) => {
+          if (i === libro.activa) return;
+          h.estado.filas.forEach(f => { for (let k = 4; k <= 7; k++) if (f.c[k] === id) n++; });
+        });
+      }
+      return n;
+    }
+    function actualizarUsosEtiquetas() {
+      document.querySelectorAll('[data-uso-etq]').forEach(el => {
+        const n = contarUsoEtiqueta(el.dataset.usoEtq);
+        el.textContent = n === 1 ? '1 celda' : `${n} celdas`;
+        el.classList.toggle('etq-uso-cero', n === 0);
+      });
+    }
+
+    /* ---------- Panel de etiquetas (encima de la tabla) ---------- */
+
+
+    function eliminarEtiquetaCanto(id) {
+      if (configCantos.etiquetas.length <= 1) return;
+      if (contarUsoEtiqueta(id) > 0) { mostrarBannerEstado('error', `No se puede eliminar "${id}": todavía se usa en ${contarUsoEtiqueta(id)} celda(s). Cámbialas primero (botones → D / → G).`); return; }
+      configCantos.etiquetas = configCantos.etiquetas.filter(e => e.id !== id);
+      aplicarCambioConfigCantos();
+    }
+
+    // Vuelve a DELGADO o GRUESO todas las celdas que usan la etiqueta (hoja visible y demás hojas) y quita su reemplazo.
+    function convertirEtiquetaAGenerico(id, tipo) {
+      const e = buscarEtiqueta(id);
+      if (!e || !esTipoCanto(tipo)) return;
+      const uso = contarUsoEtiqueta(id);
+      if (uso > 0 && !confirm(`¿Pasar ${uso} celda(s) de "${id}" a ${tipo} en todas las hojas y quitar el reemplazo?`)) return;
+      document.querySelectorAll('#tabla-body select[data-tipo="canto"]').forEach(s => { if (s.value === id) s.value = tipo; });
+      if (typeof libro !== 'undefined' && libro) {
+        libro.hojas.forEach((h, i) => {
+          if (i === libro.activa) return;
+          h.estado.filas.forEach(f => { for (let k = 4; k <= 7; k++) if (f.c[k] === id) f.c[k] = tipo; });
+        });
+      }
+      e.reemplazo = '';
+      e.colorCanto = '';
+      e.tipo = tipo;
+      aplicarCambioConfigCantos();
+    }
+
+    /* ---------- Editor de la lista de OptiPlanning ---------- */
+    function abrirModalCantos() {
+      llenarEditorCantos(configCantos.lista);
+      document.getElementById('modal-cantos').classList.remove('hidden');
+    }
+    function cerrarModalCantos() { document.getElementById('modal-cantos').classList.add('hidden'); }
+    function agregarFilaEditorCantos() {
+      const cont = document.getElementById('editor-cantos-filas');
+      cont.insertAdjacentHTML('beforeend', filaEditorCantoHTML());
+      cont.lastElementChild.querySelector('.ed-nombre').focus();
+      cont.scrollTop = cont.scrollHeight;
+    }
+    function restablecerListaCantos() { llenarEditorCantos(CANTOS_OPTIPLANNING_DEFECTO); }
+
+    /* =====================================================================
+       CANTOS v2: color por etiqueta · etiquetado ON/OFF · cantos por separado
+       ---------------------------------------------------------------------
+       >>> COLORES POR DEFECTO de CANTO 1…8: PALETA_COLORES_CANTO (cada etiqueta también
+           tiene su selector de color en el panel "Cantos: etiquetas → nombre OptiPlanning").
+       ===================================================================== */
+    const PALETA_COLORES_CANTO = ['#bae6fd', '#ddd6fe', '#fbcfe8', '#fef08a', '#99f6e4', '#fecdd3', '#d9f99d', '#e2e8f0'];
+    // Migra los colores intensos guardados antes a su versión pastel
+    const MAPA_PASTEL = { '#38bdf8': '#bae6fd', '#a78bfa': '#ddd6fe', '#f472b6': '#fbcfe8', '#facc15': '#fef08a', '#2dd4bf': '#99f6e4', '#fb7185': '#fecdd3', '#a3e635': '#d9f99d', '#94a3b8': '#e2e8f0' };
+    const COLOR_TIPO_CANTO = { DELGADO: '#059669', GRUESO: '#ea580c' };
+
+    function colorContraste(hex) {
+      const n = parseInt(String(hex).slice(1), 16);
+      const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+      return lum > 0.6 ? '#0f172a' : '#ffffff';
+    }
+
+
+
+    // Atajos en una celda de canto: D = DELGADO, G = GRUESO (configurables), 1–8 = CANTO 1…8 (si el etiquetado está activo), Supr/Retroceso = vaciar.
+    function manejarTeclaCanto(event, selectEl) {
+      const aplicar = (valor) => { selectEl.value = valor; aplicarEstiloCanto(selectEl); validarFila(selectEl.closest('tr')); actualizarTotales(); };
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (coincideAtajo(event, 'cantoDelgado')) { event.preventDefault(); aplicar('DELGADO'); }
+      else if (coincideAtajo(event, 'cantoGrueso')) { event.preventDefault(); aplicar('GRUESO'); }
+      else if (/^[1-9]$/.test(event.key)) {
+        event.preventDefault();
+        if (!configCantos.etiquetado) return;
+        const e = configCantos.etiquetas[parseInt(event.key, 10) - 1];
+        if (e) aplicar(e.id);
+      }
+      else if (coincideAtajo(event, 'borrarCelda') || event.key === 'Backspace' || event.key === ' ') { event.preventDefault(); vaciarCasillero(selectEl); }
+    }
+
+    // Pinta la celda: las etiquetas con su color propio; DELGADO/GRUESO y nombres de la lista con el tono de su clasificación.
+    function aplicarEstiloCanto(selectEl) {
+      selectEl.classList.remove('text-emerald-700', 'text-orange-600', 'bg-emerald-50/40', 'bg-orange-50/40', 'canto-sin-reemplazo', 'canto-color');
+      selectEl.style.removeProperty('--canto-bg');
+      selectEl.style.removeProperty('--canto-fg');
+      selectEl.style.removeProperty('--canto-tipo');
+      const r = resolverCanto(selectEl.value);
+      const e = r.etiqueta ? buscarEtiqueta(r.etiqueta) : null;
+      if (e && e.color) {
+        selectEl.classList.add('canto-color');
+        selectEl.style.setProperty('--canto-bg', e.color);
+        selectEl.style.setProperty('--canto-fg', colorContraste(e.color));
+        selectEl.style.setProperty('--canto-tipo', COLOR_TIPO_CANTO[r.tipo] || 'transparent');
+      } else if (r.tipo === 'DELGADO') selectEl.classList.add('text-emerald-700');
+      else if (r.tipo === 'GRUESO') selectEl.classList.add('text-orange-600');
+      if (r.sinReemplazo) selectEl.classList.add('canto-sin-reemplazo');
+      selectEl.title = describirCanto(selectEl.value);
+    }
+
+    /* ---------- Panel de etiquetas ---------- */
+    function contarCeldasEtiquetadas() {
+      const esEtiquetada = (v) => v && v !== 'DELGADO' && v !== 'GRUESO';
+      let n = Array.from(document.querySelectorAll('#tabla-body select[data-tipo="canto"]')).filter(s => esEtiquetada(s.value)).length;
+      if (typeof libro !== 'undefined' && libro) {
+        libro.hojas.forEach((h, i) => {
+          if (i === libro.activa) return;
+          h.estado.filas.forEach(f => { for (let k = 4; k <= 7; k++) if (esEtiquetada(f.c[k])) n++; });
+        });
+      }
+      return n;
+    }
+
+
+    function agregarEtiquetaCanto() {
+      if (configCantos.etiquetas.length >= MAX_ETIQUETAS_CANTO) return;
+      const n = Math.max(...configCantos.etiquetas.map(e => parseInt(e.id.split(' ')[1], 10))) + 1;
+      configCantos.etiquetas.push({ id: `CANTO ${n}`, colorCanto: '', reemplazo: '', tipo: 'DELGADO', color: PALETA_COLORES_CANTO[(n - 1) % PALETA_COLORES_CANTO.length] });
+      aplicarCambioConfigCantos();
+    }
+
+    // Activa o desactiva el etiquetado. Desactivado: las celdas solo ofrecen DELGADO y GRUESO.
+    function alternarEtiquetado(activo) {
+      configCantos.etiquetado = !!activo;
+      aplicarCambioConfigCantos();
+    }
+
+    // Cambia el color de una etiqueta sin redibujar el panel (para no cerrar el selector de color).
+    function cambiarColorEtiqueta(id, color) {
+      const e = buscarEtiqueta(id);
+      if (!e || !/^#[0-9a-fA-F]{6}$/.test(color)) return;
+      e.color = color;
+      guardarConfigCantos();
+      document.querySelectorAll('#tabla-body select[data-tipo="canto"]').forEach(s => {
+        const opt = Array.from(s.options).find(o => o.value === id);
+        if (opt) { opt.style.background = color; opt.style.color = colorContraste(color); }
+        if (s.value === id) aplicarEstiloCanto(s);
+      });
+      const badge = document.querySelector(`[data-etq="${id}"] .etq-id`);
+      if (badge) { badge.style.background = color; badge.style.color = colorContraste(color); }
+      renderizarCantosPorSeparado();
+      if (typeof programarGuardadoLibro === 'function') programarGuardadoLibro();
+    }
+
+    // Pasa todas las celdas con etiqueta o nombre de la lista a DELGADO / GRUESO según su clasificación (todas las hojas).
+    function pasarTodoAGenerico() {
+      const n = contarCeldasEtiquetadas();
+      if (n > 0 && !confirm(`¿Pasar ${n} celda(s) con etiquetas o nombres a DELGADO / GRUESO según su clasificación?`)) return;
+      document.querySelectorAll('#tabla-body select[data-tipo="canto"]').forEach(s => {
+        if (s.value && s.value !== 'DELGADO' && s.value !== 'GRUESO') s.value = tipoCanto(s.value);
+      });
+      if (typeof libro !== 'undefined' && libro) {
+        libro.hojas.forEach((h, i) => {
+          if (i === libro.activa) return;
+          h.estado.filas.forEach(f => { for (let k = 4; k <= 7; k++) if (f.c[k] && f.c[k] !== 'DELGADO' && f.c[k] !== 'GRUESO') f.c[k] = tipoCanto(f.c[k]); });
+        });
+      }
+      aplicarCambioConfigCantos();
+    }
+
+    /* ---------- Cantos por separado (metros por cada canto) ---------- */
+    let ambitoCantos = 'hoja';
+
+    function acumularCantos() {
+      const mapa = new Map();
+      const sumar = (valor, cant, mm) => {
+        if (!valor || !(cant > 0)) return;
+        const m = mapa.get(valor) || { valor, mm: 0, lados: 0 };
+        m.mm += cant * (mm > 0 ? mm : 0);
+        m.lados += cant;
+        mapa.set(valor, m);
+      };
+      document.querySelectorAll('#tabla-body tr').forEach(fila => {
+        const v = (n) => fila.querySelector(`td:nth-child(${n}) input, td:nth-child(${n}) select`)?.value || '';
+        const cant = parseInt(v(2), 10) || 0, largo = parseFloat(v(3)) || 0, ancho = parseFloat(v(4)) || 0;
+        sumar(v(6), cant, largo); sumar(v(7), cant, largo); sumar(v(8), cant, ancho); sumar(v(9), cant, ancho);
+      });
+      if (ambitoCantos === 'libro' && typeof libro !== 'undefined' && libro) {
+        libro.hojas.forEach((h, i) => {
+          if (i === libro.activa) return;
+          h.estado.filas.forEach(f => {
+            const cant = parseInt(f.c[0], 10) || 0, largo = parseFloat(f.c[1]) || 0, ancho = parseFloat(f.c[2]) || 0;
+            sumar(f.c[4], cant, largo); sumar(f.c[5], cant, largo); sumar(f.c[6], cant, ancho); sumar(f.c[7], cant, ancho);
+          });
+        });
+      }
+      const orden = (valor) => {
+        if (valor === 'DELGADO') return 0;
+        if (valor === 'GRUESO') return 1;
+        const ie = configCantos.etiquetas.findIndex(e => e.id === valor);
+        if (ie >= 0) return 10 + ie;
+        const il = configCantos.lista.findIndex(c => c.nombre === valor);
+        return il >= 0 ? 100 + il : 1000;
+      };
+      return Array.from(mapa.values()).sort((a, b) => orden(a.valor) - orden(b.valor));
+    }
+
+    function datosFilaCanto(item) {
+      const r = resolverCanto(item.valor);
+      const e = r.etiqueta ? buscarEtiqueta(r.etiqueta) : null;
+      let chip;
+      if (e) chip = `<span class="cs-chip" style="background:${e.color};color:${colorContraste(e.color)}">${escHTML(item.valor)}</span>`;
+      else if (item.valor === 'DELGADO' || item.valor === 'GRUESO') chip = `<span class="cs-chip" style="background:${COLOR_TIPO_CANTO[item.valor]};color:#fff">${item.valor}</span>`;
+      else chip = `<span class="cs-chip" style="background:#f1f5f9;color:#0f172a;box-shadow:inset 3px 0 0 ${COLOR_TIPO_CANTO[r.tipo]}">${escHTML(item.valor)}</span>`;
+      const nombre = r.sinReemplazo ? '<span class="text-amber-600 font-bold">sin reemplazo</span>'
+        : (item.valor === 'DELGADO' || item.valor === 'GRUESO') ? '<span class="text-slate-400">—</span>' : escHTML(r.exporta) + descripcionCantoHTML(r.exporta);
+      const neto = item.mm / 1000;
+      return { chip, nombre, tipo: r.tipo, lados: item.lados, neto, conMerma: neto * FACTOR_MERMA_CANTO, exporta: r.exporta, valor: item.valor };
+    }
+
+    function renderizarCantosPorSeparado() {
+      const cont = document.getElementById('cs-filas');
+      if (!cont) return;
+      const filas = acumularCantos().map(datosFilaCanto);
+      let sumNeto = 0, sumMerma = 0, sumLados = 0;
+      if (!filas.length) {
+        cont.innerHTML = '<div class="col-span-full text-center text-slate-400 text-sm py-3">Aún no hay cantos marcados en las piezas.</div>';
+      } else {
+        const tarjetas = filas.map(f => {
+          sumNeto += f.neto; sumMerma += f.conMerma; sumLados += f.lados;
+          return `<div class="cs-card" style="--cs-borde:${COLOR_TIPO_CANTO[f.tipo]}">
+            <div class="cs-card-top">${f.chip}<span class="cs-tipo ${f.tipo}">${f.tipo}</span></div>
+            <div class="cs-card-nombre">${f.nombre}</div>
+            <div class="cs-card-metros"><b>${f.conMerma.toFixed(2)}</b><span>m</span></div>
+            <div class="cs-card-sub">Neto ${f.neto.toFixed(2)} m &middot; ${f.lados} ${f.lados === 1 ? 'lado' : 'lados'}</div>
+          </div>`;
+        }).join('');
+        cont.innerHTML = tarjetas + `<div class="cs-card cs-card-total">
+            <div class="cs-card-top"><span class="cs-chip" style="background:rgb(var(--v-700));color:#fff">TOTAL DE CANTOS</span></div>
+            <div class="cs-card-nombre">Todos los cantos</div>
+            <div class="cs-card-metros"><b>${sumMerma.toFixed(2)}</b><span>m</span></div>
+            <div class="cs-card-sub">Neto ${sumNeto.toFixed(2)} m &middot; ${sumLados} lados</div>
+          </div>`;
+      }
+      const bh = document.getElementById('cs-btn-hoja'), bl = document.getElementById('cs-btn-libro');
+      if (bh) bh.classList.toggle('on', ambitoCantos === 'hoja');
+      if (bl) bl.classList.toggle('on', ambitoCantos === 'libro');
+    }
+
+    function cambiarAmbitoCantos(ambito) {
+      ambitoCantos = ambito === 'libro' ? 'libro' : 'hoja';
+      renderizarCantosPorSeparado();
+    }
+
+    function copiarCantosPorSeparado() {
+      const filas = acumularCantos().map(datosFilaCanto);
+      if (!filas.length) { mostrarBannerEstado('error', 'No hay cantos marcados para copiar.'); return; }
+      const lineas = ['CANTO\tOPTIPLANNING\tTIPO\tLADOS\tNETO (m)\t+20.5% (m)'];
+      filas.forEach(f => lineas.push([f.valor, f.exporta, f.tipo, f.lados, f.neto.toFixed(2), f.conMerma.toFixed(2)].join('\t')));
+      if (copiarTextoConfiable(lineas.join('\r\n') + '\r\n')) mostrarBannerEstado('ok', `Lista de cantos por separado copiada (${filas.length} cantos, ${ambitoCantos === 'libro' ? 'todo el libro' : 'esta hoja'}).`);
+      else mostrarBannerEstado('error', 'Tu navegador bloqueó el acceso automático al portapapeles.');
+    }
+
+    /* =====================================================================
+       TEMAS FESTIVOS v2: sombreros en las letras · puntero temático · mascotas · confeti al clic
+       ---------------------------------------------------------------------
+       >>> Cada tema tiene: sombrero (dibujo SVG en svgSombrero), cursor (colores + motivo en svgCursor),
+           mascotas (en la cinta) y esquinas (adornos del contenedor). Se editan en TEMAS_EXTRA.
+       ===================================================================== */
+    const STORAGE_EFECTOS_KEY = 'optiplanning_efectos_v1';
+    const TEMAS_EXTRA = {
+      navidad:   { sombrero: 'navidad',   mascotas: ['🎅', '🦌'], esquinas: ['🎄', '🎁'], cursor: { fill: '#dc2626', fillP: '#16a34a', stroke: '#ffffff', motivo: 'pompon' } },
+      anio:      { sombrero: 'anio',      mascotas: ['🥳', '🎆'], esquinas: ['🍾', '✨'], cursor: { fill: '#facc15', fillP: '#f97316', stroke: '#ffffff', motivo: 'chispa' } },
+      patrias:   { sombrero: 'patrias',   mascotas: ['🦙', '🏔️'], esquinas: ['🎉', '🌽'], cursor: { fill: '#dc2626', fillP: '#ffffff', stroke: '#dc2626', motivo: 'bandera' } },
+      inti:      { sombrero: 'inti',      mascotas: ['☀️', '🔥'], esquinas: ['🌽', '🏔️'], cursor: { fill: '#f97316', fillP: '#facc15', stroke: '#ffffff', motivo: 'sol' } },
+      milagros:  { sombrero: 'milagros',  mascotas: ['💜', '🕯️'], esquinas: ['🕯️', '✨'], cursor: { fill: '#7e22ce', fillP: '#c084fc', stroke: '#ffffff', motivo: 'vela' } },
+      madre:     { sombrero: 'madre',     mascotas: ['🌸', '💐'], esquinas: ['💖', '🌷'], cursor: { fill: '#f43f5e', fillP: '#fda4af', stroke: '#ffffff', motivo: 'flor' } },
+      halloween: { sombrero: 'halloween', mascotas: ['🎃', '🦇'], esquinas: ['🕸️', '🎸'], cursor: { fill: '#f97316', fillP: '#7c3aed', stroke: '#ffffff', motivo: 'calabaza' } }
+    };
+    Object.keys(TEMAS_EXTRA).forEach(k => Object.assign(TEMAS[k], TEMAS_EXTRA[k]));
+
+    let efectosActivos = true;
+    try { efectosActivos = localStorage.getItem(STORAGE_EFECTOS_KEY) !== 'off'; } catch (e) { /* sin almacenamiento */ }
+
+    /* ---------- Dibujos ---------- */
+    function svgSombrero(id) {
+      const flor = (cx, cy, c) => {
+        let s = '';
+        for (let k = 0; k < 5; k++) {
+          const a = (k * 72 - 90) * Math.PI / 180;
+          s += `<circle cx='${(cx + Math.cos(a) * 2.6).toFixed(1)}' cy='${(cy + Math.sin(a) * 2.6).toFixed(1)}' r='2.1' fill='${c}'/>`;
+        }
+        return s + `<circle cx='${cx}' cy='${cy}' r='1.6' fill='#facc15'/>`;
+      };
+      let rayos = '';
+      for (const a of [-60, -40, -20, 0, 20, 40, 60]) {
+        rayos += `<path transform='rotate(${a} 20 30)' d='M20 3 L17.4 18 L22.6 18 Z' fill='#f97316' stroke='#c2410c' stroke-width='.8' stroke-linejoin='round'/>`;
+      }
+      const S = {
+        navidad: `<path d='M5 30 C7 8 22 2 33 9 C30 16 34 24 36 30 Z' fill='#dc2626' stroke='#7f1d1d' stroke-width='1.2' stroke-linejoin='round'/><rect x='2' y='27' width='36' height='8' rx='4' fill='#fff' stroke='#cbd5e1'/><circle cx='33' cy='8' r='5' fill='#fff' stroke='#cbd5e1'/>`,
+        anio: `<path d='M20 4 L33 31 L7 31 Z' fill='#f59e0b' stroke='#b45309' stroke-width='1.2' stroke-linejoin='round'/><path d='M14 19 L26 19 L28.5 25 L11.5 25 Z' fill='#ef4444'/><circle cx='20' cy='13' r='1.6' fill='#fff'/><circle cx='14' cy='29' r='1.3' fill='#fff'/><circle cx='26' cy='29' r='1.3' fill='#fff'/><rect x='5' y='30' width='30' height='4.5' rx='2.2' fill='#fde68a' stroke='#b45309'/><circle cx='20' cy='4' r='3.8' fill='#10b981' stroke='#047857'/>`,
+        patrias: `<defs><clipPath id='c'><path d='M6 29 C4 9 14 4 20 4 C26 4 36 9 34 29 Z'/></clipPath></defs><g clip-path='url(#c)'><rect width='40' height='36' fill='#dc2626'/><rect y='11' width='40' height='3' fill='#f97316'/><rect y='17' width='40' height='3.5' fill='#fff'/><rect y='23' width='40' height='3' fill='#16a34a'/></g><path d='M6 29 C4 9 14 4 20 4 C26 4 36 9 34 29 Z' fill='none' stroke='#7f1d1d' stroke-width='1.2'/><rect x='3' y='28' width='34' height='6.5' rx='3.2' fill='#fde68a' stroke='#b45309'/><circle cx='20' cy='4' r='3.6' fill='#f97316' stroke='#c2410c'/>`,
+        inti: `${rayos}<path d='M7 31 C7 19 33 19 33 31 Z' fill='#facc15' stroke='#c2410c' stroke-width='1.3' stroke-linejoin='round'/><rect x='6' y='30' width='28' height='4.5' rx='2.2' fill='#dc2626' stroke='#7f1d1d'/>`,
+        milagros: `<rect x='11' y='5' width='18' height='23' rx='2.5' fill='#7e22ce' stroke='#4c1d95' stroke-width='1.2'/><rect x='11' y='20' width='18' height='5' fill='#f97316'/><rect x='4' y='27' width='32' height='6' rx='3' fill='#6b21a8' stroke='#4c1d95'/>`,
+        madre: `<path d='M3 29 Q20 10 37 29' stroke='#16a34a' stroke-width='2.6' fill='none' stroke-linecap='round'/><path d='M9 23 l-3 -2 M31 23 l3 -2 M20 15 l0 -3' stroke='#16a34a' stroke-width='2' stroke-linecap='round'/>${flor(9, 25, '#f43f5e')}${flor(15, 19, '#fb923c')}${flor(20, 16.5, '#f472b6')}${flor(25, 19, '#fb923c')}${flor(31, 25, '#f43f5e')}`,
+        halloween: `<path d='M20 2 Q22 12 33 28 L7 28 Q16 18 20 2 Z' fill='#312e81' stroke='#1e1b4b' stroke-width='1.2' stroke-linejoin='round'/><ellipse cx='20' cy='29' rx='18' ry='4.6' fill='#4c1d95' stroke='#1e1b4b'/><path d='M14.4 24 L25.6 24 L24.2 18.5 L15.8 18.5 Z' fill='#f97316'/><rect x='18' y='18.5' width='4' height='5.5' fill='#facc15'/>`
+      };
+      return S[id] ? `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'>${S[id]}</svg>` : '';
+    }
+
+    function svgCursor(c, pointer) {
+      let petalos = '';
+      for (let k = 0; k < 5; k++) {
+        const a = (k * 72 - 90) * Math.PI / 180;
+        petalos += `<circle cx='${(24 + Math.cos(a) * 3.8).toFixed(1)}' cy='${(24 + Math.sin(a) * 3.8).toFixed(1)}' r='2.7' fill='#f472b6' stroke='#be185d' stroke-width='.6'/>`;
+      }
+      const M = {
+        pompon: `<circle cx='24' cy='24' r='5' fill='#fff' stroke='#dc2626' stroke-width='1.4'/><circle cx='22.4' cy='22.4' r='1.3' fill='#fecaca'/>`,
+        chispa: `<path d='M24 17 L25.3 22.7 L31 24 L25.3 25.3 L24 31 L22.7 25.3 L17 24 L22.7 22.7 Z' fill='#fde047' stroke='#d97706' stroke-width='.9' stroke-linejoin='round'/>`,
+        bandera: `<rect x='19' y='19' width='4' height='10' fill='#dc2626' stroke='#7f1d1d' stroke-width='.6'/><rect x='23' y='19' width='4' height='10' fill='#fff' stroke='#7f1d1d' stroke-width='.6'/><rect x='27' y='19' width='4' height='10' fill='#dc2626' stroke='#7f1d1d' stroke-width='.6'/>`,
+        sol: `<circle cx='24' cy='24' r='4.2' fill='#facc15' stroke='#ea580c' stroke-width='1.3'/><path d='M24 16.5v2.2M24 29.3v2.2M16.5 24h2.2M29.3 24h2.2M18.7 18.7l1.5 1.5M27.8 27.8l1.5 1.5M29.3 18.7l-1.5 1.5M20.2 27.8l-1.5 1.5' stroke='#ea580c' stroke-width='1.5' stroke-linecap='round'/>`,
+        vela: `<rect x='21' y='22' width='6' height='9' rx='1' fill='#f5f3ff' stroke='#7e22ce' stroke-width='1'/><path d='M24 14.5c2.2 2.6 2.6 4.4 0 6.6-2.6-2.2-2.2-4 0-6.6z' fill='#f97316' stroke='#b45309' stroke-width='.8'/>`,
+        flor: `${petalos}<circle cx='24' cy='24' r='2.2' fill='#facc15' stroke='#b45309' stroke-width='.6'/>`,
+        calabaza: `<ellipse cx='24' cy='25' rx='6.2' ry='5.2' fill='#f97316' stroke='#7c2d12' stroke-width='1.2'/><path d='M24 19.8v-3' stroke='#16a34a' stroke-width='2.2' stroke-linecap='round'/><path d='M21.4 24l1.6 1.6zM26.6 24l-1.6 1.6z' stroke='#431407' stroke-width='1.3' stroke-linecap='round'/>`
+      };
+      const flecha = 'M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19 16 Z';
+      return `<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='${flecha}' fill='#0f172a' stroke='#0f172a' stroke-width='3.4' stroke-linejoin='round'/><path d='${flecha}' fill='${pointer ? c.fillP : c.fill}' stroke='${c.stroke}' stroke-width='1.1' stroke-linejoin='round'/>${M[c.motivo] || ''}</svg>`;
+    }
+    const aURL = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    const valorCursor = (c, pointer) => `${aURL(svgCursor(c, pointer))} 3 2, ${pointer ? 'pointer' : 'default'}`;
+
+    /* ---------- Sombreros en las letras ---------- */
+    // Texto (ya escapado) con la primera letra envuelta para poder ponerle sombrero.
+    function conSombrero(textoEscapado) {
+      const m = String(textoEscapado).match(/^(\s*)([\p{L}\p{N}])/u);
+      if (!m) return textoEscapado;
+      return `${m[1]}<span class="l1">${m[2]}</span>${textoEscapado.slice(m[0].length)}`;
+    }
+
+    // Envuelve la primera letra de un elemento que ya existe en la página (encabezados, títulos).
+    function envolverPrimeraLetra(el) {
+      if (!el || el.querySelector('.l1')) return;
+      const it = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let nodo;
+      while ((nodo = it.nextNode())) {
+        const m = nodo.nodeValue.match(/^(\s*)([\p{L}\p{N}])/u);
+        if (m) {
+          const resto = nodo.splitText(m[1].length);
+          resto.splitText(1);
+          const span = document.createElement('span');
+          span.className = 'l1';
+          span.textContent = resto.nodeValue;
+          resto.replaceWith(span);
+          return;
+        }
+        if (nodo.nodeValue.trim() !== '') return;
+      }
+    }
+
+    function prepararLetrasSombrero() {
+      document.querySelectorAll('.grid-table thead th, #panel-cantos > div:first-child > span, #cantos-separados > div:first-child > span, #pie-temas > div:first-child > span:first-child')
+        .forEach(envolverPrimeraLetra);
+    }
+
+    // Saludo de la cinta: cada letra "baila" y la primera de cada palabra lleva sombrero.
+    function saludoConLetras(texto) {
+      let n = 0;
+      return texto.split(' ').map(palabra => {
+        const chars = Array.from(palabra);
+        const primera = chars.findIndex(ch => /\p{L}/u.test(ch));
+        return chars.map((ch, k) => {
+          if (!/\p{L}/u.test(ch)) return escHTML(ch);
+          return `<span class="ola${k === primera ? ' l1' : ''}" style="animation-delay:${(n++ * 0.09).toFixed(2)}s">${escHTML(ch)}</span>`;
+        }).join('');
+      }).join(' ');
+    }
+
+    /* ---------- Decoración de la cinta y partículas ---------- */
     function construirDecoracionFestiva(t) {
       const cinta = document.getElementById('cinta-festiva');
       const capa = document.getElementById('capa-particulas');
@@ -2632,38 +3413,49 @@
         if (d.tipo === 'banderines') return `<span class="deco-banderin" style="--c:${c}"></span>`;
         return `<span class="deco-glifo" style="color:${c};animation-delay:${(i * 0.31).toFixed(2)}s">${d.glifos[i % d.glifos.length]}</span>`;
       }).join('');
-      cinta.innerHTML = `<div class="cinta-lado">${piezas(14, 0)}</div><div class="cinta-saludo">${d.saludo}</div><div class="cinta-lado">${piezas(14, 3)}</div>`;
+      const m = t.mascotas || ['', ''];
+      cinta.innerHTML = `<span class="mascota">${m[0]}</span><div class="cinta-lado">${piezas(12, 0)}</div><div class="cinta-saludo">${saludoConLetras(d.saludo)}</div><div class="cinta-lado">${piezas(12, 3)}</div><span class="mascota m2">${m[1]}</span>`;
 
-      const total = 18;
+      const total = 22;
       for (let i = 0; i < total; i++) {
         const s = document.createElement('span');
         s.textContent = d.particulas[i % d.particulas.length];
         s.style[i % 2 === 0 ? 'left' : 'right'] = (Math.random() * 9).toFixed(1) + 'vw';
-        s.style.fontSize = (14 + Math.random() * 14).toFixed(0) + 'px';
+        s.style.fontSize = (14 + Math.random() * 18).toFixed(0) + 'px';
         s.style.animationDuration = (11 + Math.random() * 12).toFixed(1) + 's';
         s.style.animationDelay = (-Math.random() * 20).toFixed(1) + 's';
-        s.style.setProperty('--vx', ((Math.random() * 40) - 20).toFixed(0) + 'px');
+        s.style.setProperty('--vx', ((Math.random() * 50) - 25).toFixed(0) + 'px');
         s.style.top = (Math.random() * 90).toFixed(0) + 'vh';
         capa.appendChild(s);
       }
     }
 
-    function renderizarSelectorTemas() {
-      const lista = document.getElementById('lista-temas');
-      if (!lista) return;
-      const sugerido = temaSugeridoHoy();
-      lista.innerHTML = Object.entries(TEMAS).map(([id, t]) => `
-        <button type="button" class="tema-chip" data-tema="${id}" onclick="aplicarTema('${id}')" aria-pressed="false">
-          <span class="tema-emoji">${t.emoji}</span>
-          <span class="tema-nombre">${t.nombre}</span>
-          <span class="tema-fecha">${t.fecha}</span>
-          <span class="tema-colores">
-            <i style="background:${ESCALAS_COLOR[t.verde][5]}"></i><i style="background:${ESCALAS_COLOR[t.naranja][5]}"></i><i style="background:${t.fiesta[0]}"></i>
-          </span>
-          ${id === sugerido ? '<span class="tema-sugerido">Sugerido hoy</span>' : ''}
-        </button>`).join('');
+    /* ---------- Confeti al hacer clic ---------- */
+    function explosionFestiva(x, y) {
+      const capa = document.getElementById('capa-pop');
+      const t = TEMAS[document.documentElement.dataset.tema];
+      if (!capa || !t || !t.deco || capa.childElementCount > 40) return;
+      for (let i = 0; i < 6; i++) {
+        const s = document.createElement('span');
+        s.textContent = t.deco.particulas[i % t.deco.particulas.length];
+        const ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 55;
+        s.style.left = x + 'px'; s.style.top = y + 'px';
+        s.style.fontSize = (14 + Math.random() * 10).toFixed(0) + 'px';
+        s.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+        s.style.setProperty('--dy', (Math.sin(ang) * dist - 30).toFixed(0) + 'px');
+        s.addEventListener('animationend', () => s.remove());
+        capa.appendChild(s);
+      }
     }
 
+    function alternarEfectos(activo) {
+      efectosActivos = !!activo;
+      document.documentElement.dataset.efectos = efectosActivos ? 'on' : 'off';
+      try { localStorage.setItem(STORAGE_EFECTOS_KEY, efectosActivos ? 'on' : 'off'); } catch (e) { /* sin almacenamiento */ }
+      if (!efectosActivos) { const capa = document.getElementById('capa-pop'); if (capa) capa.innerHTML = ''; }
+    }
+
+    /* ---------- Aplicar tema ---------- */
     function aplicarTema(id, guardar = true) {
       if (!TEMAS[id]) id = 'estandar';
       const t = TEMAS[id];
@@ -2677,7 +3469,18 @@
       raiz.style.setProperty('--f1', t.fiesta[0]);
       raiz.style.setProperty('--f2', t.fiesta[1]);
       raiz.style.setProperty('--sombra', tripleta(ESCALAS_COLOR[t.verde][7]));
+      raiz.style.setProperty('--sombrero', t.sombrero ? aURL(svgSombrero(t.sombrero)) : 'none');
+      if (t.cursor) {
+        raiz.style.setProperty('--cursor-normal', valorCursor(t.cursor, false));
+        raiz.style.setProperty('--cursor-pointer', valorCursor(t.cursor, true));
+      } else {
+        raiz.style.removeProperty('--cursor-normal');
+        raiz.style.removeProperty('--cursor-pointer');
+      }
+      raiz.style.setProperty('--esq-izq', t.esquinas ? JSON.stringify(t.esquinas[0]) : 'none');
+      raiz.style.setProperty('--esq-der', t.esquinas ? JSON.stringify(t.esquinas[1]) : 'none');
       raiz.dataset.tema = id;
+      raiz.dataset.efectos = efectosActivos ? 'on' : 'off';
       construirDecoracionFestiva(t);
       document.querySelectorAll('#lista-temas .tema-chip').forEach(b => {
         const activo = b.dataset.tema === id;
@@ -2691,9 +3494,1285 @@
 
     function iniciarTemas() {
       renderizarSelectorTemas();
+      prepararLetrasSombrero();
+      const chk = document.getElementById('chk-efectos');
+      if (chk) chk.checked = efectosActivos;
       let id = 'estandar';
       try { id = localStorage.getItem(STORAGE_TEMA_KEY) || 'estandar'; } catch (e) { /* sin almacenamiento */ }
       aplicarTema(id, false);
+      document.addEventListener('pointerdown', (e) => {
+        if (!efectosActivos || document.documentElement.dataset.tema === 'estandar') return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        explosionFestiva(e.clientX, e.clientY);
+      }, true);
+    }
+
+    /* =====================================================================
+       CANTOS v3: se escribe el COLOR del canto y el sistema pone el CÓDIGO de OptiPlanning
+       ---------------------------------------------------------------------
+       >>> LISTA DE CÓDIGOS: LISTA_CANTOS_TEXTO (una línea por canto, formato "CÓDIGO - DESCRIPCIÓN").
+           También se edita con el botón "Editar lista OptiPlanning" (panel de cantos).
+       >>> Cada etiqueta (CANTO 1, 2, 3…) guarda: el color escrito (colorCanto), el espesor (tipo)
+           y el código resultante (reemplazo). El código se calcula solo: color + espesor.
+       ===================================================================== */
+    const LISTA_CANTOS_TEXTO = `ACACIA *D - ACACIA KOVA DELGADO
+ACACIA *G - ACACIA KOVA GRUESO
+ACACIA AREN *D - ACACIA ARENA MASISA DELGADO
+ACACIA AREN *G - ACACIA ARENA MASISA GRUESO
+ACERO *D - ACERO NOV DELGADO
+ACUARELA *D - ACUARELA DELGADO
+ACUARELA *G - ACUARELA GRUESO
+AGAVE *G - AGAVE PELIKANO GRUESO
+ALASKA *D - ALASKA DELGADO
+ALASKA *G - ALASKA GRUESO
+ALBA LIN *D - ALBA LINEAL DELGADO
+ALBA LIN *G - ALBA LINEAL GRUESO
+ALMENDRA *D - ALMENDRA DELGADO
+ALMENDRA *G - ALMENDRA GRUESO
+ALUMIN TH *D - ALUMINIO TH DELGADO
+ALUMIN TH *G - ALUMINIO TH GRUESO
+ALUMINIO *D - ALUMINIO DELGADO
+ALUMINIO *G - ALUMINIO GRUESO
+AMARETO *D - AMARETO DELGADO
+AMARETO *G - AMARETO GRUESO
+AMARILLO *D - AMARILLO DELGADO
+AMARILLO *G - AMARILLO GRUESO
+AMAZONAS *D - AMAZONAS DELGADO
+AMAZONAS *G - AMAZONAS GRUESO
+ANTALYA *D - ANTALYA DELGADO KOVA
+ANTALYA *G - ANTALYA VESTO GRUESO
+ARCE *D - ARCE DELGADO
+ARCE *G - ARCE GRUESO
+ARENA TECH*G - ARENA TECH GRUESO
+ARTIKO *D - ARTIKO DELGADO
+ARTIKO *G - ARTIKO NAT, GRUESO
+ARUPO PE *D - ARUPO PELIKANO DELGADO
+ARUPO PE *G - ARUPO PELIKANO GRUESO
+ASERR NORD *D - ASERRADO NORDICO DELGADO
+ASERR NORD *G - ASERRADO NORDICO GRUESO
+AWOURA *D - AWOURA DELGADO
+AWOURA *G - AWOURA KOVA GRUESO
+AZUL ACERO *D - AZUL ACERO DELGADO
+AZUL ACERO *G - AZUL ACERO GRUESO
+AZUL CORAL *D - AZUL CORAL DELGADO
+AZUL LAGO *D - AZUL LAGO KOVA DELGADO
+AZUL LAGO *G - AZUL LAGO GRUESO
+AZUL MEDIT *D - AZUL MEDITERRANEO HISPANOS DELGADO
+AZUL MEDIT *G - AZUL MEDITERRANEO HISPANOS GRUESO
+AZUL PACIF *D - AZUL PACIFICO DELGADO
+AZUL POLY*G - AZUL MARINO TECH GRUESO
+AZUL TH *D - AZUL KOVA DELGADO
+AZUL TH *G - AZUL KOVA GRUESO
+BAVARIA *D - BAVARIA HISPANOS DELGADO
+BAVARIA *G - BAVARIA HISPANOS GRUESO
+BEIGE GLOS 1MM - BEIGE GLOSS GRUESO 1 MM
+BELLOTA *D - BELLOTA DELGADO
+BELLOTA *G - BELLOTA GRUESO
+BLAN SUP MT 1M - SUPER MATE BLANCO GRUESO
+BLANC POL*G - BLANCO POLYLAC GRUESO
+BLANCO *D - BLANCO DELGADO
+BLANCO *G - BLANCO KOVA GRUESO
+BLANCO GLOS 1M - BLANCO GLOSS 1MM GRUESO
+BLANCO LINE *G - BLANCO LINEAL GRUESO
+BLANCO NEV *D - BLANCO NEVADO DELGADO
+BLANCO NEV *G - BLANCO NEVADO GRUESO
+BOSCO *D - BOSCO DELGADO
+BOSQUE *D - BOSQUE DELGADO
+BRONZE *D - BRONZE DELGADO
+BRONZE *G - BRONZE GRUESO
+BUBINGA *G - BUBINGA GRUESO
+BURBUJA *D - BURBUJA DELGADO
+BURBUJA *G - BURBUJA GRUESO
+CADBURY *D - CANTO CADBURY DELGADO
+CADBURY *G - CANTO CADBURY GRUESO
+CANELA MAS *D - CANCELA MASIS DELGADO
+CANYON *D - CANYON DELGADO
+CANYON *G - CANYON GRUESO
+CAOBA *D - CAOBA DELGADO
+CAPRI *G - CAPRI GRUESO
+CAPRI NOV *D - CAPRI NOV DELGADO
+CAPRICIO *D - CAPRICIO DELGADO
+CAPRICIO *G - CAPRICIO GRUESO
+CAPUCH GLOS 1M - CAPUCHINO HIGH GLOSS 1 MM
+CAPUCHINO *D - CAPUCHINO DELGADO
+CAPUCHINO *G - CAPUCHINO GRUESO
+CARAMEL *D - CARAMEL DELGADO
+CARAMEL *G - CARAMEL GRUESO
+CARAMELO *D - CARAMELO DELGADO
+CARAMELO G - CARAMELO GRUESO
+CARBON *D - CARBON PELIKANO
+CARVALO *D - CARVALO DELGADO
+CARVALO *G - CARVALO GRUESO
+CASTAÑO *D - CASTAÑO DELGADO
+CASTAÑO *G - CASTAÑO GRUESO
+CASTAÑO BLAN *D - CASTAÑO BLANCO DELGADO
+CASTAÑO BLAN *G - CASTAÑO BLANCO GRUESO
+CASTAÑO LIN *D - CASTAÑO LINEAL DELGADO
+CASTAÑO LIN *G - CASTAÑO LINEAL GRUESO
+CATANIA *D - CATANIA DELGADO
+CATANIA *G - CATANIA GRUESO
+CEDRO NOV *D - CEDRO NOVOPAN DELGADO
+CEDRO NOV *G - CEDRO NOVOPAN GRUESO
+CEDRO TH *D - CEDRO HISPANOS DELGADO
+CEDRO TH *G - CEDRO HISPANOS GRUESO
+CEDRO VES *D - CEDRO VESTO DELGADO
+CEDRO VES *G - CEDRO VESTO GRUESO
+CELE POLY*G - CELESTE TECH GRUESO
+CEMENTO *D - CEMENTO DELGADO
+CEMENTO *G - CEMENTO GRUESO
+CENDRA ESC *D - CENDRA ESC. DELGADO
+CENDRA ESC *G - CENDRA ESCANDINAVO GRUESO
+CENIZA MAT *D - CENIZA MATE NOVOPAN KOVA DELGADO
+CENIZA MAT *G - CENIZA MATE NOVOPAN KOVA GRUESO
+CENIZO *D - CENIZO DELGADO
+CENIZO *G - CENIZO GRUESO
+CEREZO MAS *D - CEREZO MASISA DELGADO
+CEREZO MAS *G - CEREZO MASISA GRUESO
+CEREZO NOV *D - CEREZO NOVOPAN DELGADO
+CEREZO NOV *G - CEREZO NOVOPAN GRUESO
+CEREZO TH *D - CEREZO HISPANOS DELGADO
+CEREZO TH *G - CEREZO HISPANOS GRUESO
+CHAMPAN *D - CHAMPAN DELGADO
+CHIAVENA *D - CHIAVENA NOGAL DELGADO KOVA
+CHIAVENA *G - CHIAVENA NOGAL GRUERO KOVA
+CHOCOLATE *D - CHOCOLATE DELGADO
+CHOCOLATE *G - CHOCOLATE GRUESO
+COIGUE *D - COIGUE DELGADO
+COIGUE *G - COIGUE GRUESO
+COIGUE CHO *D - COIGUE CHOCOLATE DELGADO
+COIGUE CHO *G - COIGUE CHOCOLATE GRUESO
+CONCRE MTR *D - CONCRETO METRO NATUR MASISA DELGADO
+CONCRE MTR *G - CONCRETO METRO NATUR MASISA GRUESO
+CORAL *D - CORAL NOVOPAN DELGADO
+CORAL *G - CORAL NOVOPAN GRUESO
+COÑAC *D - COÑAC DELGADO NOVOPAN
+COÑAC *G - COÑAC GRUESO
+CROMA *D - CROMA KOVA DELGADO
+CROMA *G - CROMA KOVA GRUESO
+CUBOS *D - CUBOS DELGADO
+CUBOS *G - CUBOS GRUESO
+CUMBRE *D - CUMBRE MASISA DELGADO
+CUMBRE *G - CUMBRE MASISA GRUESO
+DELGADO - DELGADO
+DELGADO CLIENTE - DELGADO CANTO CLIENTE
+DELGADO E.RPJ - DELGADO RPJ
+DOLCETTO *D - DOLCETTO DELGADO
+DOLCETTO *G - DOLCETTO GRUESO
+DUNA *D - DUNA NOVOPAN KOVA DELGADO
+DUNA *G - DUNA GRUESO
+DUQUESA *D - DUQUESA DELGADO
+DUQUESA *G - DUQUESA GRUESO
+ENCINA *D - ENCINA DELGADO
+ENIGMA *D - ENIGMA DELGADO
+ENTAB NAT *D - ENTABLADO NATURAL DELGADO
+ENTAB NAT *G - ENTABLADO NATURAL GRUESO
+EOLO KOVA *D - EOLO KOVACANTO DELGADO
+EOLO KOVA *G - EOLO KOVACANTO GRUESO
+ESPRESSO *D - ESPRESSO DELGADO
+ESPRESSO *G - ESPRESSO GRUESO
+FIESTA *D - FIESTA HISPANOS KOVA DELGADO
+FIESTA *G - FIESTA HISPANOS KOVA GRUESO
+FLOR TEXT *D - FLOR TEXTIL DELGADO
+FLOR TEXT *G - FLOR TEXTIL GRUESO
+FLORESTA *D - FLORESTA DELGADO
+FLORESTA *G - FLORESTA GRUESO
+FOGON *D - FOGON KOVA DELGADO
+FOGON *G - FOGON KOVA GRUESO
+FRESNO *D - FRESNO DELGADO
+FRESNO *G - FRESNO GRUESO
+FRESNO EUR *D - FRESNO EUROPEO DELGADO
+FRESNO EUR *G - FRESNO EUROPEO GRUESO
+FRESNO HUM *D - FRESNO HUMO DELGADO
+FRESNO HUM *G - FRESNO HUMO GRUESO
+FUCSIA *D - FUCSIA DELGADO
+FUCSIA *G - FUCSIA GRUESO
+FUME *D - FUME KOVA DELGADO
+FUME *G - FUME KOVA GRUESO
+GRUESO - GRUESO
+GRUESO CLIENTE - GRUESO CANTO CLIENTE
+GRUESO E.RPJ - GRUESO RPJ
+HABANA *D - HABANA DELGADO
+HABANA *G - HABANA GRUESO
+HABANO *D - HABANO NOVOPAN DELGADO
+HABANO *G - HABANO NOVOPAN GRUESO
+HAYA *G - HAYA GRUESO
+HAYA CATE *D - HAYA CATE. DELGADO
+HAYA CATE *G - HAYA CATEDRAL MASISA KOVA GRUESO
+HAYA HIS *D - HAYA HISPANOS DELGADO
+HAYA NAT *D - HAYA NAT. DELGADO
+HAYA NAT *G - HAYA NAT. GRUESO
+HEXAGON *D - HEXAGON DELGADO
+IBIZA *D - IBIZA KOVA DELGADO
+IBIZA *G - IBIZA PELIKANO GRUESO
+ICARO *D - ICARO DELGADO
+ICARO *G - ICARO GRUESO
+ISHPINGO *D - ISHPINGO DELGADO
+ISHPINGO *G - ISHPINGO GRUESO
+JEREZ *D - JEREZ DELGADO
+LABERITNO *G - LABERINTO GRUESO
+LARICE EXPR *D - LARICE EXPRES DELGADO
+LARICINA *D - LARICINA DELGADO
+LARICINA *G - LARICINA GRUESO
+LEGNO *D - LEGNO DELGADO
+LEGNO *G - LEGNO GRUESO
+LILA FLORAL *D - LILA FLORAL KOVA DELGADO
+LILA FLORAL *G - LILA FLORAL KOVA GRUESO
+LILA VESTO *D - LILA KOVA DELGADO
+LILA VESTO *G - LILA GRUESO
+LINO *D - LINO DELGADO
+LINO *G - LINO GRUESO
+LINO SOFT *D - LINO SOFT MASISA DELGADO
+LINO SOFT *G - LONO SOFT MASISA GRUESO
+LINOZA CINZ *D - LINOZA CINZA DELGADO
+LINOZA CINZ *G - LINOZA GRUESO
+MACCHIATO *D - MACCHIATO DELGADO
+MACCHIATO *G - MACCHIATO GRUESO
+MAGENTA *D - MAGENTA DELGADO
+MAGENTA *G - MAGENTA GRUESO
+MAGMA *D - MAGMA DELGADO
+MAGMA *G - MAGMA GRUESO
+MAJUELO *D - MAJUELO DELGADO
+MAJUELO *G - MAJUELO GRUESO
+MALLORCA *G - MALLORCA HISPANOS GRUESO
+MALLORCA TH *D - MALLORCA DELGADO HISPANOS
+MANGO *D - MANGO NOVOPAN DELGADO
+MANGO *G - MANGO NOVOPAN GRUESO
+MANZANO *D - MANZANO DELGADO
+MANZANO *G - MANZANO GRUESO
+MAPLE *D - MAPLE DELGADO
+MAPLE *G - MAPLE GRUESO
+MAPLE GRAV *D - MAPLE GRAVA MASISA DELGADO
+MAPLE GRAV *G - MAPLE GRAVA MASISA GRUESO
+MARBELLA *D - MARBELLA DELGADO HISPANOS
+MARBELLA *G - MARBELLA GRUESO HISPANOS
+MARFIL *D - MARFIL DELGADO
+MARFIL *G - MARFIL GRUESO
+MARGARITA *D - MARGARITA HISPANOS KOVA DELGADO
+MARGARITA *G - MARGATIRA HISPANOS KOVA GRUESO
+MARMOL NEV *D - MARMOL NEVADA DELGADO
+MARMOL NEV *G - MARMOL NEVADA GRUESO
+MARQUINA HIS *D - MARQUINA HISPANOS DELGADO
+MARQUINA HIS *G - MARQUINA HISPANOS GRUESO
+MAÑIO *D - MAÑIO DELGADO
+MENTA *D - MENTA DELGADO
+MENTA *G - MENTA GRUESO
+MIEL *D - MIEL DELGADO
+MIEL *G - MIEL GRUESO
+MIKADO *D - MIKADO DELGADO
+MOKA *D - MOKA DELGADO
+MOKA *G - MOKA GRUESO
+MONACO *D - MONACO DELGADO
+MONACO *G - MONACO GRUESO
+NACAR *D - NACAR NOVOPAN DELGADO
+NACAR *G - NACAR NOVOPAN GRUESO
+NARANJA *D - NARANJA DELGADO
+NARANJA *G - NARANJA KOVA GRUESO
+NEBULA *D - NEBULA DELGADO
+NEBULA *G - NEBULA GRUESO
+NEGRO *D - NEGRO DVP DELGADO
+NEGRO *G - NEGRO DVP GRUESO
+NEGRO GLOS 1MM - NEGRO GLOSS (G) 1MM KOVA
+NEGRO LINE *D - NEGRO LINEAL DELGADO
+NEGRO POL*G - NEGRO POLYLAC GRUESO
+NEGRO TECH*G - NEGRO TECH GRUESO
+NIEBLA *D - NIEBLA DELGADO
+NIEBLA *G - NIEBLA NOVOPAN KOVA GRUESO
+NOCE MILAN *D - NOCE MILANO DELGADO
+NOCE MILAN *G - NOCE MILANO GRUESO
+NOG.VERONA*D - NOGAL VERONA TH DELGADO
+NOG.VERONA*G - NOGAL VERONA TH GRUESO
+NOGAL AFRIC *D - NOGAL AFRICANO KOVA MASISA DELGADO
+NOGAL AFRIC *G - NOGAL AFRICANO KOVA MASISA GRUESO
+NOGAL CENIZA D - NOGAL CENIZA DELGADO
+NOGAL CENIZA G - NOGAL CENIZA GRUESO
+NOGAL TERR *D - NOGAL TERRACOTA DELGADO
+NOGAL TERR *G - NOGAL TERRACOTA GRUESO
+NOIR *D - NOIR DELGADO
+NOIR *G - NOIR GRUESO
+NOUGAT * G - NOUGAT VESTO GRUESO
+NOUGAT *D - NOUGAT DELGADO KOVA
+OCEANO *G - OCEANO GRUESO
+OCEANO NOV *D - OCEANO NOVOPAN DELGADO
+OLIVO MAT *D - OLIVO MATTE DELAGO
+OLIVO MAT *G - OLIVO MATTE KOVA GRUESO
+OLMO ALPI *D - OLMO ALPINO MASISA DELGADO
+OLMO ALPI *G - OLMO ALPINO MASISA GRUESO
+OLMO GRIS *D - OLMO GRIS DELGADO
+OLMO GRIS *G - OLMO GRIS GRUESO
+OLMO MATE *D - OLMO MATE DELGADO
+OLMO MATE *G - OLMO MATE GRUESO
+OLMO PARDO *D - OLMO PARDO DELGADO
+OLMO PARDO *G - OLMO PARDO GRUESO
+ONIX *D - ONIX DELGADO
+ONIX *G - ONIX NOVOPAN KOVA
+ORIGEN ANDI *D - ORIGEN ANDINO DELGADO
+ORIGEN ANDI *G - ORIGEN ANDINO GRUESO
+OTOÑAL *D - OTOÑAL HISPANOS KOVA DELGADO
+OTOÑAL *G - OTOÑAL HISPANOS KOVA GRUESO
+OTOÑO *D - OTOÑO MADERBA DELGADO
+OTOÑO *G - OTOÑO MADERBA GRUESO
+PANDORA *D - PADORA DELGADO
+PANDORA *G - PANDORA GRUESO
+PANELA PE *D - PANELA PELIKANO DELGADO
+PANELA PE *G - PANELA PELIKANO GRUESO
+PERAL *D - PERAL DELGADO
+PERAL *G - PERAL GRUESO
+PERILLO *D - PERILLO DELGADO
+PERILLO *G - PERILLO GRUESO
+PIETRA FUCS *D - PIETRA FUCSIA KOVA DELGADO
+PIETRA FUCS *G - PIETRA FUCSIA KOVA GRUESO
+PIETRA HIS *D - PIETRA CASPIO HISPANOS DELGADO
+PIETRA HIS *G - PIETRA CASPIO HISPANOS GRUESO
+PINO *D - PINO DELGADO
+PINO *G - PINO GRUESO
+PLOMO *D - PLOMO DELGADO
+PLOMO *G - PLOMO GRUESO
+POLAR *D - POLAR HISPANOS KOVA DELGADO
+POLAR *G - POLAR HISPANOS KOVA GRUESO
+RAULI *D - RAULI DELGADO
+RAULI *G - RAULI GRUESO
+ROB RUST *D - ROBLE RUSTICO KOV DELGADO
+ROB RUST *G - ROBLE RUSTICO KOVA GRUESO
+ROBL AHUMAD *G - ROBLE AHUMADO CAMPLAS
+ROBL CANELA *D - ROBLE CANELA DELGADO
+ROBL CANELA *G - ROBLE CANELA GRUESO
+ROBLE AMER *D - ROBLE AMERICANO DELGADO
+ROBLE AMER *G - ROBLE AMERICANO KOVA GRUESO
+ROBLE ANTR *D - ROBLE ANTRACITA DELGADO
+ROBLE ANTR *G - ROBLE ANTRACITA GRUESO
+ROBLE BURA *D - ROBLE BURALO KOVA DELGADO
+ROBLE BURA *G - ROBLE BURALO KOVA GRUESO
+ROBLE CAFE *D - ROBLE CAFE DELGADO
+ROBLE CAFE *G - ROBLE CAFE GRUESO
+ROBLE CAVA *D - ROBLE CAVA VESTO KOVA DELGADO
+ROBLE CAVA *G - ROBLE CAVA GRUESO
+ROBLE GRIS *G - ROBLE GRIS GRUESO
+ROBLE GRIS*D - ROBLE GRIS DELGADO
+ROBLE MACA *D - ROBLE MACADAMIA DELGADO
+ROBLE MACA *G - ROBLE MACADAMIA GRUESO
+ROBLE MILA *D - ROBLE MILANO DELGADO
+ROBLE MILA *G - ROBLE MILANO GRUESO
+ROBLE MORO *D - ROBLE MORO DELGADO
+ROBLE PRO *D - ROBLE PROVENZAL VESTO DELGADO
+ROBLE PRO *G - ROBLE PROVENZAL VESTO GRUESO
+ROBLE SANTA *D - ROBLE SANTANA DELGADO
+ROBLE SANTA *G - ROBLE SANTANA GRUESO
+ROJ VIN GLO 1M - ROJO VINO GLOS
+ROJO CLAV *D - ROJO CLAVEL DELGADO
+ROJO CLAV *G - ROJO CLAVEL GRUESO
+ROJO POL*G - ROJO VINO POLYLAC GRUESO
+ROJO SUPER *D - ROJO SUPERPAN DELGADO
+ROJO SUPER *G - ROJO SUPERPAN GRUESO
+ROSADO *D - ROSADO DELGADO
+ROSADO *G - ROSADO GRUESO
+ROSADO BB *G - ROSADO BEBE HISPANOS GRUESO
+ROSADO BEB *D - ROSADO BEBE DELGADO
+ROVERE KEND *D - ROVERE KENDAL KOVA DELGADO
+ROVERE KEND *G - ROVERE KENDAL KOVA GRUESO
+ROVERE MAT *D - REVERE DELGADO
+ROVERE MAT *G - ROVERE GRUESO
+SAHARA *D - SAHARA DELGADO
+SAHARA *G - SAHARA GRUESO
+SANGRIA *D - SANGRIA NOVOPAN KOVA DELGADO
+SANGRIA *G - SANGRIA NOVOPAN KOVA GRUESO
+SAPELI *D - SAPELI DELGADO
+SAPELI *G - SAPELI GRUESO
+SEDA GIOR *D - SEDA GIORNO VESTO DELGADO
+SEDA GIOR *G - SEDA GIORNO VESTO GRUESO
+SEDA NOT *D - SEDA NOTE DELGADO
+SEDA NOT *G - SEDA NOTE GRUESO
+SELVA *D - SELVA DELGADO
+SELVA *G - SELVA GRUESO
+SIBERIA *D - SIBERIA TABLEROS HISPANOS DELGADO
+SIBERIA *G - SIBERIA TABLEROS HISPANOS GRUESO
+SIENA *D - SIENA NATURAL DELGADO
+SIENA *G - SIENA KOVA GRUESO
+SIERRA *D - SIERRA MASISA DELGADO
+SIERRA *G - SIERRA MASISA GRUESO
+SOMBRA *D - SOMBRA DELGADO
+SOMBRA *G - SOMBRA GRUESO
+SONOMA *D - SONOMA DELGADO
+SONOMA *G - SONOMA GRUESO
+TAMARINDO *D - TAMARINDO DELGADO
+TAUPE *D - TAUPE DELGADO
+TAUPE *G - TAUPE GRUESO
+TAUPE HIS *D - TAUPE HISPANOS DELGADO
+TECA ITALIA *D - TECA ITALIA DELGADO
+TECA ITALIA *G - TECA ITALIA GRUESO
+TEKA ARTICO *D - TEKA ARTICO DELGADO
+TEKA ARTIKO *G - TEKA ARTIKO KOVA VESTO GRUESO
+TEKA LIMO *D - TEKA LIMO KOVA DELGADO
+TEKA LIMO *G - TEKA LIMO KOVA GRUESO
+TELLURIAN *D - TELLURIAN KOVA DELGADO
+TELLURIAN *G - TELLURIAN KOVA GRUESO
+TERRAC HIS *D - TERRACOTA HISPANOS DELGADO
+TERRAC HIS *G - TERRACOTA HISPANOS GRUESO
+TEXAS *D - TEXAS HIS DELGADO
+TEXAS *G - TEXAS HIS GRUESO
+TEXTIL CELT *D - TEXTIL CELTA KOVA DELGADO
+TEXTIL CELT *G - TEXTIL CELTA KOVA GRUESO
+TEXTIL LUSO *D - TEXTIL LUSO DELGADO
+TEXTIL LUSO *G - TEXTIL LUSO GRUESO
+TEXTIL NORD *D - TEXTIL NORDICO KOVA DELGADO
+TEXTIL NORD *G - TEXTIL NORDICO KOVA GRUESO
+TOFFE VES *D - TOFFEE VESTO DELGADO
+TOFFE VES *G - TOFFEE VESTO GRUESO
+TOSCANA *D - TOSCANA DELGADO
+TOSCANA *G - TOSCANA GRUESO
+TWEED *D - TWEED MASISA DELGADO
+TWEED *G - TWEED MASISA GRUESO
+VALLE *D - VALLE NM MASISA DELGADO
+VALLE *G - VALLE GRUESO
+VER LIMO TH *D - VERDE LIMON HISPANO DELGADO
+VER LIMO TH *G - VERDE LIMON HISPANO GRUESO
+VERD JADE *D - VERDE JADE VESTO DELGADO
+VERD JADE *G - VERDE JADE VESTO GRUESO
+VERDE CORAL *G - VERDE CORAL GRUESO
+VERDE GLAC *D - VERDE GLACIAR KOVA DELGADO
+VERDE LIMA *D - VERDE LIMA HISPANOS DELGADO
+VERDE LIMA G - VERDE LIMA HISPANOS GRUESO
+VERDE LIMON *D - VERDE LIMON DELGADO
+VERDE LIMON *G - VERDE LIMON GRUESO
+VERDE POL*G - VERDE AGUA POLYLAC GRUESO
+VERDE SENDA *D - VERDE SENDA HISPANOS DELGADO
+VICENZA H *D - VICENZA OAK HISPANOS DELGADO
+VICENZA H *G - VICENZA OAK HISPANOS GRUESO
+VIGUERA *D - VIGUERA DELGADO
+VIGUERA *G - VIGUERA GRUESO
+VIOLETA *D - VIOLETA T.H DELGADO
+VIOLETA *G - VIOLETA TH GRUESO
+VULCANO *D - VULCANO DELGADO
+VULCANO *G - VULCANO GRUESO
+WENGUE *D - WENGUE DELGADO
+WENGUE *G - WENGUE GRUESO
+WENGUE VES *D - WENGUE VESTO DELGADO
+WHISKY OAK *D - WHISKY OAK DELGADO
+WHISKY OAK *G - WHISKY OAK GRUESO
+WHITE CHIC *D - WHITE CHIC NOVOPAN KOVA DELGADO
+WHITE CHIC *G - WHITE CHIC NOVOPAN KOVA GRUESO
+X GALAXY *D - GALAXY DELGADO
+X GALAXY *G - GALAXY GRUESO
+X GARDEN H *D - GARDEN OAK HISPANOS DELGADO
+X GARDEN H *G - GARDEN OAK HISPANOS GRUESO
+X GRES *D - GRES DELGADO
+X GRES *G - GRES GRUESO
+XDAMASCO *D - DAMASCO TH DELGADO
+XDAMASCO *G - DAMASCO GRUESO TH
+XDELF AREN *D - DELFIN ARENA HISPANOS DELGADO
+XDELF AREN *G - DELFIN ARENA HISPANOS GRUESO
+XGALES *D - GALES NOVOPAN DELGADO
+XGALES *G - GALES NOVOPAN GRUESO
+XGLACIAL *D - KOVACANTO GLACIAL DELGADO
+XGLACIAL *G - KOVACANTO GLACIAL GRUESO
+XGRAY *D - KOVANTO PRUEBA
+XGRIS *D - XGRIS DELGADO
+XGRIS *G - XGRIS GRUESO
+XGRIS CLAR *D - GRIS CLARO DELGADO
+XGRIS CLAR *G - GRIS CLARO GRUESO
+XGRIS GLOS *G - HIGH GLOSS GRIS GRUESO
+XGRIS GRAF *D - GRIS GRAFITO DELGADO
+XGRIS GRAF *G - GRIS GRAFITO GRUESO
+XGRIS HUM *D - GRIS HUMO VESTO DELGADO
+XGRIS HUM *G - GRIS HUMO VESTO GRUESO
+XGRIS SUAV *D - GRIS SUAVE DELGADO
+XGRIS SUAV *G - GRIS SUAVE GRUESO`;
+
+    function tipoDeCodigoCanto(codigo, desc) {
+      const c = String(codigo).trim().toUpperCase();
+      if (/^DELGADO\b/.test(c)) return 'DELGADO';
+      if (/^GRUESO\b/.test(c)) return 'GRUESO';
+      if (/(\*\s*D|\sD)$/.test(c)) return 'DELGADO';
+      if (/(\*\s*G|\sG)$/.test(c)) return 'GRUESO';
+      if (/\s1\s?MM?$/.test(c)) return 'GRUESO';              // GLOSS de 1 mm
+      const d = String(desc || '').toUpperCase();
+      if (/GRUES|GRUERO/.test(d)) return 'GRUESO';
+      if (/DELGAD|DELAGO/.test(d)) return 'DELGADO';
+      return 'GRUESO';
+    }
+
+    // "ACACIA AREN *D" y "ACACIA AREN *G" comparten el color "ACACIA AREN".
+    function colorDeCodigoCanto(codigo) {
+      const c = String(codigo).trim().toUpperCase();
+      const g = c.match(/^(DELGADO|GRUESO)\b\s*(.*)$/);
+      if (g) return '(' + (g[2].trim() || 'GENÉRICO') + ')';
+      return c.replace(/\s*\*\s*[DG]$/, '').replace(/\s+[DG]$/, '').replace(/\s+1\s?MM?$/, '').trim() || c;
+    }
+
+    const limpiarDescripcionCanto = (d) => String(d || '').replace(/\b(DELGADO|DELAGO|GRUESO|GRUERO)\b/g, '').replace(/\s+/g, ' ').trim();
+
+    function parsearListaCantos(texto) {
+      const vistos = new Set(), lista = [];
+      String(texto).split(/\r?\n/).forEach(linea => {
+        const l = linea.trim();
+        if (!l) return;
+        const i = l.indexOf(' - ');
+        const nombre = (i >= 0 ? l.slice(0, i) : l).trim();
+        const descripcion = i >= 0 ? l.slice(i + 3).trim() : '';
+        if (!nombre || vistos.has(nombre)) return;
+        vistos.add(nombre);
+        lista.push({ nombre, descripcion, tipo: tipoDeCodigoCanto(nombre, descripcion), color: colorDeCodigoCanto(nombre) });
+      });
+      return lista;
+    }
+
+    const CANTOS_OPTIPLANNING_DEFECTO = parsearListaCantos(LISTA_CANTOS_TEXTO);
+    const ETIQUETAS_CANTO_DEFECTO = [
+      { id: 'CANTO 1', colorCanto: '', reemplazo: '', tipo: 'DELGADO', color: PALETA_COLORES_CANTO[0] },
+      { id: 'CANTO 2', colorCanto: '', reemplazo: '', tipo: 'DELGADO', color: PALETA_COLORES_CANTO[1] },
+      { id: 'CANTO 3', colorCanto: '', reemplazo: '', tipo: 'DELGADO', color: PALETA_COLORES_CANTO[2] }
+    ];
+
+    function cargarConfigCantos() {
+      const defecto = () => ({
+        version: 2, etiquetado: true,
+        lista: CANTOS_OPTIPLANNING_DEFECTO.map(c => ({ ...c })),
+        etiquetas: ETIQUETAS_CANTO_DEFECTO.map(e => ({ ...e }))
+      });
+      try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_CANTOS_KEY));
+        if (!d || !Array.isArray(d.lista) || !Array.isArray(d.etiquetas) || d.etiquetas.length === 0 || d.etiquetas.length > MAX_ETIQUETAS_CANTO) return defecto();
+        const listaOk = d.lista.length > 0 && d.lista.every(c => c && typeof c.nombre === 'string' && c.nombre.trim() && esTipoCanto(c.tipo));
+        const etqOk = d.etiquetas.every(e => e && /^CANTO \d+$/.test(e.id) && typeof e.reemplazo === 'string' && esTipoCanto(e.tipo));
+        if (!listaOk || !etqOk) return defecto();
+        let lista;
+        if (d.version === 2) {
+          lista = d.lista.map(c => ({ nombre: c.nombre, descripcion: c.descripcion || '', tipo: c.tipo, color: c.color || colorDeCodigoCanto(c.nombre) }));
+        } else {
+          // Versión anterior (lista corta): se pasa a la lista completa y se conservan los cantos personalizados.
+          lista = CANTOS_OPTIPLANNING_DEFECTO.map(c => ({ ...c }));
+          d.lista.forEach(c => { if (!lista.some(x => x.nombre === c.nombre)) lista.push({ nombre: c.nombre, descripcion: '', tipo: c.tipo, color: colorDeCodigoCanto(c.nombre) }); });
+        }
+        const etiquetas = d.etiquetas.map(e => {
+          const ent = e.reemplazo ? lista.find(c => c.nombre === e.reemplazo) : null;
+          return {
+            id: e.id, reemplazo: e.reemplazo, tipo: ent ? ent.tipo : e.tipo,
+            colorCanto: (typeof e.colorCanto === 'string' && e.colorCanto) ? e.colorCanto : (ent ? ent.color : ''),
+            color: /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? e.color : PALETA_COLORES_CANTO[(parseInt(e.id.split(' ')[1], 10) - 1) % PALETA_COLORES_CANTO.length]
+          };
+        });
+        return { version: 2, etiquetado: d.etiquetado !== false, lista, etiquetas };
+      } catch (err) { return defecto(); }
+    }
+    let configCantos = cargarConfigCantos();
+
+    /* ---------- Búsqueda de colores ---------- */
+    const normBusqueda = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+    let indiceColoresCache = null;
+    let datalistColoresLista = false;
+    const mensajesEtiqueta = {};
+
+    function invalidarIndiceCantos() { indiceColoresCache = null; datalistColoresLista = false; }
+
+    function indiceColores() {
+      if (indiceColoresCache) return indiceColoresCache;
+      const mapa = new Map();
+      configCantos.lista.forEach(c => {
+        const key = c.color || c.nombre;
+        const m = mapa.get(key) || { key, norm: normBusqueda(key), variantes: {}, descs: new Set() };
+        if (!m.variantes[c.tipo]) m.variantes[c.tipo] = c;
+        const d = limpiarDescripcionCanto(c.descripcion);
+        if (d) m.descs.add(d);
+        mapa.set(key, m);
+      });
+      mapa.forEach(m => { m.descLabel = Array.from(m.descs).join(' / '); m.descNorm = normBusqueda(m.descLabel); });
+      indiceColoresCache = mapa;
+      return mapa;
+    }
+
+    function buscarColorCanto(texto) {
+      const t = normBusqueda(texto);
+      if (!t) return { estado: 'vacio' };
+      const porCodigo = configCantos.lista.find(c => normBusqueda(c.nombre) === t);
+      if (porCodigo) return { estado: 'ok', key: porCodigo.color || porCodigo.nombre, tipo: porCodigo.tipo };
+      const todos = Array.from(indiceColores().values());
+      const exacto = todos.find(m => m.norm === t);
+      if (exacto) return { estado: 'ok', key: exacto.key };
+      const empiezan = todos.filter(m => m.norm.startsWith(t));
+      if (empiezan.length === 1) return { estado: 'ok', key: empiezan[0].key };
+      if (empiezan.length > 1) return { estado: 'ambiguo', opciones: empiezan.map(m => m.key) };
+      const contienen = todos.filter(m => m.norm.includes(t) || m.descNorm.includes(t));
+      if (contienen.length === 1) return { estado: 'ok', key: contienen[0].key };
+      if (contienen.length > 1) return { estado: 'ambiguo', opciones: contienen.map(m => m.key) };
+      return { estado: 'nada' };
+    }
+
+    function variantesDisponibles(key) {
+      const m = indiceColores().get(key);
+      return m ? Object.keys(m.variantes) : [];
+    }
+    function codigoParaColor(key, tipo) {
+      const m = indiceColores().get(key);
+      if (!m) return null;
+      return m.variantes[tipo] || m.variantes[tipo === 'DELGADO' ? 'GRUESO' : 'DELGADO'] || null;
+    }
+
+    // Color + espesor → código de OptiPlanning de cada etiqueta.
+    function recalcularReemplazosEtiquetas() {
+      configCantos.etiquetas.forEach(e => {
+        if (!e.colorCanto) return;
+        const v = codigoParaColor(e.colorCanto, e.tipo);
+        if (v) { e.reemplazo = v.nombre; e.tipo = v.tipo; }
+        else e.colorCanto = '';   // el color ya no está en la lista: se conserva el último código para no perder la exportación
+      });
+    }
+
+
+    /* ---------- Cambios de configuración ---------- */
+    function aplicarCambioConfigCantos() {
+      invalidarIndiceCantos();
+      recalcularReemplazosEtiquetas();
+      sincronizarTiposEtiquetas();
+      guardarConfigCantos();
+      refrescarOpcionesCantos();
+      renderizarPanelCantos();
+      if (typeof programarGuardadoLibro === 'function') programarGuardadoLibro();
+    }
+
+    function asignarColorCantoEtiqueta(id, texto) {
+      const e = buscarEtiqueta(id);
+      if (!e) return;
+      const r = buscarColorCanto(texto);
+      if (r.estado === 'vacio') { e.colorCanto = ''; e.reemplazo = ''; delete mensajesEtiqueta[id]; }
+      else if (r.estado === 'ok') { e.colorCanto = r.key; if (r.tipo) e.tipo = r.tipo; delete mensajesEtiqueta[id]; }
+      else if (r.estado === 'ambiguo') {
+        mensajesEtiqueta[id] = `Hay varios colores con "${String(texto).trim()}": ${r.opciones.slice(0, 6).join(', ')}${r.opciones.length > 6 ? '…' : ''}. Escribe un poco más.`;
+      } else mensajesEtiqueta[id] = `No encontré el color "${String(texto).trim()}" en la lista.`;
+      aplicarCambioConfigCantos();
+    }
+
+    // Se mantiene para datos anteriores: asigna un código exacto de la lista.
+    function asignarReemplazoEtiqueta(id, nombre) {
+      const e = buscarEtiqueta(id);
+      if (!e) return;
+      const ent = nombre ? buscarCantoLista(nombre) : null;
+      e.reemplazo = nombre;
+      e.colorCanto = ent ? ent.color : '';
+      if (ent) e.tipo = ent.tipo;
+      delete mensajesEtiqueta[id];
+      aplicarCambioConfigCantos();
+    }
+
+    function quitarReemplazoEtiqueta(id) {
+      const e = buscarEtiqueta(id);
+      if (!e) return;
+      e.colorCanto = '';
+      e.reemplazo = '';
+      delete mensajesEtiqueta[id];
+      aplicarCambioConfigCantos();
+    }
+
+    function fijarTipoEtiqueta(id, tipo) {
+      const e = buscarEtiqueta(id);
+      if (!e || !esTipoCanto(tipo)) return;
+      if (e.colorCanto) { if (!variantesDisponibles(e.colorCanto).includes(tipo)) return; }
+      else if (e.reemplazo) return;
+      e.tipo = tipo;
+      aplicarCambioConfigCantos();
+    }
+
+    function describirCanto(valor) {
+      if (!valor) return '';
+      const r = resolverCanto(valor);
+      const ent = r.exporta ? buscarCantoLista(r.exporta) : null;
+      const desc = ent && ent.descripcion ? ` · ${ent.descripcion}` : '';
+      if (r.etiqueta) return r.sinReemplazo
+        ? `${valor}: sin color asignado (se exporta como "${valor}" y cuenta como ${r.tipo})`
+        : `${valor} → ${r.exporta} (${r.tipo})${desc}`;
+      return `${valor} (${r.tipo})${desc}`;
+    }
+
+    // Las celdas solo ofrecen DELGADO, GRUESO y las etiquetas (si el etiquetado está activo): los códigos se asignan en el panel.
+    function opcionesCantoHTML() {
+      const base = `
+          <option value="" selected></option>
+          <option value="DELGADO" class="text-emerald-700 font-semibold">DELGADO</option>
+          <option value="GRUESO" class="text-orange-600 font-semibold">GRUESO</option>`;
+      if (!configCantos.etiquetado) return base;
+      const etiquetas = configCantos.etiquetas.map((e, i) =>
+        `<option value="${escHTML(e.id)}" style="background:${e.color};color:${colorContraste(e.color)}" title="${escHTML(describirCanto(e.id))}">${escHTML(textoOpcionEtiqueta(e, i))}</option>`).join('');
+      return `${base}
+          <optgroup label="Etiquetas">${etiquetas}</optgroup>`;
+    }
+
+    /* ---------- Panel de etiquetas ---------- */
+    function renderizarPanelCantos() {
+      const cont = document.getElementById('lista-etiquetas-canto');
+      if (!cont) return;
+      const chk = document.getElementById('chk-etiquetado');
+      if (chk) chk.checked = !!configCantos.etiquetado;
+      const btnMas = document.getElementById('btn-mas-etiqueta');
+      const btnLista = document.getElementById('btn-editar-lista');
+      [btnMas, btnLista].forEach(b => { if (b) b.classList.toggle('opacity-40', !configCantos.etiquetado); });
+      if (btnLista) btnLista.disabled = !configCantos.etiquetado;
+
+      if (!configCantos.etiquetado) {
+        const n = contarCeldasEtiquetadas();
+        cont.innerHTML = `
+          <div class="col-span-full flex flex-wrap items-center gap-2 text-[12px] text-slate-600 bg-white/70 border border-dashed border-emerald-300 rounded-lg px-3 py-2">
+            <i class="fa-solid fa-toggle-off text-emerald-600"></i>
+            <span><b>Etiquetado desactivado.</b> Las celdas de canto solo ofrecen <b class="text-emerald-700">DELGADO</b> y <b class="text-orange-600">GRUESO</b>.</span>
+            ${n > 0 ? `<span class="text-amber-700 font-semibold">${n} celda(s) todavía usan etiquetas o nombres (se siguen exportando bien).</span>
+            <button type="button" class="etq-mini" onclick="pasarTodoAGenerico()">Pasarlas a DELGADO / GRUESO</button>` : ''}
+          </div>`;
+        if (btnMas) btnMas.disabled = true;
+        return;
+      }
+
+      cont.innerHTML = configCantos.etiquetas.map((e, i) => {
+        const ent = e.reemplazo ? buscarCantoLista(e.reemplazo) : null;
+        const tipo = ent ? ent.tipo : e.tipo;
+        const disp = e.colorCanto ? variantesDisponibles(e.colorCanto) : ['DELGADO', 'GRUESO'];
+        const bloqueaTipo = !e.colorCanto && !!e.reemplazo;
+        const botonTipo = (t, clase) => {
+          const off = bloqueaTipo || !disp.includes(t);
+          return `<button type="button" ${off ? 'disabled' : ''} class="${e.tipo === t ? 'on ' + clase : ''}${off && e.tipo !== t ? ' no' : ''}" title="${off && e.tipo !== t ? 'Este color no existe en ' + t : ''}" onclick="fijarTipoEtiqueta('${e.id}', '${t}')">${t}</button>`;
+        };
+        let resultado;
+        if (mensajesEtiqueta[e.id]) resultado = `<span class="etq-msg"><i class="fa-solid fa-circle-exclamation mr-1"></i>${escHTML(mensajesEtiqueta[e.id])}</span>`;
+        else if (e.reemplazo) resultado = `<span class="etq-codigo"><i class="fa-solid fa-arrow-right"></i> <b>${escHTML(e.reemplazo)}</b></span><span class="etq-desc">${escHTML(ent && ent.descripcion ? ent.descripcion : (e.colorCanto ? '' : 'código manual'))}</span>`;
+        else resultado = `<span class="etq-ayuda">Elige un color</span>`;
+        const esUltima = i === configCantos.etiquetas.length - 1 && configCantos.etiquetas.length > 1;
+        return `
+          <div class="etq-card" data-etq="${e.id}">
+            <div class="etq-fila">
+              <span class="etq-id" style="background:${e.color};color:${colorContraste(e.color)}">${conSombrero(e.id)}</span>
+              <input type="text" class="etq-color-canto" value="${escHTML(e.colorCanto)}" placeholder="Buscar color…" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list"
+                     onfocus="abrirBuscadorCantos('${e.id}', this)" onclick="if(!buscadorCantos.abierto||buscadorCantos.input!==this){abrirBuscadorCantos('${e.id}', this);}"
+                     oninput="entradaBuscadorCantos('${e.id}', this)" onkeydown="teclaBuscadorCantos(event, this)" onblur="alSalirBuscadorCantos(this)"
+                     title="Haz clic y escribe el color (ej. blanco g). Enter elige y pasa a la siguiente etiqueta.">
+              <input type="color" class="etq-color" value="${e.color}" oninput="cambiarColorEtiqueta('${e.id}', this.value)" title="Color con el que se pinta ${e.id} en las celdas de la tabla">
+              <button type="button" class="etq-btn" title="Quitar el color de ${e.id}" onclick="quitarReemplazoEtiqueta('${e.id}')"><i class="fa-solid fa-eraser"></i></button>
+            </div>
+            <div class="etq-fila etq-resultado">${resultado}</div>
+            <div class="etq-fila etq-fila-2">
+              <span class="etq-tipo-grupo" title="Espesor del canto">${botonTipo('DELGADO', 'D')}${botonTipo('GRUESO', 'G')}</span>
+              <span class="etq-uso" data-uso-etq="${e.id}"></span>
+              <span class="etq-acciones">
+                <button type="button" class="etq-mini" title="Pasar todas las celdas de ${e.id} a DELGADO (todas las hojas)" onclick="convertirEtiquetaAGenerico('${e.id}', 'DELGADO')">→ D</button>
+                <button type="button" class="etq-mini" title="Pasar todas las celdas de ${e.id} a GRUESO (todas las hojas)" onclick="convertirEtiquetaAGenerico('${e.id}', 'GRUESO')">→ G</button>
+                ${esUltima ? `<button type="button" class="etq-mini etq-mini-x" title="Eliminar la etiqueta ${e.id} (solo si no se usa)" onclick="eliminarEtiquetaCanto('${e.id}')"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+              </span>
+            </div>
+          </div>`;
+      }).join('');
+      if (btnMas) btnMas.disabled = configCantos.etiquetas.length >= MAX_ETIQUETAS_CANTO;
+      actualizarUsosEtiquetas();
+    }
+
+    /* ---------- Editor de la lista de OptiPlanning ---------- */
+    function filaEditorCantoHTML(nombre = '', tipo = 'DELGADO', descripcion = '') {
+      return `
+        <div class="flex items-center gap-2 ed-fila">
+          <input type="text" class="ed-nombre w-44 shrink-0 border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-semibold uppercase outline-none focus:ring-2 focus:ring-emerald-400" value="${escHTML(nombre)}" placeholder="CÓDIGO OPTIPLANNING" maxlength="40">
+          <input type="text" class="ed-desc flex-1 min-w-0 border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm outline-none focus:ring-2 focus:ring-emerald-400" value="${escHTML(descripcion)}" placeholder="Descripción" maxlength="80">
+          <select class="ed-tipo border border-slate-300 rounded-lg px-2 py-1.5 text-sm font-semibold">
+            <option value="DELGADO" ${tipo === 'DELGADO' ? 'selected' : ''}>DELGADO</option>
+            <option value="GRUESO" ${tipo === 'GRUESO' ? 'selected' : ''}>GRUESO</option>
+          </select>
+          <button type="button" class="w-8 h-8 shrink-0 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600" title="Quitar de la lista" onclick="this.closest('.ed-fila').remove(); actualizarContadorEditorCantos()"><i class="fa-solid fa-xmark"></i></button>
+        </div>`;
+    }
+    function llenarEditorCantos(lista) {
+      document.getElementById('editor-cantos-filas').innerHTML = lista.map(c => filaEditorCantoHTML(c.nombre, c.tipo, c.descripcion || '')).join('');
+      document.getElementById('editor-cantos-error').classList.add('hidden');
+      const b = document.getElementById('editor-cantos-buscar');
+      if (b) b.value = '';
+      actualizarContadorEditorCantos();
+    }
+    function filtrarEditorCantos(texto) {
+      const t = normBusqueda(texto);
+      document.querySelectorAll('#editor-cantos-filas .ed-fila').forEach(f => {
+        const hay = !t || normBusqueda(f.querySelector('.ed-nombre').value + ' ' + f.querySelector('.ed-desc').value).includes(t);
+        f.classList.toggle('hidden', !hay);
+      });
+      actualizarContadorEditorCantos();
+    }
+    function actualizarContadorEditorCantos() {
+      const el = document.getElementById('editor-cantos-contador');
+      if (!el) return;
+      const total = document.querySelectorAll('#editor-cantos-filas .ed-fila').length;
+      const vis = document.querySelectorAll('#editor-cantos-filas .ed-fila:not(.hidden)').length;
+      el.textContent = vis === total ? `${total} cantos` : `${vis} de ${total} cantos`;
+    }
+    function guardarEditorCantos() {
+      const vistos = new Set(), nueva = [];
+      document.querySelectorAll('#editor-cantos-filas .ed-fila').forEach(f => {
+        const nombre = f.querySelector('.ed-nombre').value.trim().toUpperCase();
+        const descripcion = f.querySelector('.ed-desc').value.trim();
+        const tipo = f.querySelector('.ed-tipo').value;
+        if (nombre && !vistos.has(nombre)) { vistos.add(nombre); nueva.push({ nombre, descripcion, tipo, color: colorDeCodigoCanto(nombre) }); }
+      });
+      if (nueva.length === 0) {
+        const err = document.getElementById('editor-cantos-error');
+        err.textContent = 'La lista no puede quedar vacía.';
+        err.classList.remove('hidden');
+        return;
+      }
+      configCantos.lista = nueva;
+      cerrarModalCantos();
+      aplicarCambioConfigCantos();
+    }
+
+    function descripcionCantoHTML(codigo) {
+      const ent = buscarCantoLista(codigo);
+      return ent && ent.descripcion ? `<small class="cs-desc">${escHTML(ent.descripcion)}</small>` : '';
+    }
+
+    /* =====================================================================
+       MODO REVISIÓN DE MEDIDAS (solo lectura, independiente en cada hoja)
+       ---------------------------------------------------------------------
+       >>> Muestra solo: cantidad, largo, ancho, veta, cantos y descripción.
+       >>> Un clic en una fila la marca completa (otro clic la desmarca). No se puede editar nada.
+       >>> El tamaño se puede agrandar de 100% a 400% (REV_ESCALA_MAX).
+       ===================================================================== */
+    const REV_ESCALA_MIN = 1, REV_ESCALA_MAX = 3, REV_ESCALA_DEFECTO = 1.6;
+    let revision = { activo: false, escala: REV_ESCALA_DEFECTO };
+
+    function filaVaciaParaRevision(tr) {
+      const v = (n) => (tr.querySelector(`td:nth-child(${n}) input`)?.value || '').trim();
+      return v(2) === '' && v(3) === '' && v(4) === '';
+    }
+
+    // Fila activa en revisión: solo una a la vez; al enfocar otra, la anterior pierde el resaltado.
+    function enfocarFilaRevision(tr, desplazar = true) {
+      document.querySelectorAll('#tabla-body tr.fila-foco').forEach(r => r.classList.remove('fila-foco'));
+      if (tr && tr.isConnected) {
+        tr.classList.add('fila-foco');
+        if (desplazar) tr.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    }
+
+    function moverFocoRevision(tecla) {
+      const filas = Array.from(document.querySelectorAll('#tabla-body tr')).filter(tr => !filaVaciaParaRevision(tr));
+      if (!filas.length) return;
+      const actual = filas.findIndex(tr => tr.classList.contains('fila-foco'));
+      let i;
+      if (tecla === 'Home') i = 0;
+      else if (tecla === 'End') i = filas.length - 1;
+      else if (actual === -1) i = tecla === 'ArrowUp' ? filas.length - 1 : 0;
+      else i = Math.min(filas.length - 1, Math.max(0, actual + (tecla === 'ArrowDown' ? 1 : -1)));
+      enfocarFilaRevision(filas[i]);
+    }
+
+    function aplicarModoRevision() {
+      const cont = document.getElementById('contenedor-principal');
+      const tabla = document.getElementById('contenedor-tabla');
+      if (!cont || !tabla) return;
+      if (!revision.activo) enfocarFilaRevision(null);
+      cont.classList.toggle('revisando', revision.activo);
+      tabla.style.setProperty('--rev-escala', revision.escala);
+
+      document.querySelectorAll('#tabla-body input, #tabla-body select').forEach(el => {
+        if (revision.activo) {
+          if (el.tagName === 'INPUT' && !el.readOnly) { el.readOnly = true; el.dataset.revLock = '1'; }
+          el.setAttribute('tabindex', '-1');
+        } else {
+          if (el.dataset.revLock) { el.readOnly = false; delete el.dataset.revLock; }
+          el.removeAttribute('tabindex');
+        }
+      });
+      document.querySelectorAll('#tabla-body tr').forEach(tr => tr.classList.toggle('rev-vacia', revision.activo && filaVaciaParaRevision(tr)));
+
+      if (revision.activo && document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+
+      // Controles que modifican datos: ocultos mientras se revisa.
+      const ocultables = ['[onclick^="agregarFila("]', '[onclick^="eliminarUltimaFila"]', '[onclick^="limpiarTabla"]', '[onclick^="abrirModalAtajos"]',
+        '[onclick^="copiarPortapapelesOptiplanning"]', '#leyenda-atajos'];
+      document.querySelectorAll(ocultables.join(',')).forEach(el => el.classList.toggle('rev-oculto', revision.activo));
+      const bloqueEscala = document.getElementById('badge-escala-fuente')?.parentElement;
+      if (bloqueEscala) bloqueEscala.classList.toggle('rev-oculto', revision.activo);
+
+      const btn = document.getElementById('btn-revisar');
+      if (btn) {
+        btn.innerHTML = revision.activo ? '<i class="fa-solid fa-eye-slash"></i> Salir de revisión' : '<i class="fa-solid fa-eye"></i> Revisar medidas';
+        btn.classList.toggle('revisar-on', revision.activo);
+      }
+      const barra = document.getElementById('barra-revision');
+      if (barra) barra.classList.toggle('hidden', !revision.activo);
+      const rango = document.getElementById('rev-rango');
+      if (rango) rango.value = revision.escala;
+      const etiqueta = document.getElementById('rev-escala-texto');
+      if (etiqueta) etiqueta.textContent = Math.round(revision.escala * 100) + '%';
+      actualizarContadorRevision();
+    }
+
+    function actualizarContadorRevision() {
+      const el = document.getElementById('rev-contador');
+      if (!el) return;
+      const filas = Array.from(document.querySelectorAll('#tabla-body tr')).filter(tr => !filaVaciaParaRevision(tr));
+      const marcadas = filas.filter(tr => tr.classList.contains('fila-revisada')).length;
+      el.textContent = `Revisadas ${marcadas} de ${filas.length}`;
+      el.classList.toggle('completo', filas.length > 0 && marcadas === filas.length);
+    }
+
+    function alternarModoRevision(forzar) {
+      revision.activo = typeof forzar === 'boolean' ? forzar : !revision.activo;
+      aplicarModoRevision();
+      if (typeof renderizarPestanas === 'function') renderizarPestanas();
+      if (typeof programarGuardadoLibro === 'function') programarGuardadoLibro();
+    }
+
+    function fijarEscalaRevision(valor) {
+      const v = Math.round(parseFloat(valor) * 10) / 10;
+      revision.escala = Math.min(REV_ESCALA_MAX, Math.max(REV_ESCALA_MIN, isNaN(v) ? REV_ESCALA_DEFECTO : v));
+      aplicarModoRevision();
+      if (typeof programarGuardadoLibro === 'function') programarGuardadoLibro();
+    }
+    function ajustarEscalaRevision(delta) { fijarEscalaRevision(revision.escala + delta); }
+
+    function marcarTodasRevisadas(marcar) {
+      document.querySelectorAll('#tabla-body tr').forEach(tr => { if (!filaVaciaParaRevision(tr)) tr.classList.toggle('fila-revisada', !!marcar); });
+      actualizarContadorRevision();
+      if (typeof programarGuardadoLibro === 'function') programarGuardadoLibro();
+    }
+
+    function iniciarRevision() {
+      const tbody = document.getElementById('tabla-body');
+      // Revisión: un clic marca o desmarca toda la fila.
+      tbody.addEventListener('click', (e) => {
+        if (!revision.activo) return;
+        const tr = e.target.closest('tr');
+        if (!tr || tr.classList.contains('rev-vacia')) return;
+        enfocarFilaRevision(tr, false);
+        tr.classList.toggle('fila-revisada');
+        actualizarContadorRevision();
+        if (typeof programarGuardadoLibro === 'function') programarGuardadoLibro();
+      });
+      // Si una pieza se edita fuera de la revisión, su marca deja de valer.
+      ['input', 'change'].forEach(ev => tbody.addEventListener(ev, (e) => {
+        if (revision.activo) return;
+        const tr = e.target.closest('tr');
+        if (tr) tr.classList.remove('fila-revisada');
+      }));
+      // Flechas ↑ ↓ (y Inicio / Fin): mueven la fila activa por la tabla de revisión.
+      document.addEventListener('keydown', (e) => {
+        if (!revision.activo || !['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+        if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+        if (['modal-3d', 'modal-atajos', 'modal-cantos'].some(id => !document.getElementById(id)?.classList.contains('hidden'))) return;
+        const t = e.target;
+        if (t && t.closest && !t.closest('#tabla-body') && t.closest('input, select, textarea, button')) return;
+        e.preventDefault();
+        moverFocoRevision(e.key);
+      }, true);
+      // Seguridad extra: en revisión no se aceptan teclas de edición dentro de la tabla.
+      document.addEventListener('keydown', (e) => {
+        if (!revision.activo) return;
+        const t = e.target;
+        if (t && t.closest && t.closest('#tabla-body')) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
+    }
+
+    /* =====================================================================
+       RANURA: las medidas DIST., PROF. y ES. admiten como máximo UN decimal
+       (en la tabla, en el visor 3D y en lo que se copia a OptiPlanning).
+       ===================================================================== */
+    function fmtUnDecimal(texto) {
+      const t = String(texto === undefined || texto === null ? '' : texto).trim();
+      const n = parseFloat(t);
+      if (t === '' || isNaN(n)) return t;
+      return String(Math.round(n * 10) / 10);
+    }
+
+    function esCasillaMedidaRanura(el) {
+      if (!el || el.tagName !== 'INPUT') return false;
+      if (el.id === 'm3d-ran-dist' || el.id === 'm3d-ran-prof' || el.id === 'm3d-ran-es') return true;
+      const td = el.closest ? el.closest('#tabla-body td') : null;
+      return !!td && td.cellIndex >= 12 && td.cellIndex <= 14;
+    }
+
+    // Mientras se escribe o se pega: el segundo decimal no entra (2.55 → 2.5).
+    document.addEventListener('input', (e) => {
+      const el = e.target;
+      if (!esCasillaMedidaRanura(el)) return;
+      const m = String(el.value).match(/^(-?\d*)\.(\d)\d+$/);
+      if (m) el.value = `${m[1]}.${m[2]}`;
+    }, true);
+    // Al confirmar la casilla: queda con formato limpio.
+    document.addEventListener('change', (e) => {
+      const el = e.target;
+      if (esCasillaMedidaRanura(el) && el.value !== '') el.value = fmtUnDecimal(el.value);
+    }, true);
+
+    /* =====================================================================
+       BUSCADOR DE CANTOS (reemplaza la lista desplegable nativa)
+       ---------------------------------------------------------------------
+       >>> Se abre al hacer clic en el cuadro "Color del canto" de cada etiqueta.
+       >>> Resultados ordenados por relevancia, con la coincidencia resaltada, el código que se va a usar
+           y botones D / G para elegir color + espesor con un solo clic.
+       >>> Sin escribir nada muestra primero los usados recientemente (RECIENTES_CANTOS_MAX).
+       >>> Teclado: ↑ ↓ mover · Enter elegir y pasar a la siguiente etiqueta · Esc cerrar ·
+           terminar con "d" o "g" elige el espesor (ej. "blanco g" → BLANCO *G).
+       ===================================================================== */
+    const STORAGE_RECIENTES_CANTOS_KEY = 'optiplanning_cantos_recientes_v1';
+    const RECIENTES_CANTOS_MAX = 8;
+    let recientesCantos = [];
+    try {
+      const r = JSON.parse(localStorage.getItem(STORAGE_RECIENTES_CANTOS_KEY));
+      if (Array.isArray(r)) recientesCantos = r.filter(x => typeof x === 'string').slice(0, RECIENTES_CANTOS_MAX);
+    } catch (e) { /* sin datos */ }
+
+    const buscadorCantos = { abierto: false, id: null, input: null, items: [], activo: 0, pref: 'DELGADO', hint: null, consulta: '' };
+
+    function registrarRecienteCanto(key) {
+      recientesCantos = [key, ...recientesCantos.filter(k => k !== key)].slice(0, RECIENTES_CANTOS_MAX);
+      try { localStorage.setItem(STORAGE_RECIENTES_CANTOS_KEY, JSON.stringify(recientesCantos)); } catch (e) { /* sin almacenamiento */ }
+    }
+
+    // Índice con los códigos de cada color, para que "delgado" o "blanco *g" también encuentren.
+    function indiceBusquedaCantos() {
+      const idx = indiceColores();
+      if (!idx.__busqueda) {
+        idx.forEach(m => { m.codesNorm = normBusqueda(Object.values(m.variantes).map(v => v.nombre).join(' | ')); });
+        idx.__busqueda = true;
+      }
+      return idx;
+    }
+
+    // "blanco g", "blanco *d", "BLANCO GRUESO" → color "BLANCO" + espesor.
+    function parsearConsultaCanto(texto) {
+      const t = normBusqueda(texto).replace(/[\s*]+$/, '');
+      const m = t.match(/^(.*?)[\s*]+(DELGADO|GRUESO|D|G)$/);
+      if (m && m[1].trim()) return { q: m[1].trim(), tipo: m[2][0] === 'D' ? 'DELGADO' : 'GRUESO', completo: t };
+      return { q: t, tipo: null, completo: t };
+    }
+
+    function puntuarColor(m, q) {
+      if (!q) return 1;
+      const palabras = m.norm.split(' ');
+      const qs = q.split(' ');
+      if (m.norm === q) return 1000;
+      if (m.norm.startsWith(q)) return 800 - Math.min(200, m.norm.length - q.length);
+      if (palabras.some(p => p.startsWith(q))) return 600;
+      if (qs.length > 1 && qs.every(w => palabras.some(p => p.startsWith(w)))) return 550;
+      if (m.norm.includes(q)) return 400;
+      const dw = m.descNorm.split(/[\s/|]+/);
+      if (qs.every(w => dw.some(p => p.startsWith(w)))) return 300;
+      if (m.descNorm.includes(q)) return 200;
+      if (m.codesNorm.includes(q)) return 150;
+      return 0;
+    }
+
+    function resultadosBuscadorCantos(texto) {
+      const idx = indiceBusquedaCantos();
+      const todos = Array.from(idx.values());
+      const p = parsearConsultaCanto(texto);
+      const ordenar = (q) => todos.map(m => ({ m, s: puntuarColor(m, q) })).filter(x => x.s > 0)
+        .sort((a, b) => b.s - a.s || a.m.key.localeCompare(b.m.key, 'es')).map(x => ({ m: x.m }));
+      if (!p.q) {
+        const rec = recientesCantos.map(k => idx.get(k)).filter(Boolean).map(m => ({ m, seccion: 'Recientes' }));
+        const resto = todos.filter(m => !rec.some(r => r.m.key === m.key)).sort((a, b) => a.key.localeCompare(b.key, 'es')).map(m => ({ m, seccion: rec.length ? 'Todos los colores' : '' }));
+        return { items: [...rec, ...resto], hint: null, q: '' };
+      }
+      let items = ordenar(p.q), hint = p.tipo;
+      if (!items.length && p.tipo) { items = ordenar(p.completo); hint = null; }
+      return { items, hint, q: hint ? p.q : p.completo };
+    }
+
+    function resaltarCoincidencia(texto, q) {
+      const n = normBusqueda(texto);
+      if (!q || n.length !== texto.length) return escHTML(texto);
+      const marcas = new Array(texto.length).fill(false);
+      q.split(' ').filter(Boolean).forEach(w => { let i = n.indexOf(w); while (i !== -1) { for (let k = i; k < i + w.length; k++) marcas[k] = true; i = n.indexOf(w, i + w.length); } });
+      let html = '', abierto = false;
+      for (let k = 0; k < texto.length; k++) {
+        if (marcas[k] && !abierto) { html += '<mark>'; abierto = true; }
+        if (!marcas[k] && abierto) { html += '</mark>'; abierto = false; }
+        html += escHTML(texto[k]);
+      }
+      return html + (abierto ? '</mark>' : '');
+    }
+
+    const tipoEfectivoBuscador = () => buscadorCantos.hint || buscadorCantos.pref;
+
+    function asegurarDOMBuscador() {
+      if (document.getElementById('buscador-cantos')) return;
+      const el = document.createElement('div');
+      el.id = 'buscador-cantos';
+      el.className = 'hidden no-print';
+      el.innerHTML = `
+        <div class="bc-cab"><span class="bc-titulo" id="bc-titulo"></span>
+          <span class="bc-seg" id="bc-seg"><button type="button" data-t="DELGADO">DELGADO</button><button type="button" data-t="GRUESO">GRUESO</button></span></div>
+        <div class="bc-lista" id="bc-lista" role="listbox"></div>
+        <div class="bc-pie">↑ ↓ moverse · <b>Enter</b> elige y pasa a la siguiente · <b>Esc</b> cierra · termina con <b>d</b> o <b>g</b> para el espesor</div>`;
+      document.body.appendChild(el);
+      el.addEventListener('mousedown', (e) => e.preventDefault());   // el cuadro de texto conserva el foco
+      el.addEventListener('click', (e) => {
+        const seg = e.target.closest('#bc-seg button');
+        if (seg) { buscadorCantos.pref = seg.dataset.t; buscadorCantos.hint = null; renderizarBuscadorCantos(); return; }
+        const item = e.target.closest('.bc-item');
+        if (!item) return;
+        const chip = e.target.closest('.bc-chip');
+        if (chip && chip.disabled) return;
+        elegirDesdeBuscador(parseInt(item.dataset.i, 10), chip ? chip.dataset.tipo : null, false);
+      });
+      el.addEventListener('mousemove', (e) => {
+        const item = e.target.closest('.bc-item');
+        if (!item) return;
+        const i = parseInt(item.dataset.i, 10);
+        if (i !== buscadorCantos.activo) marcarActivoBuscador(i, false);
+      });
+      window.addEventListener('resize', posicionarBuscadorCantos);
+      window.addEventListener('scroll', posicionarBuscadorCantos, true);
+    }
+
+    function posicionarBuscadorCantos() {
+      if (!buscadorCantos.abierto || !buscadorCantos.input) return;
+      const el = document.getElementById('buscador-cantos');
+      const lista = document.getElementById('bc-lista');
+      const r = buscadorCantos.input.getBoundingClientRect();
+      const ancho = Math.max(r.width, 380);
+      el.style.width = ancho + 'px';
+      el.style.left = Math.max(8, Math.min(r.left, window.innerWidth - ancho - 8)) + 'px';
+      const abajo = window.innerHeight - r.bottom, arriba = r.top;
+      if (abajo < 280 && arriba > abajo) {
+        el.style.top = 'auto'; el.style.bottom = (window.innerHeight - r.top + 4) + 'px';
+        lista.style.maxHeight = Math.max(140, Math.min(340, arriba - 110)) + 'px';
+      } else {
+        el.style.bottom = 'auto'; el.style.top = (r.bottom + 4) + 'px';
+        lista.style.maxHeight = Math.max(140, Math.min(340, abajo - 110)) + 'px';
+      }
+    }
+
+    function renderizarBuscadorCantos() {
+      const lista = document.getElementById('bc-lista');
+      const tipo = tipoEfectivoBuscador();
+      document.getElementById('bc-titulo').textContent = buscadorCantos.id || '';
+      document.querySelectorAll('#bc-seg button').forEach(b => {
+        b.classList.toggle('on', b.dataset.t === tipo);
+        b.classList.toggle('hint', !!buscadorCantos.hint && b.dataset.t === tipo);
+      });
+      const e = buscarEtiqueta(buscadorCantos.id);
+      const q = buscadorCantos.q || '';
+      if (!buscadorCantos.items.length) {
+        lista.innerHTML = `<div class="bc-vacio"><i class="fa-regular fa-face-frown"></i> No encontré "${escHTML(buscadorCantos.consulta)}". Prueba con menos letras o con parte de la descripción.</div>`;
+        return;
+      }
+      let html = '', seccion = null;
+      buscadorCantos.items.forEach((it, i) => {
+        if (it.seccion !== undefined && it.seccion !== seccion) { seccion = it.seccion; if (seccion) html += `<div class="bc-sec">${seccion}</div>`; }
+        const m = it.m;
+        const usado = m.variantes[tipo] || m.variantes[tipo === 'DELGADO' ? 'GRUESO' : 'DELGADO'];
+        const chip = (t, clase) => {
+          const v = m.variantes[t];
+          return `<button type="button" class="bc-chip ${clase}${t === usado.tipo ? ' pref' : ''}" data-tipo="${t}" ${v ? '' : 'disabled'} title="${v ? escHTML(v.nombre) : 'No existe en ' + t}">${clase}</button>`;
+        };
+        const esActual = e && e.colorCanto === m.key;
+        html += `<div class="bc-item${i === buscadorCantos.activo ? ' activo' : ''}${esActual ? ' actual' : ''}" data-i="${i}" data-key="${escHTML(m.key)}" role="option">
+          <div class="bc-txt">
+            <div class="bc-nombre">${resaltarCoincidencia(m.key, q)}${esActual ? ' <i class="fa-solid fa-check bc-check"></i>' : ''}</div>
+            <div class="bc-desc"><b>${escHTML(usado.nombre)}</b>${m.descLabel ? ' · ' + resaltarCoincidencia(m.descLabel, q) : ''}</div>
+          </div>
+          <div class="bc-tipos">${chip('DELGADO', 'D')}${chip('GRUESO', 'G')}</div>
+        </div>`;
+      });
+      lista.innerHTML = html;
+      const act = lista.querySelector('.bc-item.activo');
+      if (act) act.scrollIntoView({ block: 'nearest' });
+    }
+
+    function marcarActivoBuscador(i, desplazar = true) {
+      const n = buscadorCantos.items.length;
+      if (!n) return;
+      buscadorCantos.activo = Math.max(0, Math.min(n - 1, i));
+      document.querySelectorAll('#bc-lista .bc-item').forEach(el => el.classList.toggle('activo', parseInt(el.dataset.i, 10) === buscadorCantos.activo));
+      if (desplazar) document.querySelector('#bc-lista .bc-item.activo')?.scrollIntoView({ block: 'nearest' });
+    }
+
+    function abrirBuscadorCantos(id, input, seleccionar = true) {
+      const e = buscarEtiqueta(id);
+      if (!e) return;
+      asegurarDOMBuscador();
+      Object.assign(buscadorCantos, { abierto: true, id, input, pref: e.tipo || 'DELGADO', hint: null, consulta: '' });
+      document.getElementById('buscador-cantos').classList.remove('hidden');
+      if (seleccionar) input.select();
+      actualizarBuscadorCantos(seleccionar ? '' : input.value, seleccionar);
+      posicionarBuscadorCantos();
+    }
+
+    // Al escribir: si el buscador estaba cerrado (por ejemplo tras Esc), se vuelve a abrir.
+    function entradaBuscadorCantos(id, input) {
+      if (!buscadorCantos.abierto || buscadorCantos.input !== input) { abrirBuscadorCantos(id, input, false); return; }
+      actualizarBuscadorCantos(input.value);
+    }
+
+    function actualizarBuscadorCantos(texto, alAbrir = false) {
+      if (!buscadorCantos.abierto) return;
+      const r = resultadosBuscadorCantos(texto);
+      buscadorCantos.consulta = texto;
+      buscadorCantos.items = r.items;
+      buscadorCantos.hint = r.hint;
+      buscadorCantos.q = r.q;
+      const e = buscarEtiqueta(buscadorCantos.id);
+      const actual = alAbrir && e && e.colorCanto ? r.items.findIndex(it => it.m.key === e.colorCanto) : -1;
+      buscadorCantos.activo = actual >= 0 ? actual : 0;
+      renderizarBuscadorCantos();
+      posicionarBuscadorCantos();
+    }
+
+    function cerrarBuscadorCantos(restaurar = true) {
+      const el = document.getElementById('buscador-cantos');
+      if (el) el.classList.add('hidden');
+      if (restaurar && buscadorCantos.input && buscadorCantos.input.isConnected) {
+        const e = buscarEtiqueta(buscadorCantos.id);
+        buscadorCantos.input.value = e ? (e.colorCanto || '') : '';
+      }
+      buscadorCantos.abierto = false;
+    }
+
+    function elegirDesdeBuscador(i, tipoForzado, porTeclado) {
+      const it = buscadorCantos.items[i];
+      const id = buscadorCantos.id;
+      const e = buscarEtiqueta(id);
+      if (!it || !e) return;
+      const tipo = tipoForzado || tipoEfectivoBuscador();
+      cerrarBuscadorCantos(false);
+      registrarRecienteCanto(it.m.key);
+      e.colorCanto = it.m.key;
+      e.tipo = tipo;
+      delete mensajesEtiqueta[id];
+      aplicarCambioConfigCantos();
+      if (porTeclado) {
+        const pos = configCantos.etiquetas.findIndex(x => x.id === id);
+        const sig = configCantos.etiquetas[pos + 1];
+        requestAnimationFrame(() => {
+          const campo = document.querySelector(sig ? `[data-etq="${sig.id}"] .etq-color-canto` : `[data-etq="${id}"] .etq-color-canto`);
+          if (campo && sig) campo.focus();
+          else if (campo) campo.blur();
+        });
+      }
+    }
+
+    function teclaBuscadorCantos(ev, input) {
+      const id = buscadorCantos.id;
+      if (!buscadorCantos.abierto || buscadorCantos.input !== input) {
+        if (['ArrowDown', 'ArrowUp'].includes(ev.key)) {
+          const etq = input.closest('[data-etq]');
+          if (etq) { ev.preventDefault(); abrirBuscadorCantos(etq.dataset.etq, input); }
+        }
+        return;
+      }
+      if (ev.key === 'ArrowDown') { ev.preventDefault(); marcarActivoBuscador(buscadorCantos.activo + 1); }
+      else if (ev.key === 'ArrowUp') { ev.preventDefault(); marcarActivoBuscador(buscadorCantos.activo - 1); }
+      else if (ev.key === 'PageDown') { ev.preventDefault(); marcarActivoBuscador(buscadorCantos.activo + 8); }
+      else if (ev.key === 'PageUp') { ev.preventDefault(); marcarActivoBuscador(buscadorCantos.activo - 8); }
+      else if (ev.key === 'Enter' || (ev.key === 'Tab' && !ev.shiftKey && input.value.trim() !== '' && input.value.trim() !== (buscarEtiqueta(id)?.colorCanto || ''))) {
+        if (buscadorCantos.items.length) { ev.preventDefault(); elegirDesdeBuscador(buscadorCantos.activo, null, true); }
+        else if (ev.key === 'Enter') ev.preventDefault();
+      }
+      else if (ev.key === 'Escape') { ev.preventDefault(); cerrarBuscadorCantos(true); }
+    }
+
+    // Al salir del cuadro sin elegir: si lo escrito identifica un color, se usa; si no, se deja como estaba.
+    function alSalirBuscadorCantos(input) {
+      setTimeout(() => {
+        if (!buscadorCantos.abierto || buscadorCantos.input !== input || document.activeElement === input) return;
+        const id = buscadorCantos.id, texto = input.value.trim();
+        const e = buscarEtiqueta(id);
+        if (e && texto && texto !== (e.colorCanto || '') && buscarColorCanto(texto).estado === 'ok') {
+          cerrarBuscadorCantos(false);
+          asignarColorCantoEtiqueta(id, texto);
+        } else cerrarBuscadorCantos(true);
+      }, 150);
     }
 
     function mostrarBannerEstado(tipo, texto) {
@@ -2708,45 +4787,70 @@
     }
 
     function ocultarVentanaCopiado() {
-      const vent = document.getElementById('ventana-copiado'), caja = document.getElementById('caja-ventana-copiado');
+      const vent = document.getElementById('ventana-copiado');
       if (!vent || vent.classList.contains('hidden')) return;
-      if (caja) { caja.classList.remove('ventana-cute-anim'); caja.classList.add('ventana-cute-salida'); }
-      if (temporizadorOcultarVentana) clearTimeout(temporizadorOcultarVentana);
-      temporizadorOcultarVentana = setTimeout(() => { vent.classList.add('hidden'); if (caja) caja.classList.remove('ventana-cute-salida'); }, 240);
+      vent.classList.add('hidden');
+      if (avisoCopiadoFoco && avisoCopiadoFoco.isConnected) { try { avisoCopiadoFoco.focus(); } catch (e) {} }
+      avisoCopiadoFoco = null;
+    }
+
+    // Mientras el aviso está abierto no se puede digitar: solo funciona su botón (clic, Enter o Espacio).
+    document.addEventListener('keydown', (e) => {
+      const vent = document.getElementById('ventana-copiado');
+      if (!vent || vent.classList.contains('hidden')) return;
+      const btn = document.getElementById('btn-cerrar-copiado');
+      if (e.target === btn && (e.key === 'Enter' || e.key === ' ')) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (btn) btn.focus();
+    }, true);
+
+    const FRASES_TRANSMISION = [
+      '¡OJO! ¿YA TRANSMITISTE?',
+      '¡NO CIERRES SIN TRANSMITIR!',
+      '¿YA PASÓ A TRANSMISIÓN?',
+      '¡SIN TRANSMITIR NO HAY CORTE!',
+      '¿VERIFICASTE LA TRANSMISIÓN?',
+      '¡ANTES DE SEGUIR, TRANSMITE!',
+      '¿SEGURO QUE YA TRANSMITISTE?',
+      '¡NO TE OLVIDES DE TRANSMITIR!'
+    ];
+
+    // tipo: 'ok' (se copió) o 'error' (no se copió)
+    function mostrarAvisoCopiado(tipo, titulo, cuerpo) {
+      const vent = document.getElementById('ventana-copiado'), caja = document.getElementById('caja-ventana-copiado');
+      const ico = document.getElementById('icono-ventana-copiado'), i = document.getElementById('i-ventana-copiado');
+      const btn = document.getElementById('btn-cerrar-copiado'), tit = document.getElementById('titulo-ventana-copiado');
+      const badge = document.getElementById('badge-ventana-copiado'), pie = document.getElementById('pie-ventana-copiado');
+      if (!vent) return;
+      const ok = tipo === 'ok';
+      tit.textContent = titulo;
+      tit.className = 'text-lg font-extrabold ' + (ok ? 'text-emerald-900' : 'text-rose-800');
+      document.getElementById('texto-ventana-copiado').textContent = cuerpo;
+      caja.className = 'relative max-w-xs w-full rounded-[2rem] shadow-2xl p-6 text-center ' + (ok
+        ? 'bg-gradient-to-b from-emerald-50/95 via-white to-orange-50/70 border-2 border-emerald-300'
+        : 'bg-white border-2 border-rose-400');
+      ico.className = 'mx-auto w-16 h-16 rounded-full text-white flex items-center justify-center text-3xl shadow-md mb-3 ' + (ok
+        ? 'bg-gradient-to-br from-emerald-400 via-teal-400 to-amber-300' : 'bg-rose-600');
+      i.className = 'fa-solid ' + (ok ? 'fa-heart' : 'fa-triangle-exclamation');
+      badge.classList.toggle('hidden', !ok);
+      pie.classList.toggle('hidden', !ok);
+      const frase = ok ? FRASES_TRANSMISION[Math.floor(Math.random() * FRASES_TRANSMISION.length)] : 'ENTENDIDO';
+      btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-2"></i>' + frase;
+      if (!avisoCopiadoFoco) avisoCopiadoFoco = document.activeElement;
+      vent.classList.remove('hidden');
+      caja.classList.remove('ventana-cute-anim'); void caja.offsetWidth; caja.classList.add('ventana-cute-anim');
+      btn.focus();
     }
 
     function mostrarVentanaCopiadoCreativa(cantidadFilas) {
-      const vent = document.getElementById('ventana-copiado'), caja = document.getElementById('caja-ventana-copiado');
-      const titulo = document.getElementById('titulo-ventana-copiado'), texto = document.getElementById('texto-ventana-copiado');
-      if (!vent || !texto) return;
+      const n = cantidadFilas;
       const mensajes = [
-        { titulo: '¡Ya lo tienes copiadito!', cuerpo: `Guardé ${cantidadFilas} ${cantidadFilas === 1 ? 'pieza lista' : 'piezas listas'} para que pases directo a cortar sin complicaciones.` },
-        { titulo: '¡Todo listo para el taller!', cuerpo: `Se copiaron ${cantidadFilas} ${cantidadFilas === 1 ? 'fila' : 'filas'} con cariño y orden para que sigas avanzando súper rápido.` },
-        { titulo: '¡Qué buen ritmo llevas!', cuerpo: `Listo: ${cantidadFilas} ${cantidadFilas === 1 ? 'línea copiada' : 'líneas copiadas'} y esperando a que la pegues donde necesites.` }
+        { titulo: '¡Ya lo tienes copiadito!', cuerpo: `Guardé ${n} ${n === 1 ? 'pieza lista' : 'piezas listas'} para que pases directo a cortar sin complicaciones.` },
+        { titulo: '¡Todo listo para el taller!', cuerpo: `Se copiaron ${n} ${n === 1 ? 'fila' : 'filas'} con cariño y orden para que sigas avanzando súper rápido.` },
+        { titulo: '¡Qué buen ritmo llevas!', cuerpo: `Listo: ${n} ${n === 1 ? 'línea copiada' : 'líneas copiadas'} y esperando a que la pegues donde necesites.` }
       ];
-      const elegida = mensajes[Math.floor(Math.random() * mensajes.length)];
-      if (temporizadorVentanaCopiado) clearTimeout(temporizadorVentanaCopiado);
-      if (temporizadorOcultarVentana) clearTimeout(temporizadorOcultarVentana);
-      if (titulo) titulo.textContent = elegida.titulo;
-      texto.textContent = elegida.cuerpo;
-      vent.classList.remove('hidden');
-      if (caja) { caja.classList.remove('ventana-cute-salida', 'ventana-cute-anim'); void caja.offsetWidth; caja.classList.add('ventana-cute-anim'); }
-      // La ventana se queda fija hasta presionar el botón rojo
-      const frasesTransmitir = [
-        '¡OJO! ¿YA TRANSMITISTE?',
-        '¡ALTO! ¿OPTIMIZASTE Y TRANSMITISTE?',
-        '¡NO CIERRES SIN TRANSMITIR!',
-        '¿YA PASÓ A TRANSMISIÓN?',
-        '¡FRENA! TRANSMITIR ES OBLIGATORIO',
-        '¡SIN TRANSMITIR NO HAY CORTE!',
-        '¿VERIFICASTE LA TRANSMISIÓN?',
-        'COPIAR NO ES TRANSMITIR ⚠️',
-        '¿SE FUE A PRODUCCIÓN O SE QUEDÓ AQUÍ?'
-      ];
-      const btnTxt = document.getElementById('texto-btn-transmitir');
-      if (btnTxt) btnTxt.textContent = frasesTransmitir[Math.floor(Math.random() * frasesTransmitir.length)];
-      const btn = document.getElementById('btn-transmitir');
-      if (btn) setTimeout(() => btn.focus(), 50);
+      const m = mensajes[Math.floor(Math.random() * mensajes.length)];
+      mostrarAvisoCopiado('ok', m.titulo, m.cuerpo);
     }
 
     function copiarTextoConfiable(texto) {
@@ -2769,7 +4873,8 @@
     function copiarPortapapelesOptiplanning() {
       if (!validarPrioridadRanuraGlobal()) {
         mostrarBannerEstado('error', 'No se puede copiar para Optiplanning: se detectaron ranuras y debes seleccionar "Primero Ranura" o "Primero Canto" en la parte inferior.');
-        document.getElementById('prioridad-ranura-global').focus();
+        mostrarAvisoCopiado('error', 'No se copió', 'Hay ranuras: elige "Primero Ranura" o "Primero Canto" en Orden de ranuras y vuelve a copiar.');
+        avisoCopiadoFoco = document.getElementById('prioridad-ranura-global');
         return;
       }
       document.getElementById('alerta-exportacion').classList.add('hidden');
@@ -2777,6 +4882,7 @@
       const filaNombresOptiplanning = ['C. Mínima', 'Largura', 'Anchura', 'Veta', 'Mat. Chap. Sup.', 'Mat. Chap. Inf.', 'Mat. Chap. Izq.', 'Mat. Chap. De.', 'I Descripción', 'II Descripción'];
       const lineas = [filaCodigosOptiplanning.join('\t'), filaNombresOptiplanning.join('\t')];
       let contadorFilas = 0;
+      const etiquetasSinReemplazo = new Set();
 
       document.querySelectorAll('#tabla-body tr').forEach((fila) => {
         const celdas = fila.querySelectorAll('td');
@@ -2784,8 +4890,9 @@
         const chk = (idx) => !!celdas[idx]?.querySelector('input[type="checkbox"]')?.checked;
         const cant = val(1), largo = val(2), ancho = val(3);
         const veta = (cant !== '' && parseInt(cant, 10) > 0) ? val(4) : '';
-        const l1 = val(5), l2 = val(6), a1 = val(7), a2 = val(8);
-        const perfCant = val(9), perfLado = val(10), ranLado = val(11), ranDist = val(12), ranProf = val(13), ranEs = val(14);
+        [val(5), val(6), val(7), val(8)].forEach(v => { if (v && resolverCanto(v).sinReemplazo) etiquetasSinReemplazo.add(v); });
+        const l1 = exportarCanto(val(5)), l2 = exportarCanto(val(6)), a1 = exportarCanto(val(7)), a2 = exportarCanto(val(8));
+        const perfCant = val(9), perfLado = val(10), ranLado = val(11), ranDist = fmtUnDecimal(val(12)), ranProf = fmtUnDecimal(val(13)), ranEs = fmtUnDecimal(val(14));
         const desc1 = val(15), desc2 = val(16);
         const corte45 = chk(17), especial = chk(18);
 
@@ -2798,9 +4905,15 @@
       const textoCopiar = lineas.join('\r\n') + '\r\n';
       if (!copiarTextoConfiable(textoCopiar)) {
         mostrarBannerEstado('error', 'Tu navegador bloqueó el acceso automático al portapapeles.');
+        mostrarAvisoCopiado('error', 'No se copió', 'Tu navegador bloqueó el acceso al portapapeles. Vuelve a pulsar Copiar.');
         return;
       }
       mostrarVentanaCopiadoCreativa(contadorFilas);
+      if (etiquetasSinReemplazo.size > 0) {
+        const sinNombre = Array.from(etiquetasSinReemplazo).join(', ');
+        mostrarBannerEstado('error', `Aviso: ${sinNombre} no tiene nombre de OptiPlanning asignado; se copió con la propia etiqueta. Asígnalo en el panel de cantos y vuelve a copiar.`);
+        mostrarAvisoCopiado('error', 'Copiado con aviso', `${sinNombre} no tiene nombre de OptiPlanning; se copió con la propia etiqueta. Asígnalo en Cantos y vuelve a copiar.`);
+      }
     }
   </script>
 </body>
