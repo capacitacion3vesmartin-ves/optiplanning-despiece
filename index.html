@@ -5497,11 +5497,12 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
   </script>
   <script>
     /* ================= PLANCHAS ESTIMADAS ================= */
-    const DISCO_MM = 4.5;            // grosor aproximado del corte de la sierra
+    const DISCO_MM = 5;              // grosor del disco de sierra
     const MAX_PIEZAS_EST = 3000;
 
     // Acomodo tipo guillotina: prueba varios órdenes y se queda con el de menos planchas
-    function empacarPiezas(piezas, W, H) {
+    // cupos = altos de las planchas disponibles (para probar media plancha); sin cupos = planchas completas sin límite
+    function empacarPiezas(piezas, W, H, cupos) {
       const ordenes = [
         (a, b) => b.w * b.h - a.w * a.h,
         (a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h) || b.w * b.h - a.w * a.h,
@@ -5511,7 +5512,8 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
       let mejor = Infinity;
       for (const orden of ordenes) {
         for (const modo of [0, 1, 2]) {
-          const planchas = [];
+          const planchas = [], quedan = cupos ? [...cupos] : null;
+          let entraTodo = true;
           for (const p of [...piezas].sort(orden)) {
             let sel = null;
             for (const libres of planchas) {
@@ -5525,9 +5527,15 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
               if (sel) break;
             }
             if (!sel) {
-              const libres = [{ x: 0, w: W, h: H }];
+              let alto = H;
+              if (quedan) {
+                const k = quedan.findIndex(x => (p.w <= W && p.h <= x) || (p.gira && p.h <= W && p.w <= x));
+                if (k < 0) { entraTodo = false; break; }
+                alto = quedan.splice(k, 1)[0];
+              }
+              const libres = [{ w: W, h: alto }];
               planchas.push(libres);
-              const girar = p.w > W || p.h > H;
+              const girar = p.w > W || p.h > alto;
               sel = { libres, i: 0, w: girar ? p.h : p.w, h: girar ? p.w : p.h };
             }
             const r = sel.libres.splice(sel.i, 1)[0];
@@ -5536,7 +5544,7 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
             if (dw > 0) sel.libres.push({ w: dw, h: alLargo ? sel.h : r.h });
             if (dh > 0) sel.libres.push({ w: alLargo ? r.w : sel.w, h: dh });
           }
-          mejor = Math.min(mejor, planchas.length);
+          if (entraTodo) mejor = Math.min(mejor, planchas.length);
         }
       }
       return mejor;
@@ -5562,7 +5570,14 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
         for (let i = 0; i < cant; i++) piezas.push({ w: largo + DISCO_MM, h: ancho + DISCO_MM, gira });
       });
       const exceso = total > MAX_PIEZAS_EST;
-      const n = piezas.length && !exceso ? empacarPiezas(piezas, L + DISCO_MM, A + DISCO_MM) : 0;
+      const W = L + DISCO_MM, H = A + DISCO_MM;
+      let n = piezas.length && !exceso ? empacarPiezas(piezas, W, H) : 0;
+      // Media plancha: mismo largo; ancho = mitad del ancho menos el disco (y menos el refilado si está activo)
+      const Hm = parseFloat(est.ancho) / 2 - DISCO_MM - (est.refilado ? DESCUENTO_REFILADO : 0) + DISCO_MM;
+      if (n) {
+        const enteras = Array(n - 1).fill(H);
+        if ([[...enteras, Hm], [Hm, ...enteras]].some(c => empacarPiezas(piezas, W, H, c) !== Infinity)) n -= 0.5;
+      }
       const uso = n ? Math.round(area / (n * parseFloat(est.largo) * parseFloat(est.ancho)) * 100) : 0;
       return { n, uso, total, fuera, incompletas, exceso, mat };
     }
