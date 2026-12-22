@@ -5509,43 +5509,54 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
         (a, b) => b.w - a.w || b.h - a.h,
         (a, b) => b.h - a.h || b.w - a.w
       ];
+      // Mínimo posible por área: si ya se llegó, no hace falta seguir probando
+      const area = piezas.reduce((t, p) => t + p.w * p.h, 0);
+      if (cupos && area > cupos.reduce((t, x) => t + W * x, 0)) return Infinity;
+      const minimo = cupos ? 1 : Math.ceil(area / (W * H));
+      // Semilla fija: las mismas piezas dan siempre el mismo resultado
+      let semilla = 12345;
+      const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+      const extra = Math.min(600, Math.floor(60000 / piezas.length));   // intentos adicionales mezclando el orden
+
       let mejor = Infinity;
-      for (const orden of ordenes) {
-        for (const modo of [0, 1, 2]) {
-          const planchas = [], quedan = cupos ? [...cupos] : null;
-          let entraTodo = true;
-          for (const p of [...piezas].sort(orden)) {
-            let sel = null;
-            for (const libres of planchas) {
-              libres.forEach((r, i) => {
-                for (const [w, h] of p.gira ? [[p.w, p.h], [p.h, p.w]] : [[p.w, p.h]]) {
-                  if (w > r.w || h > r.h) continue;
-                  const nota = Math.min(r.w - w, r.h - h);
-                  if (!sel || nota < sel.nota) sel = { libres, i, w, h, nota };
-                }
-              });
-              if (sel) break;
-            }
-            if (!sel) {
-              let alto = H;
-              if (quedan) {
-                const k = quedan.findIndex(x => (p.w <= W && p.h <= x) || (p.gira && p.h <= W && p.w <= x));
-                if (k < 0) { entraTodo = false; break; }
-                alto = quedan.splice(k, 1)[0];
+      for (let t = 0; t < 12 + extra; t++) {
+        if (mejor <= (cupos ? cupos.length : minimo)) break;
+        const fijo = t < 12, modo = fijo ? t % 3 : 3;
+        const lista = fijo ? [...piezas].sort(ordenes[Math.floor(t / 3)])
+          : piezas.map(p => [p.w * p.h * (0.6 + azar() * 0.8), p]).sort((x, y) => y[0] - x[0]).map(x => x[1]);
+        const planchas = [], quedan = cupos ? [...cupos] : null;
+        let entraTodo = true;
+        for (const p of lista) {
+          let sel = null;
+          for (const libres of planchas) {
+            libres.forEach((r, i) => {
+              for (const [w, h] of p.gira ? [[p.w, p.h], [p.h, p.w]] : [[p.w, p.h]]) {
+                if (w > r.w || h > r.h) continue;
+                const nota = Math.min(r.w - w, r.h - h) + (fijo ? 0 : azar() * 60);
+                if (!sel || nota < sel.nota) sel = { libres, i, w, h, nota };
               }
-              const libres = [{ w: W, h: alto }];
-              planchas.push(libres);
-              const girar = p.w > W || p.h > alto;
-              sel = { libres, i: 0, w: girar ? p.h : p.w, h: girar ? p.w : p.h };
-            }
-            const r = sel.libres.splice(sel.i, 1)[0];
-            const dw = r.w - sel.w, dh = r.h - sel.h;
-            const alLargo = modo === 0 ? true : modo === 1 ? false : dw < dh;
-            if (dw > 0) sel.libres.push({ w: dw, h: alLargo ? sel.h : r.h });
-            if (dh > 0) sel.libres.push({ w: alLargo ? r.w : sel.w, h: dh });
+            });
+            if (sel) break;
           }
-          if (entraTodo) mejor = Math.min(mejor, planchas.length);
+          if (!sel) {
+            let alto = H;
+            if (quedan) {
+              const k = quedan.findIndex(x => (p.w <= W && p.h <= x) || (p.gira && p.h <= W && p.w <= x));
+              if (k < 0) { entraTodo = false; break; }
+              alto = quedan.splice(k, 1)[0];
+            }
+            const libres = [{ w: W, h: alto }];
+            planchas.push(libres);
+            const girar = p.w > W || p.h > alto;
+            sel = { libres, i: 0, w: girar ? p.h : p.w, h: girar ? p.w : p.h };
+          }
+          const r = sel.libres.splice(sel.i, 1)[0];
+          const dw = r.w - sel.w, dh = r.h - sel.h;
+          const alLargo = modo === 0 ? true : modo === 1 ? false : modo === 2 ? dw < dh : azar() < 0.5;
+          if (dw > 0) sel.libres.push({ w: dw, h: alLargo ? sel.h : r.h });
+          if (dh > 0) sel.libres.push({ w: alLargo ? r.w : sel.w, h: dh });
         }
+        if (entraTodo) mejor = Math.min(mejor, planchas.length);
       }
       return mejor;
     }
