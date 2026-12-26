@@ -3078,8 +3078,29 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       matPosicion = -1;
       dibujarResultadoMaterial();
       validarVetaMaterial();
+      if (desdeUsuario && m) aplicarMedidaMaterial(m.m + ' ' + inp.value);
       if (desdeUsuario && typeof programarGuardadoLibro === 'function') programarGuardadoLibro();
     }
+    // Toma del nombre del material la medida (ej. 2.15 M X 2.44 M) y el espesor (ej. 18 MM)
+    function aplicarMedidaMaterial(nombre) {
+      // Las medidas en pies (4x8 y 7x8) se pasan a metros
+      nombre = nombre.replace(/\b4\s*X\s*8(?:\s*X)?(?![\d.,])/i, '1.22 X 2.44 ').replace(/\b7\s*X\s*8(?:\s*X)?(?![\d.,])/i, '2.14 X 2.44 ');
+      const medida = nombre.match(/(\d+(?:[.,]\d+)?)\s*(?:M\s*)?[X×]\s*(\d+(?:[.,]\d+)?)(?![\d.,]|\s*MM)(?:\s*M\b)?/i);
+      if (!medida) return;
+      const lados = [medida[1], medida[2]].map(v => Math.round(parseFloat(v.replace(',', '.')) * 1000));
+      if (lados.some(v => v < 300 || v > 4000)) return;
+      const largo = Math.max(...lados), ancho = Math.min(...lados);
+      // 2.13 y 2.15 m se toman como el formato 2.14 de la lista
+      const f = FORMATOS_PLANCHA.find(p => Math.abs(p.largo - largo) <= 15 && Math.abs(p.ancho - ancho) <= 15);
+      document.getElementById('tablero-largo').value = f ? f.largo : largo;
+      document.getElementById('tablero-ancho').value = f ? f.ancho : ancho;
+      const espesor = nombre.slice(medida.index + medida[0].length).match(/(\d+(?:[.,]\d+)?)\s*MM\b/i);
+      if (espesor) document.getElementById('tablero-espesor').value = parseFloat(espesor[1].replace(',', '.'));
+      formatoManual = false;
+      actualizarEstadoBotonesFormato();
+      revalidarTodo();
+    }
+
     function limpiarMaterial() {
       materialActual = '';
       document.getElementById('mat-buscar').value = '';
@@ -6284,7 +6305,7 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
   #fila-superior #bloque-tablero > div > div:first-child { margin-bottom: 6px; padding-bottom: 4px; }
   #fila-superior #bloque-tablero > div > .grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .8fr); gap: 8px; align-items: end; }
   #fila-superior label[for="mat-buscar"], #bloque-tablero .grid label { margin-bottom: 2px; }
-  #fila-superior #bloque-material { margin-top: 8px; padding-top: 6px; }
+  #fila-superior #bloque-material { margin: 0 0 8px; padding: 0; border: 0; }
   #fila-superior #btn-refilado { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
   #fila-superior #mat-resultado { margin-top: 6px; padding: 6px 10px; gap: 4px 10px; }
   #fila-superior #mat-resultado.hidden { display: none; }
@@ -6300,6 +6321,9 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
   fila.id = 'fila-superior';
   tablero.before(fila);
   fila.append(tablero, cantos);
+  // El buscador de material va arriba y la medida debajo
+  const material = document.getElementById('bloque-material');
+  material.parentElement.querySelector(':scope > .grid').before(material);
 })();
 </script>
 
@@ -6352,7 +6376,7 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
     <button type="button" id="acc-admin">🔒 Admin</button>
   </form>
   <div id="acc-msg" role="status"></div>
-  <small style="color:#94a3b8">Versión 26/12 - 5</small>
+  <small style="color:#94a3b8">Versión 26/12 - 6</small>
 </dialog>
 <dialog id="mst"><h3>Panel master</h3><div id="mst-lista"></div><button type="button" id="mst-cerrar">Cerrar</button></dialog>
 <script>
