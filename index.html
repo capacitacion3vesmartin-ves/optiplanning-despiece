@@ -6275,30 +6275,33 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
 </script>
 
 <style>
-/* Tablero compacto: datos a la izquierda y material a la derecha (solo en pantalla ancha) */
-@media screen and (min-width: 1400px) {
-  #mat-resultado .mr-chips { flex-direction: row !important; align-items: center !important; }
-}
-@media screen and (min-width: 1000px) {
-  #bloque-tablero > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 14px; padding: 8px 12px; }
-  #bloque-tablero > div { position: relative; }
-  /* sin fila de título: el máximo del tablero queda arriba a la derecha */
-  #bloque-tablero > div > div:first-child { position: absolute; top: 7px; right: 12px; margin: 0; padding: 0; border: 0; z-index: 1; }
-  #bloque-tablero > div > div:first-child > span:first-child { display: none; }
-  #btn-refilado { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
-  #bloque-tablero > div > .grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .7fr); gap: 8px; align-self: start; align-items: start; }
-  #bloque-tablero label { margin-bottom: 2px; line-height: 16px; }
-  #formato-lista, #btn-refilado, #tablero-espesor, #mat-buscar { height: 34px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
-  #bloque-material { margin: 0; padding: 0 0 0 14px; border-top: 0; border-left: 1px dashed rgb(var(--v-200)); min-width: 0; }
-  #mat-resultado { margin-top: 5px; padding: 5px 10px; gap: 3px 10px; flex-wrap: nowrap; }
-  #mat-resultado.hidden { display: none; }
-  #mat-resultado > :first-child { min-width: 0; }
-  #mat-resultado .mr-etq { display: none; }
-  #mat-resultado .mr-nom { font-size: 12.5px; }
-  #mat-resultado .mr-chips { flex: none; flex-direction: column; align-items: flex-end; gap: 3px; }
-  #mat-resultado .mat-chip { font-size: 10px; padding: 1px 8px; }
+/* Dos cuadros lado a lado: tablero (formato y material) y cantos */
+@media screen and (min-width: 1100px) {
+  #fila-superior { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; align-items: stretch; }
+  #fila-superior > #bloque-tablero { border: 0; margin: 0 !important; padding: 0 !important; display: flex; flex-direction: column; }
+  #fila-superior > #bloque-tablero > div { flex: 1; padding: 8px 12px; }
+  #fila-superior > #panel-cantos { margin: 0; min-width: 0; }
+  #fila-superior #bloque-tablero > div > div:first-child { margin-bottom: 6px; padding-bottom: 4px; }
+  #fila-superior #bloque-tablero > div > .grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .8fr); gap: 8px; align-items: end; }
+  #fila-superior label[for="mat-buscar"], #bloque-tablero .grid label { margin-bottom: 2px; }
+  #fila-superior #bloque-material { margin-top: 8px; padding-top: 6px; }
+  #fila-superior #btn-refilado { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+  #fila-superior #mat-resultado { margin-top: 6px; padding: 6px 10px; gap: 4px 10px; }
+  #fila-superior #mat-resultado.hidden { display: none; }
+  #fila-superior #mat-resultado .mr-nom { font-size: 13px; }
+  #fila-superior #lista-etiquetas-canto { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+  .revisando #fila-superior { display: none; }
 }
 </style>
+<script>
+(function () {
+  const tablero = document.getElementById('bloque-tablero'), cantos = document.getElementById('panel-cantos');
+  const fila = document.createElement('div');
+  fila.id = 'fila-superior';
+  tablero.before(fila);
+  fila.append(tablero, cantos);
+})();
+</script>
 
 <!-- ===== Acceso con usuario y contraseña ===== -->
 <style>
@@ -6349,7 +6352,7 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
     <button type="button" id="acc-admin">🔒 Admin</button>
   </form>
   <div id="acc-msg" role="status"></div>
-  <small style="color:#94a3b8">Versión 26/12 - 4</small>
+  <small style="color:#94a3b8">Versión 26/12 - 5</small>
 </dialog>
 <dialog id="mst"><h3>Panel master</h3><div id="mst-lista"></div><button type="button" id="mst-cerrar">Cerrar</button></dialog>
 <script>
