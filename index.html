@@ -1036,14 +1036,6 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
   <div id="contenedor-principal" class="max-w-[1680px] mx-auto print-container bg-white rounded-xl shadow-sm border border-emerald-200 p-4 sm:p-6">
     <!-- Encabezado: Barra de Formatos + Ficha del Tablero -->
     <div id="bloque-tablero" class="border-b-2 border-emerald-600 pb-4 mb-5">
-      <div class="no-print mb-3 bg-white border border-emerald-200 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
-          <i class="fa-solid fa-vector-square text-orange-500"></i>
-          Formatos
-        </span>
-        <div id="barra-formatos" class="flex flex-wrap gap-2.5 items-center"></div>
-      </div>
-
       <div class="bg-emerald-50/30 p-3.5 rounded-lg border border-emerald-200 text-xs sm:text-sm">
         <div class="font-bold text-emerald-800 border-b border-emerald-100 pb-1.5 mb-3 flex flex-wrap items-center justify-between gap-2">
           <span class="uppercase tracking-wider text-xs flex items-center gap-1.5">
@@ -1055,7 +1047,8 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
           <div>
             <label class="text-slate-600 font-medium block text-[11px] mb-1">Formato</label>
-            <div class="flex items-center gap-2">
+            <select id="formato-lista" onchange="elegirFormato(this.value)" class="no-print w-full bg-white border border-emerald-200 rounded px-2 py-1 font-bold text-emerald-900 focus:ring-1 focus:ring-emerald-500 outline-none cursor-pointer"></select>
+            <div id="formato-manual" class="flex items-center gap-2 mt-1">
               <input type="number" id="tablero-largo" value="2440" min="1" oninput="actualizarEstadoBotonesFormato(); revalidarTodo()" class="w-full text-center bg-white border border-emerald-200 rounded px-2 py-1 font-bold text-emerald-900 focus:ring-1 focus:ring-emerald-500 outline-none">
               <span class="text-slate-400 font-bold text-xs">×</span>
               <input type="number" id="tablero-ancho" value="2140" min="1" oninput="actualizarEstadoBotonesFormato(); revalidarTodo()" class="w-full text-center bg-white border border-emerald-200 rounded px-2 py-1 font-bold text-emerald-900 focus:ring-1 focus:ring-emerald-500 outline-none">
@@ -2913,49 +2906,39 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       { largo: 2440, ancho: 1830 }
     ];
 
+    let formatoManual = false;
+
     function renderizarFormatos() {
-      const cont = document.getElementById('barra-formatos');
-      if (!cont) return;
-      cont.innerHTML = FORMATOS_PLANCHA.map(f => {
-        const a = (f.ancho / 1000).toFixed(2), l = (f.largo / 1000).toFixed(2);
-        const m2 = ((f.largo * f.ancho) / 1e6).toFixed(2);
-        return `
-          <button type="button" class="fmt-card" data-largo="${f.largo}" data-ancho="${f.ancho}" aria-pressed="false"
-                  onclick="seleccionarFormatoPlancha(${f.largo}, ${f.ancho})" title="Largo ${f.largo} mm × Ancho ${f.ancho} mm">
-            <span class="fmt-vis">
-              <span class="fmt-cota-top">${l}</span>
-              <span class="fmt-cota-izq">${a}</span>
-              <span class="fmt-plancha" style="aspect-ratio:${f.largo} / ${f.ancho}"></span>
-            </span>
-            <span class="fmt-texto">
-              <b>${a} × ${l} <small>m</small></b>
-              <em>${f.ancho} × ${f.largo} mm · ${m2} m²</em>
-            </span>
-            <i class="fa-solid fa-circle-check fmt-check"></i>
-          </button>`;
-      }).join('') + `<span id="fmt-personalizado" class="fmt-custom hidden"><i class="fa-solid fa-pen-ruler mr-1"></i>Medida personalizada</span>`;
+      const lista = document.getElementById('formato-lista');
+      if (!lista) return;
+      lista.innerHTML = FORMATOS_PLANCHA.map(f =>
+        `<option value="${f.largo}x${f.ancho}">${(f.ancho / 1000).toFixed(2)} × ${(f.largo / 1000).toFixed(2)} m</option>`
+      ).join('') + '<option value="manual">Manual (escribir medida)</option>';
     }
 
-    function seleccionarFormatoPlancha(largoMm, anchoMm) {
-      document.getElementById('tablero-largo').value = largoMm;
-      document.getElementById('tablero-ancho').value = anchoMm;
+    function elegirFormato(valor) {
+      formatoManual = valor === 'manual';
+      if (!formatoManual) {
+        const [largo, ancho] = valor.split('x');
+        document.getElementById('tablero-largo').value = largo;
+        document.getElementById('tablero-ancho').value = ancho;
+      }
       actualizarEstadoBotonesFormato();
       revalidarTodo();
+      programarGuardadoLibro();
+      if (formatoManual) document.getElementById('tablero-largo').focus();
     }
 
+    // Las casillas de largo y ancho solo se ven en pantalla con formato manual (al imprimir salen siempre)
     function actualizarEstadoBotonesFormato() {
-      const largoActual = parseInt(document.getElementById('tablero-largo').value);
-      const anchoActual = parseInt(document.getElementById('tablero-ancho').value);
-      let alguno = false;
-      document.querySelectorAll('#barra-formatos .fmt-card').forEach(btn => {
-        const bLargo = parseInt(btn.dataset.largo), bAncho = parseInt(btn.dataset.ancho);
-        const coincide = (largoActual === bLargo && anchoActual === bAncho) || (largoActual === bAncho && anchoActual === bLargo);
-        btn.classList.toggle('activo', coincide);
-        btn.setAttribute('aria-pressed', coincide ? 'true' : 'false');
-        if (coincide) alguno = true;
-      });
-      const chip = document.getElementById('fmt-personalizado');
-      if (chip) chip.classList.toggle('hidden', alguno || isNaN(largoActual) || isNaN(anchoActual));
+      const lista = document.getElementById('formato-lista'), cajas = document.getElementById('formato-manual');
+      const largo = document.getElementById('tablero-largo'), ancho = document.getElementById('tablero-ancho');
+      if (!lista || !cajas) return;
+      if (document.activeElement === largo || document.activeElement === ancho) formatoManual = true;
+      const valor = Number(largo.value) + 'x' + Number(ancho.value);
+      const deLista = !formatoManual && FORMATOS_PLANCHA.some(f => f.largo + 'x' + f.ancho === valor);
+      lista.value = deLista ? valor : 'manual';
+      cajas.classList.toggle('formato-oculto', deLista);
     }
 
     /* ================= TECLAS L / A EN LAS CASILLAS DE LADO ================= */
@@ -3220,6 +3203,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
     function aplicarEstadoHoja(est) {
       if (typeof filasEliminadasRev !== 'undefined') { filasEliminadasRev = []; ocultarToastRev(); }
       revision = { activo: false, escala: Math.min(REV_ESCALA_MAX, (est.rev && est.rev.escala) || REV_ESCALA_DEFECTO) };
+      formatoManual = false;
       document.getElementById('tablero-largo').value = est.largo;
       document.getElementById('tablero-ancho').value = est.ancho;
       document.getElementById('tablero-espesor').value = est.espesor;
@@ -6274,6 +6258,22 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
 })();
 </script>
 
+<style>@media screen { #formato-manual.formato-oculto { display: none; } }</style>
+<script>
+// Al hacer clic en una casilla se selecciona todo su contenido, para borrar o reemplazar de una vez
+(function () {
+  let recien = null;
+  document.addEventListener('focusin', e => {
+    const el = e.target;
+    if (!el.matches('#contenedor-principal input[type=number], #contenedor-principal input[type=text]')) return;
+    recien = el; el.select();
+  });
+  // Sin esto, al soltar el clic el navegador quitaría la selección
+  document.addEventListener('mouseup', e => { if (e.target === recien) e.preventDefault(); recien = null; }, true);
+  document.addEventListener('keydown', () => { recien = null; }, true);
+})();
+</script>
+
 <!-- ===== Acceso con usuario y contraseña ===== -->
 <style>
   #acc, #mst { margin: auto; width: min(360px, 94vw); max-height: 90vh; border: 0; border-radius: 18px; padding: 22px; background: #fff; color: #334155; box-shadow: 0 20px 60px rgba(0,0,0,.4); font-size: 14px; }
@@ -6323,7 +6323,7 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
     <button type="button" id="acc-admin">🔒 Admin</button>
   </form>
   <div id="acc-msg" role="status"></div>
-  <small style="color:#94a3b8">Versión 26/12 - 2</small>
+  <small style="color:#94a3b8">Versión 26/12 - 3</small>
 </dialog>
 <dialog id="mst"><h3>Panel master</h3><div id="mst-lista"></div><button type="button" id="mst-cerrar">Cerrar</button></dialog>
 <script>
