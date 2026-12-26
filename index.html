@@ -800,6 +800,9 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
   <script>
     try { if (localStorage.getItem('optiplanning_modo_v1') === 'oscuro') document.documentElement.dataset.modo = 'oscuro'; } catch (e) { /* sin almacenamiento */ }
   </script>
+<style>
+  #tabla-body input.falta-cantidad, #tabla-body input.falta-cantidad:focus { background-color: #facc15 !important; color: #000 !important; }
+</style>
 </head>
 <body class="fondo-destello min-h-screen text-slate-700 p-2 sm:p-5">
 
@@ -1106,7 +1109,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
         <button onclick="eliminarUltimaFila()" title="Quitar la última fila" class="bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-300 font-semibold py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
           <i class="fa-solid fa-minus"></i>
         </button>
-        <button onclick="limpiarTabla()" title="Limpiar hoja" class="bg-white hover:bg-orange-50 text-slate-600 hover:text-orange-600 border border-slate-200 hover:border-orange-200 font-medium py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
+        <button onclick="limpiarTabla()" title="Limpiar hoja (Ctrl + Supr)" class="bg-white hover:bg-orange-50 text-slate-600 hover:text-orange-600 border border-slate-200 hover:border-orange-200 font-medium py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
           <i class="fa-solid fa-eraser"></i> Limpiar Hoja
         </button>
 
@@ -1122,6 +1125,13 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
         <div id="leyenda-atajos" class="hidden text-xs bg-emerald-50/60 border border-emerald-200 px-3 py-1.5 rounded-md flex flex-wrap items-center gap-2.5 text-slate-700"></div>
         <button type="button" id="btn-atajos" onclick="abrirModalAtajos()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-1.5 px-3 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
           <i class="fa-solid fa-keyboard"></i> Atajos
+        </button>
+        <input type="file" id="archivo-excel" accept=".xls,.xlsx,.xlsm,.csv" class="hidden" onchange="importarArchivo(this)">
+        <button type="button" onclick="document.getElementById('archivo-excel').click()" title="Cargar piezas desde un Excel (.xls, .xlsx) o CSV" class="bg-sky-700 hover:bg-sky-800 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm">
+          <i class="fa-solid fa-file-import"></i> Importar Excel
+        </button>
+        <button type="button" onclick="descargarPlantilla()" title="Descargar la plantilla para llenar en Excel" class="bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 font-semibold py-1.5 px-3 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm">
+          <i class="fa-solid fa-download"></i> Plantilla
         </button>
         <button type="button" onclick="copiarPortapapelesOptiplanning()" title="Copiar para Optiplanning" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
           <i class="fa-solid fa-copy"></i> Copiar
@@ -1642,6 +1652,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
     // Aviso de respaldo si recargan o cierran desde la barra del navegador con datos
     window.addEventListener('beforeunload', function(e) {
       if (typeof guardarLibro === 'function') guardarLibro();
+      if (window.OPTI_SIN_AVISO || sessionStorage.getItem('opti_sesion')) return; // con cuenta ya queda guardado
       const hayDatosTabla = Array.from(document.querySelectorAll('#tabla-body tr')).some(fila =>
         Array.from(fila.querySelectorAll('input:not([type="checkbox"]), select')).some(el => el.value.trim() !== '')
       );
@@ -1651,6 +1662,15 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
         e.returnValue = '';
       }
     });
+
+    // Ctrl + Supr: limpiar la hoja (se atiende antes que "Supr = borrar celda")
+    window.addEventListener('keydown', function(e) {
+      if (e.key !== 'Delete' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+      if (['modal-3d', 'modal-atajos', 'modal-cantos', 'ventana-copiado'].some(id => !document.getElementById(id)?.classList.contains('hidden'))) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat) limpiarTabla();
+    }, true);
 
     // Listener global en captura para Supr en selects
     document.addEventListener('keydown', function(e) {
@@ -1859,6 +1879,35 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       }
     }
 
+    // Pieza con medidas pero sin cantidad: la casilla de cantidad se pinta de amarillo
+    function marcarCantidadFaltante(fila) {
+      const [cant, largo, ancho] = [2, 3, 4].map(n => fila.querySelector(`td:nth-child(${n}) input`));
+      if (!cant || !largo || !ancho) return;
+      const falta = (largo.value.trim() !== '' || ancho.value.trim() !== '') && !(parseInt(cant.value, 10) > 0);
+      cant.classList.toggle('falta-cantidad', falta);
+      cant.title = falta ? 'Falta la cantidad' : '';
+    }
+    ['input', 'change'].forEach(ev => document.addEventListener(ev, e => {
+      const fila = e.target.closest?.('#tabla-body tr');
+      if (fila) marcarCantidadFaltante(fila);
+    }));
+
+    // Perforación o ranura a medio especificar: se resalta en rojo suave lo que falta
+    function marcarServicioIncompleto(fila) {
+      const el = (n, t) => fila.querySelector(`td:nth-child(${n}) ${t}`);
+      const perfCant = el(10, 'input'), perfLado = el(11, 'select'), ranLado = el(12, 'select');
+      if (!perfCant || !perfLado || !ranLado) return;
+      const marcar = (campo, aviso) => { campo.classList.add('alerta-medida'); campo.title = aviso; };
+      [perfCant, perfLado, ranLado].forEach(c => c.removeAttribute('title'));
+      const hayCant = perfCant.value.trim() !== '', lado = perfLado.value;
+      if (hayCant && lado.length < 2) marcar(perfLado, 'Falta especificar el lado: L1, L2, A1 o A2');
+      else if (lado && lado.length < 2) marcar(perfLado, 'Falta especificar si es 1 o 2');
+      if (lado && !hayCant) marcar(perfCant, 'Falta la cantidad de perforaciones');
+      const hayRanura = [13, 14, 15].some(n => (el(n, 'input')?.value || '').trim() !== '' && !el(n, 'input').disabled);
+      if (ranLado.value.length === 1) marcar(ranLado, 'Falta especificar si es 1 o 2');
+      else if (!ranLado.value && hayRanura && !ranLado.disabled) marcar(ranLado, 'Falta especificar el lado de la ranura');
+    }
+
     function validarFila(fila) {
       const { maxLargo, maxAncho, espesor } = obtenerLimitesTablero();
       const inputLargo = fila.querySelector('td:nth-child(3) input');
@@ -1879,6 +1928,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       const todosSelectsCanto = [cL1, cL2, cA1, cA2];
 
       fila.classList.remove('fila-amarilla-suave');
+      marcarCantidadFaltante(fila);
       [inputLargo, inputAncho].forEach(el => { if (el) el.removeAttribute('title'); });
       todosSelectsCanto.forEach(s => { if (s) s.title = describirCanto(s.value); });
       [inputLargo, inputAncho, ...todosSelectsCanto, selectPerfLado, selectRanLado, inputRanDist, inputRanProf, inputRanEs].forEach(el => {
@@ -1929,7 +1979,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       if (inputPerfCant && inputPerfCant.value.trim() !== '') {
         const cantPerfActual = parseFloat(inputPerfCant.value);
         const ladoPerf = selectPerfLado ? selectPerfLado.value : '';
-        const longitudPieza = (ladoPerf === 'A1' || ladoPerf === 'A2') ? (ancho || largo) : (largo || ancho);
+        const longitudPieza = ladoPerf.startsWith('A') ? (ancho || largo) : (largo || ancho);
         const perfEsperadas = obtenerPerforacionesEsperadasPorLongitud(longitudPieza);
         if ((perfEsperadas !== null && (isNaN(cantPerfActual) || cantPerfActual !== perfEsperadas)) || (!isNaN(cantPerfActual) && cantPerfActual < 2)) {
           inputPerfCant.classList.add('alerta-perf-azul');
@@ -1937,19 +1987,23 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       }
 
       if (selectPerfLado && selectPerfLado.value !== '' && largo > 0 && ancho > 0) {
-        if (['L1', 'L2'].includes(selectPerfLado.value) && ancho > largo) { selectPerfLado.classList.add('alerta-medida'); inputLargo.classList.add('alerta-medida'); }
-        else if (['A1', 'A2'].includes(selectPerfLado.value) && largo > ancho) { selectPerfLado.classList.add('alerta-medida'); inputAncho.classList.add('alerta-medida'); }
+        if (selectPerfLado.value.startsWith('L') && ancho > largo) { selectPerfLado.classList.add('alerta-medida'); inputLargo.classList.add('alerta-medida'); }
+        else if (selectPerfLado.value.startsWith('A') && largo > ancho) { selectPerfLado.classList.add('alerta-medida'); inputAncho.classList.add('alerta-medida'); }
       }
 
       if (selectRanLado && selectRanLado.value !== '' && largo > 0 && ancho > 0) {
-        if (['L1', 'L2'].includes(selectRanLado.value) && ancho > largo) { selectRanLado.classList.add('alerta-medida'); inputLargo.classList.add('alerta-medida'); }
-        else if (['A1', 'A2'].includes(selectRanLado.value) && largo > ancho) { selectRanLado.classList.add('alerta-medida'); inputAncho.classList.add('alerta-medida'); }
+        if (selectRanLado.value.startsWith('L') && ancho > largo) { selectRanLado.classList.add('alerta-medida'); inputLargo.classList.add('alerta-medida'); }
+        else if (selectRanLado.value.startsWith('A') && largo > ancho) { selectRanLado.classList.add('alerta-medida'); inputAncho.classList.add('alerta-medida'); }
         const cantoMismo = { L1: cL1, L2: cL2, A1: cA1, A2: cA2 }[selectRanLado.value];
         if (cantoMismo && tipoCanto(cantoMismo.value) === 'GRUESO') { cantoMismo.classList.add('alerta-medida'); selectRanLado.classList.add('alerta-medida'); }
       }
 
       if (medidasRanuraHabilitadas) {
-        if (inputRanDist && inputRanDist.value.trim() !== '' && parseFloat(inputRanDist.value) < 6) inputRanDist.classList.add('alerta-medida');
+        if (inputRanDist) {
+          inputRanDist.removeAttribute('title');
+          const d = parseFloat(inputRanDist.value);
+          if (!isNaN(d) && (d < 6 || d > 25)) { inputRanDist.classList.add('alerta-medida'); inputRanDist.title = 'Distancia de ranura: de 6 a 25 mm'; }
+        }
         if (inputRanProf && inputRanProf.value.trim() !== '') {
           const p = parseFloat(inputRanProf.value);
           if (!isNaN(p) && (p < 5 || (espesor === 18 && p > 10))) inputRanProf.classList.add('alerta-medida');
@@ -1960,6 +2014,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
         }
       }
 
+      marcarServicioIncompleto(fila);
       sincronizarDescripcion1(fila, aplicaPartirOCortar, medida70a139);
     }
 
@@ -2011,7 +2066,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       const extra = tipo === 'ran' ? 'validarPrioridadRanuraGlobal();' : '';
       return `
         <select onkeydown="manejarTeclaLado(event, this)" onchange="validarFila(this.closest('tr')); ${extra} actualizarTotales()" class="nav-cell select-print w-full bg-transparent border-0 focus:bg-emerald-50/60 focus:ring-1 focus:ring-emerald-500 text-center py-1 rounded font-semibold text-slate-800 outline-none appearance-none cursor-pointer transition-colors">
-          <option value="" selected></option><option value="L1">L1</option><option value="L2">L2</option><option value="A1">A1</option><option value="A2">A2</option>
+          <option value="" selected></option><option value="L1">L1</option><option value="L2">L2</option><option value="A1">A1</option><option value="A2">A2</option><option value="L" hidden>L</option><option value="A" hidden>A</option>
         </select>
       `;
     }
@@ -2061,7 +2116,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
           });
           if (cantPerf > 0 || ladoPerf) piezasPerf += cant;
           if (cantPerf > 0) totalPerf += cant * cantPerf;
-          if (ladoRan) { piezasRan += cant; mmRanura += cant * ((ladoRan === 'L1' || ladoRan === 'L2') ? largo : ancho); }
+          if (ladoRan) { piezasRan += cant; mmRanura += cant * (ladoRan.startsWith('L') ? largo : ancho); }
         }
       });
       document.getElementById('total-filas').textContent = filas.length;
@@ -2416,7 +2471,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
         },
         perf: {
           cant: Math.max(0, parseInt(f.querySelector('td:nth-child(10) input')?.value) || 0),
-          lado: f.querySelector('td:nth-child(11) select')?.value || ''
+          lado: (f.querySelector('td:nth-child(11) select')?.value || '').replace(/^[LA]$/, '')
         },
         ranura: {
           lado: document.getElementById('m3d-ran-lado').value,
@@ -2879,7 +2934,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       if (k === 'l' || k === 'a') {
         const L = k.toUpperCase();
         nuevo = actual === L + '1' ? L + '2' : L + '1';
-      } else if ((k === '1' || k === '2') && /^[LA][12]$/.test(actual)) {
+      } else if ((k === '1' || k === '2') && /^[LA][12]?$/.test(actual)) {
         nuevo = actual[0] + k;
       } else if (k.length === 1 && /[a-z0-9]/.test(k)) {
         event.preventDefault();   // cualquier otra letra o número no debe activar la búsqueda nativa
@@ -5629,5 +5684,720 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
     window.addEventListener('load', programarPlanchas);
     programarPlanchas();
   </script>
+  <script>
+    /* ================= IMPORTAR EXCEL / CSV ================= */
+    const MAX_FILAS_IMPORTADAS = 1000;
+    // Orden de las celdas de una fila de la planilla, con los encabezados que se aceptan para cada una
+    const COLUMNAS_IMPORTAR = [
+      ['CANT', 'CANTIDAD', 'CANTPIEZAS', 'CMINIMA', 'PMINQ', 'CTD', 'QTY'],
+      ['LARGO', 'LARGURA', 'LARGOMM', 'PLENGTH'],
+      ['ANCHO', 'ANCHURA', 'ANCHOMM', 'PWIDTH'],
+      ['VETA', 'PGRAIN'],
+      ['L1', 'LARGO1', 'MATCHAPSUP', 'PEDGEMATUP'],
+      ['L2', 'LARGO2', 'MATCHAPINF', 'PEGDEMATLO'],
+      ['A1', 'ANCHO1', 'MATCHAPIZQ', 'PEDGEMATSX'],
+      ['A2', 'ANCHO2', 'MATCHAPDE', 'MATCHAPDER', 'PEDGEMATDX'],
+      ['PERFCANT', 'PERFORACIONCANT', 'PERFORACIONES'],
+      ['PERFLADO', 'PERFORACIONLADO'],
+      ['RANLADO', 'RANURALADO'],
+      ['DIST', 'RANDIST', 'RANURADIST'],
+      ['PROF', 'RANPROF', 'RANURAPROF'],
+      ['ES', 'ESP', 'RANES', 'RANURAES'],
+      ['DESCRIPCION1', 'DESCRIPCIONI', 'IDESCRIPCION', 'DESCRIPCION', 'DETALLE', 'PIEZA', 'PIDESC'],
+      ['DESCRIPCION2', 'DESCRIPCIONII', 'IIDESCRIPCION', 'PIIDESC'],
+      ['CORTE45'],
+      ['ESPECIAL']
+    ];
+    const claveColumna = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const numeroCelda = t => { const x = String(t ?? '').trim().replace(/\s|mm$/gi, ''); return /^\d+([.,]\d+)?$/.test(x) ? Math.round(parseFloat(x.replace(',', '.')) * 10) / 10 : NaN; };
+
+    async function leerXlsx(buffer) {
+      const v = new DataView(buffer), bytes = new Uint8Array(buffer), texto = new TextDecoder();
+      let fin = buffer.byteLength - 22;
+      while (fin >= 0 && v.getUint32(fin, true) !== 0x06054b50) fin--;
+      if (fin < 0) throw new Error('El archivo no es un Excel .xlsx válido.');
+      const entradas = {};
+      let p = v.getUint32(fin + 16, true);
+      for (let i = 0; i < v.getUint16(fin + 10, true); i++) {
+        const n = v.getUint16(p + 28, true);
+        entradas[texto.decode(bytes.subarray(p + 46, p + 46 + n))] = { metodo: v.getUint16(p + 10, true), tam: v.getUint32(p + 20, true), pos: v.getUint32(p + 42, true) };
+        p += 46 + n + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+      }
+      const xml = async nombre => {
+        const e = entradas[nombre];
+        if (!e) return null;
+        const ini = e.pos + 30 + v.getUint16(e.pos + 26, true) + v.getUint16(e.pos + 28, true);
+        let datos = bytes.subarray(ini, ini + e.tam);
+        if (e.metodo === 8) {
+          if (typeof DecompressionStream === 'undefined') throw new Error('Este navegador no puede abrir .xlsx. Actualízalo o guarda el archivo como CSV.');
+          datos = await new Response(new Blob([datos]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+        }
+        return new DOMParser().parseFromString(texto.decode(datos), 'application/xml');
+      };
+      const tags = (n, t) => Array.from(n.getElementsByTagNameNS('*', t));
+      const compartidos = await xml('xl/sharedStrings.xml');
+      const textos = compartidos ? tags(compartidos, 'si').map(si => tags(si, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('')) : [];
+      const nombres = Object.keys(entradas).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a, b) => a.match(/\d+/)[0] - b.match(/\d+/)[0]);
+      const hojas = [];
+      for (const nombre of nombres) {
+        const doc = await xml(nombre);
+        hojas.push(tags(doc, 'row').map(row => {
+          const fila = [];
+          let sig = 0;
+          tags(row, 'c').forEach(c => {
+            const letras = (c.getAttribute('r') || '').replace(/\d/g, '');
+            const col = letras ? [...letras].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0) - 1 : sig;
+            sig = col + 1;
+            const tipo = c.getAttribute('t'), val = tags(c, 'v')[0]?.textContent ?? '';
+            fila[col] = tipo === 's' ? textos[+val] : tipo === 'inlineStr' ? tags(c, 't').map(t => t.textContent).join('') : val;
+          });
+          return fila;
+        }));
+      }
+      return hojas;
+    }
+
+    /* Lector de Excel 97-2003 (.xls). Devuelve las hojas visibles como filas de celdas. */
+    function leerXls(buffer) {
+      const v = new DataView(buffer), bytes = new Uint8Array(buffer);
+      if (buffer.byteLength < 512 || v.getUint32(0, true) !== 0xE011CFD0) throw new Error('El archivo no es un Excel .xls válido.');
+      // 1) Contenedor del archivo: tabla de sectores y directorio
+      const tam = 1 << v.getUint16(30, true), sector = n => (n + 1) * tam;
+      const difat = [];
+      for (let i = 0; i < 109; i++) difat.push(v.getUint32(76 + i * 4, true));
+      for (let s = v.getUint32(68, true), n = v.getUint32(72, true); n > 0; n--) {
+        for (let i = 0; i < tam / 4 - 1; i++) difat.push(v.getUint32(sector(s) + i * 4, true));
+        s = v.getUint32(sector(s) + tam - 4, true);
+      }
+      const fat = [];
+      difat.slice(0, v.getUint32(44, true)).forEach(s => { for (let i = 0; i < tam / 4; i++) fat.push(v.getUint32(sector(s) + i * 4, true)); });
+      const unir = partes => { const r = new Uint8Array(partes.reduce((n, p) => n + p.length, 0)); let o = 0; partes.forEach(p => { r.set(p, o); o += p.length; }); return r; };
+      const cadena = (ini, tabla, leer) => { const partes = []; for (let s = ini; s < 0xFFFFFFFA && partes.length <= tabla.length; s = tabla[s]) partes.push(leer(s)); return unir(partes); };
+      const grande = s => bytes.subarray(sector(s), sector(s) + tam);
+      const dir = cadena(v.getUint32(48, true), fat, grande), dv = new DataView(dir.buffer);
+      let raiz = null, libroXls = null;
+      for (let p = 0; p + 128 <= dir.length; p += 128) {
+        const nombre = new TextDecoder('utf-16le').decode(dir.subarray(p, p + Math.max(0, dv.getUint16(p + 64, true) - 2)));
+        const e = { ini: dv.getUint32(p + 116, true), largo: dv.getUint32(p + 120, true) };
+        if (p === 0) raiz = e;
+        if (nombre === 'Workbook') libroXls = e;
+      }
+      if (!libroXls) throw new Error('Este .xls es de un formato muy antiguo. Ábrelo en Excel y guárdalo como .xlsx.');
+      let datos;
+      if (libroXls.largo >= v.getUint32(56, true)) datos = cadena(libroXls.ini, fat, grande);
+      else {
+        const m = cadena(v.getUint32(60, true), fat, grande), mv = new DataView(m.buffer);
+        const miniFat = Array.from({ length: m.length / 4 }, (_, i) => mv.getUint32(i * 4, true));
+        const mini = cadena(raiz.ini, fat, grande);
+        datos = cadena(libroXls.ini, miniFat, s => mini.subarray(s * 64, s * 64 + 64));
+      }
+      datos = datos.subarray(0, libroXls.largo);
+      // 2) Registros del libro
+      const d = new DataView(datos.buffer, datos.byteOffset, datos.byteLength);
+      const registro = p => ({ id: d.getUint16(p, true), ini: p + 4, fin: p + 4 + d.getUint16(p + 2, true) });
+      const letras = (ini, n, ancho) => { let t = ''; for (let i = 0; i < n; i++) t += String.fromCharCode(ancho ? d.getUint16(ini + i * 2, true) : d.getUint8(ini + i)); return t; };
+      const hojasInfo = [], textos = [];
+      for (let p = 0; p + 4 <= datos.length;) {
+        const r = registro(p);
+        p = r.fin;
+        if (r.id === 0x000A) break;
+        if (r.id === 0x002F) throw new Error('El Excel está protegido con contraseña. Quítala y vuelve a importar.');
+        if (r.id === 0x0085) hojasInfo.push({ pos: d.getUint32(r.ini, true), visible: d.getUint8(r.ini + 4) === 0, tipo: d.getUint8(r.ini + 5) });
+        if (r.id !== 0x00FC) continue;
+        // Tabla de textos compartidos: puede continuar en varios registros
+        const trozos = [r];
+        while (p + 4 <= datos.length && d.getUint16(p, true) === 0x003C) { const c = registro(p); trozos.push(c); p = c.fin; }
+        let k = 0, q = r.ini + 8;
+        const avanzar = () => { while (q >= trozos[k].fin && k + 1 < trozos.length) { const sobra = q - trozos[k].fin; q = trozos[++k].ini + sobra; } };
+        for (let i = 0, total = d.getUint32(r.ini + 4, true); i < total; i++) {
+          avanzar();
+          let n = d.getUint16(q, true);
+          const op = d.getUint8(q + 2);
+          let ancho = op & 1, extra = 0, formatos = 0;
+          q += 3;
+          if (op & 8) { formatos = d.getUint16(q, true); q += 2; }
+          if (op & 4) { extra = d.getUint32(q, true); q += 4; }
+          let t = '';
+          while (n > 0) {
+            if (q >= trozos[k].fin) { q = trozos[++k].ini; ancho = d.getUint8(q++) & 1; }
+            const caben = Math.min(n, Math.floor((trozos[k].fin - q) / (ancho ? 2 : 1)));
+            t += letras(q, caben, ancho); q += caben * (ancho ? 2 : 1); n -= caben;
+          }
+          q += formatos * 4 + extra;
+          textos.push(t);
+        }
+      }
+      const deRk = x => { let n; if (x & 2) n = x >> 2; else { const f = new DataView(new ArrayBuffer(8)); f.setInt32(4, x & ~3, true); n = f.getFloat64(0, true); } return x & 1 ? n / 100 : n; };
+      // 3) Celdas de cada hoja visible
+      return hojasInfo.filter(h => h.visible && h.tipo === 0).map(h => {
+        const filas = [];
+        const poner = (f, c, val) => { (filas[f] || (filas[f] = []))[c] = String(val); };
+        let pendiente = null, nivel = 0;
+        for (let p = h.pos; p + 4 <= datos.length;) {
+          const r = registro(p), i = r.ini;
+          p = r.fin;
+          if (r.id === 0x0809) nivel++;
+          if (r.id === 0x000A && --nivel <= 0) break;
+          if (nivel > 1) continue;
+          if (r.id === 0x0207 && pendiente) { poner(...pendiente, letras(i + 3, d.getUint16(i, true), d.getUint8(i + 2) & 1)); pendiente = null; }
+          if (![0x00FD, 0x0203, 0x027E, 0x00BD, 0x0204, 0x0006].includes(r.id)) continue;
+          const f = d.getUint16(i, true), c = d.getUint16(i + 2, true);
+          if (r.id === 0x00FD) poner(f, c, textos[d.getUint32(i + 6, true)] ?? '');
+          else if (r.id === 0x0203) poner(f, c, d.getFloat64(i + 6, true));
+          else if (r.id === 0x027E) poner(f, c, deRk(d.getInt32(i + 6, true)));
+          else if (r.id === 0x00BD) for (let j = i + 4, col = c; j + 6 <= r.fin - 2; j += 6, col++) poner(f, col, deRk(d.getInt32(j + 2, true)));
+          else if (r.id === 0x0204) poner(f, c, letras(i + 9, d.getUint16(i + 6, true), d.getUint8(i + 8) & 1));
+          else if (d.getUint16(i + 12, true) !== 0xFFFF) poner(f, c, d.getFloat64(i + 6, true));
+          else if (d.getUint8(i + 6) === 0) pendiente = [f, c];
+        }
+        return Array.from(filas, x => x || []);
+      });
+    }
+
+    function leerCsv(buffer) {
+      let t = new TextDecoder('utf-8').decode(buffer);
+      if (t.includes('\ufffd')) t = new TextDecoder('windows-1252').decode(buffer);
+      t = t.replace(/^\ufeff/, '');
+      let sep = /^sep=(.)\r?\n/i.exec(t)?.[1];
+      if (sep) t = t.replace(/^.*\r?\n/, '');
+      else sep = ['\t', ';', ','].map(c => [c, t.slice(0, 2000).split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+      const filas = [[]];
+      let celda = '', comillas = false;
+      for (let i = 0; i < t.length; i++) {
+        const c = t[i];
+        if (comillas) { if (c !== '"') celda += c; else if (t[i + 1] === '"') { celda += '"'; i++; } else comillas = false; }
+        else if (c === '"' && celda === '') comillas = true;
+        else if (c === sep) { filas[filas.length - 1].push(celda); celda = ''; }
+        else if (c === '\n') { filas[filas.length - 1].push(celda); celda = ''; filas.push([]); }
+        else if (c !== '\r') celda += c;
+      }
+      filas[filas.length - 1].push(celda);
+      return [filas];
+    }
+
+    // Busca la fila de encabezados; sin encabezados asume: cantidad, largo, ancho, veta, L1, L2, A1, A2, descripciones
+    function interpretarTabla(filas) {
+      let inicio = 0, mapa = null;
+      const tieneMedidas = f => !isNaN(numeroCelda((f || [])[mapa[1]])) || !isNaN(numeroCelda((f || [])[mapa[2]]));
+      for (let i = 0; i < Math.min(filas.length, 30); i++) {
+        const claves = Array.from(filas[i] || [], claveColumna);
+        const tiene = d => claves.some(k => COLUMNAS_IMPORTAR[d].includes(k));
+        if (!tiene(1) || !tiene(2)) continue;
+        mapa = {};
+        // Grupo de cada columna (PERFORACION / RANURAS), según los títulos de arriba de los encabezados
+        const grupos = [];
+        for (let j = Math.max(0, i - 3); j <= i + 1; j++) {
+          const fila = Array.from(filas[j] || [], claveColumna);
+          if (!fila.some(k => /^(PERFORACION|RANURAS?(RPJ)?|CORTE45)$/.test(k))) continue;
+          let g = '';
+          for (let col = 0; col < fila.length + 6; col++) {
+            if (fila[col]) g = fila[col].startsWith('PERFORACION') ? 'PERF' : fila[col].startsWith('RANURA') ? 'RAN' : fila[col] === 'CORTE45' ? 'C45' : '';
+            if (g) grupos[col] = g;
+          }
+          break;
+        }
+        // La plantilla puede tener los encabezados repartidos en varias filas: se juntan todas
+        inicio = i + 1;
+        for (let j = i; j <= i + 2 && j < filas.length; j++) {
+          if (j > i && tieneMedidas(filas[j])) break;
+          let hallados = 0;
+          Array.from(filas[j] || []).forEach((t, col) => {
+            const k = claveColumna(t);
+            if (!k) return;
+            let destino = COLUMNAS_IMPORTAR.findIndex(a => a.includes(k));
+            if (grupos[col] === 'PERF' && k === 'CANT') destino = 8;
+            if (k === 'LADO') destino = grupos[col] === 'PERF' ? 9 : grupos[col] === 'RAN' ? 10 : grupos[col] === 'C45' ? 16 : -1;
+            if (destino < 0) return;
+            hallados++;
+            if (mapa[destino] === undefined) mapa[destino] = col;
+          });
+          if (hallados) inicio = j + 1;
+        }
+        break;
+      }
+      const sinEncabezados = !mapa;
+      if (sinEncabezados) mapa = { 0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 14: 8, 15: 9 };
+
+      const piezas = [], avisos = { sinCant: 0, omitidas: 0, cantos: new Set() };
+      filas.slice(inicio).forEach(fila => {
+        const crudo = k => String((fila || [])[mapa[k]] ?? '').trim();
+        const largo = numeroCelda(crudo(1)), ancho = numeroCelda(crudo(2));
+        if (isNaN(largo) && isNaN(ancho)) return;            // títulos, filas vacías, totales
+        if (isNaN(largo) || isNaN(ancho)) { avisos.omitidas++; return; }
+        let cant = Math.round(numeroCelda(crudo(0)));
+        if (!(cant > 0)) { cant = ''; avisos.sinCant++; }
+        const c = Array.from({ length: 18 }, (_, k) => crudo(k));
+        c[0] = String(cant); c[1] = String(largo); c[2] = String(ancho);
+        const veta = claveColumna(c[3]);
+        c[3] = veta === '1' || veta === 'SI' ? '1' : veta === '0' || veta === 'NO' ? '0' : '';
+        for (let k = 4; k <= 7; k++) {
+          const u = c[k].toUpperCase();
+          c[k] = u === 'D' ? 'DELGADO' : u === 'G' ? 'GRUESO' : u;
+          if (c[k] && !resolverCanto(c[k]).tipo) avisos.cantos.add(c[k]);
+        }
+        [9, 10].forEach(k => { const u = c[k].toUpperCase(); c[k] = ['L', 'A', 'L1', 'L2', 'A1', 'A2'].includes(u) ? u : ''; });
+        [8, 11, 12, 13].forEach(k => { const n = numeroCelda(c[k]); c[k] = isNaN(n) ? '' : String(n); });
+        const l45 = c[16].toUpperCase().match(/[LA][12]/g);   // lado(s) del corte 45°
+        if (l45) c[16] = '1';
+        [16, 17].forEach(k => { c[k] = ['1', 'X', 'SI', 'TRUE'].includes(claveColumna(c[k])); });
+        piezas.push(l45 ? { c, l45: l45.join(',') } : { c });
+      });
+      return { piezas, avisos, sinEncabezados };
+    }
+
+    async function importarArchivo(input) {
+      const archivo = input.files[0];
+      input.value = '';
+      if (!archivo) return;
+      try {
+        if (revision.activo) throw new Error('Sal del modo Revisar antes de importar.');
+        if (!/\.(xls|xlsx|xlsm|csv)$/i.test(archivo.name)) throw new Error('Usa un archivo .xls, .xlsx o .csv.');
+        const buffer = await archivo.arrayBuffer();
+        const hojas = /\.csv$/i.test(archivo.name) ? leerCsv(buffer) : /\.xls$/i.test(archivo.name) ? leerXls(buffer) : await leerXlsx(buffer);
+        const conPiezas = hojas.map(interpretarTabla).filter(x => x.piezas.length);
+        if (!conPiezas.length) throw new Error('No se encontraron piezas. Revisa que haya columnas de largo y ancho (puedes usar la Plantilla).');
+        // Cada hoja del Excel con piezas entra en su propia hoja
+        const lista = conPiezas;
+        const r = { piezas: [], sinEncabezados: lista[0].sinEncabezados, avisos: { sinCant: 0, omitidas: 0, cantos: new Set() } };
+        let extra = 0, nueva = false;
+
+        lista.forEach(x => {
+          extra += x.piezas.splice(MAX_FILAS_IMPORTADAS).length;
+          // Si la hoja actual ya tiene piezas, se importa en una hoja nueva para no borrar nada
+          let base = capturarEstadoHoja();
+          if (hojaTieneDatos(base)) {
+            nueva = true;
+            const mat = base.mat;
+            // Primero se usan las hojas vacías que ya existen (por ejemplo la "Hoja 2" del inicio)
+            const libre = libro.hojas.findIndex((h, i) => i > libro.activa && !hojaTieneDatos(h.estado));
+            if (libre >= 0) cambiarHoja(libre); else agregarHoja();
+            base = capturarEstadoHoja(); base.mat = mat;
+          }
+          r.piezas.push(...x.piezas);
+          r.avisos.sinCant += x.avisos.sinCant;
+          r.avisos.omitidas += x.avisos.omitidas;
+          x.avisos.cantos.forEach(c => r.avisos.cantos.add(c));
+          while (x.piezas.length < 8) x.piezas.push({ c: [] });
+          aplicarEstadoHoja({ ...base, filas: x.piezas, rev: null });
+          guardarHojaActivaEnLibro();
+        });
+        renderizarPestanas();
+        programarGuardadoLibro();
+        programarPlanchas();
+
+        const n = r.piezas.filter(f => f.c.length).length;
+        const notas = [`${n} fila(s) importadas${nueva ? ' en una hoja nueva' : ''}.`];
+        if (r.sinEncabezados) notas.push('El archivo no tiene encabezados: se leyó como cantidad, largo, ancho, veta, L1, L2, A1, A2. Revísalo.');
+        if (r.avisos.sinCant) notas.push(`${r.avisos.sinCant} sin cantidad (marcadas en amarillo).`);
+        if (r.avisos.omitidas) notas.push(`${r.avisos.omitidas} no se importaron porque les falta largo o ancho.`);
+        if (extra) notas.push(`${extra} filas quedaron fuera (máximo ${MAX_FILAS_IMPORTADAS}).`);
+        if (r.avisos.cantos.size) notas.push(`Cantos no reconocidos: ${[...r.avisos.cantos].join(', ')}.`);
+        if (r.piezas.every(f => !f.c.length || Math.max(+f.c[1], +f.c[2]) < 300)) notas.push('Las medidas son muy pequeñas: confirma que estén en milímetros.');
+        const porCompletar = r.piezas.filter(f => f.c.length && ((f.c[8] && String(f.c[9]).length < 2) || String(f.c[9]).length === 1 || String(f.c[10]).length === 1)).length;
+        if (porCompletar) notas.push(`${porCompletar} con perforación o ranura sin especificar el lado (en rojo).`);
+        const hayAviso = notas.length > 1;
+        mostrarBannerEstado(hayAviso ? 'error' : 'ok', notas.join(' '));
+        if (hayAviso) mostrarAvisoCopiado('error', 'Importado con avisos', notas.join(' '));
+      } catch (e) {
+        mostrarBannerEstado('error', e.message);
+        mostrarAvisoCopiado('error', 'No se importó', e.message);
+      }
+    }
+
+    function descargarPlantilla() {
+      const csv = 'sep=;\r\nCantidad;Largo;Ancho;Veta;L1;L2;A1;A2;Descripcion 1;Descripcion 2\r\n';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'Plantilla piezas.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+  </script>
+<!-- ===== Personalizar (colores y foto de fondo; se guarda en este navegador) ===== -->
+<style>
+  #franja-relleno { width: auto !important; min-width: 150px; gap: 8px; }
+  #btn-personalizar { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.45); background: rgba(255,255,255,.14); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+  #btn-personalizar:hover { background: rgba(255,255,255,.28); }
+  @media (max-width: 760px) { #btn-personalizar span { display: none; } }
+  #pers-foto { position: fixed; inset: 0; z-index: -1; background: center / cover no-repeat; display: none; pointer-events: none; }
+  #pers-panel { margin: auto; width: min(340px, 94vw); border: 0; border-radius: 16px; padding: 18px; background: #fff; color: #334155; box-shadow: 0 20px 60px rgba(0,0,0,.35); font-size: 14px; }
+  #pers-panel::backdrop { background: rgba(15,23,42,.35); }
+  #pers-panel h3 { font-weight: 800; font-size: 17px; margin-bottom: 8px; }
+  #pers-panel label { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; font-weight: 600; }
+  #pers-panel input[type=color] { width: 48px; height: 30px; cursor: pointer; }
+  #pers-panel button { width: 100%; margin-top: 8px; padding: 9px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-weight: 700; cursor: pointer; }
+  #pers-aviso { color: #b91c1c; font-size: 12px; font-weight: 700; margin-top: 6px; }
+  #pers-saludo { display: none; flex: none; align-items: center; gap: 10px; color: #fff; max-width: 260px; font-size: 13px; line-height: 1.25; }
+  #pers-saludo img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; }
+  #pers-saludo small { display: block; font-style: italic; opacity: .9; }
+  #pers-panel h4 { margin: 12px 0 2px; font-weight: 800; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+  #pers-panel input[type=text], #pers-panel select { width: 170px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 8px; }
+  #pers-panel .disenos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+  @media print { #pers-saludo { display: none !important; } }
+  /* Solo en pantalla: la impresión queda como siempre */
+  @media screen {
+    html[data-p-barra] #pers-saludo { color: var(--p-barra-texto); }
+    html[data-p-letra] body, html[data-p-letra] body :is(input, select, button, textarea, th, td) { font-family: var(--p-letra) !important; }
+    html[data-p-fila] #tabla-body tr:focus-within:not(.fila-amarilla-suave) > td:not(.alerta-medida, .alerta-perf-azul) { background-color: var(--p-fila) !important; }
+    html[data-p-barra] #franja-superior { background: var(--p-barra) !important; }
+    html[data-p-barra] #franja-titulo, html[data-p-barra] #franja-titulo small, html[data-p-barra] #btn-modo, html[data-p-barra] #btn-personalizar { color: var(--p-barra-texto) !important; text-shadow: none; }
+    html[data-p-botones] button:is(.bg-emerald-600, .bg-emerald-700, .bg-orange-500, .bg-orange-600) { background: var(--p-botones) !important; color: var(--p-botones-texto) !important; }
+    html[data-p-tabla] #contenedor-tabla #tabla-despiece thead tr th { background: var(--p-tabla) !important; color: var(--p-tabla-texto) !important; }
+    html[data-p-tabla] #contenedor-tabla #tabla-despiece thead th * { color: var(--p-tabla-texto) !important; }
+    html[data-p-fondo] body.fondo-destello { background: var(--p-fondo) !important; }
+    html[data-p-fondo] body.fondo-destello::before, html[data-p-foto] body.fondo-destello::before { display: none; }
+    html[data-p-foto] #pers-foto { display: block; }
+    html[data-p-foto] #contenedor-principal { background-color: rgb(255 255 255 / var(--p-tapa)) !important; }
+    html[data-p-foto][data-modo="oscuro"] #contenedor-principal { background-color: rgb(17 24 39 / var(--p-tapa)) !important; }
+  }
+  @media print { #pers-foto, #pers-panel { display: none !important; } }
+</style>
+<div id="pers-foto" aria-hidden="true"></div>
+<dialog id="pers-panel" class="no-print" aria-labelledby="pers-titulo">
+  <h3 id="pers-titulo">Personalizar</h3>
+  <label>Tu nombre <input type="text" data-t="nombre" maxlength="30"></label>
+  <label>Tu frase <input type="text" data-t="frase" maxlength="60" placeholder="Medir dos veces, cortar una"></label>
+  <label>Tu foto o logo <input type="file" id="pers-avatar" accept="image/*" style="max-width:170px;font-size:12px"></label>
+  <button type="button" id="pers-sin-avatar">Quitar foto o logo</button>
+  <h4>Diseños listos</h4>
+  <div class="disenos">
+    <button type="button" data-d="#5d3a1a,#8b5a2b,#6f4520,#f3e6d3">Madera</button>
+    <button type="button" data-d="#1e3a8a,#1d4ed8,#1e40af,#dbeafe">Azul</button>
+    <button type="button" data-d="#9d174d,#db2777,#be185d,#fce7f3">Rosado</button>
+    <button type="button" data-d="#1f2937,#4b5563,#374151,#e5e7eb">Gris</button>
+  </div>
+  <h4>A tu gusto</h4>
+  <label>Barra superior <input type="color" data-p="barra" value="#065f46"></label>
+  <label>Botones <input type="color" data-p="botones" value="#047857"></label>
+  <label>Encabezados de la tabla <input type="color" data-p="tabla" value="#065f46"></label>
+  <label>Color de fondo <input type="color" data-p="fondo" value="#d1fae5"></label>
+  <label>Fila donde escribes <input type="color" data-p="fila" value="#fed7aa"></label>
+  <label>Tipo de letra <select id="pers-letra"><option value="">Original</option><option value="Verdana, sans-serif">Verdana</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option></select></label>
+  <label>Foto de fondo <input type="file" id="pers-archivo" accept="image/*" style="max-width:170px;font-size:12px"></label>
+  <label>Cuánto se ve la foto <input type="range" id="pers-ver" min="0" max="60" value="25"></label>
+  <div id="pers-aviso" role="status"></div>
+  <button type="button" id="pers-quitar">Quitar foto</button>
+  <h4>Llevar a otra computadora</h4>
+  <button type="button" id="pers-exportar">Guardar mi diseño en un archivo</button>
+  <button type="button" id="pers-importar">Cargar un diseño guardado</button>
+  <input type="file" id="pers-json" accept=".json" hidden>
+  <button type="button" id="pers-reset">Restablecer diseño original</button>
+  <button type="button" id="pers-cerrar">Listo</button>
+</dialog>
+<script>
+(function () {
+  const K = 'optiplanning_personal_v1', KF = 'optiplanning_personal_foto_v1';
+  const $ = id => document.getElementById(id), raiz = document.documentElement;
+  const colores = document.querySelectorAll('#pers-panel [data-p]');
+  let cfg = { ver: 25 }, foto = '';
+  try { cfg = Object.assign(cfg, JSON.parse(localStorage.getItem(K) || '{}')); foto = localStorage.getItem(KF) || ''; } catch (e) {}
+  const texto = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114 > 150 ? '#111827' : '#ffffff'; };
+  function aplicar() {
+    colores.forEach(i => {
+      const k = i.dataset.p, v = cfg[k];
+      raiz.toggleAttribute('data-p-' + k, !!v);
+      if (v) { raiz.style.setProperty('--p-' + k, v); raiz.style.setProperty('--p-' + k + '-texto', texto(v)); }
+      i.value = v || i.defaultValue;
+    });
+    document.querySelectorAll('#pers-panel [data-t]').forEach(i => { if (i !== document.activeElement) i.value = cfg[i.dataset.t] || ''; });
+    $('pers-letra').value = cfg.letra || '';
+    raiz.toggleAttribute('data-p-letra', !!cfg.letra);
+    if (cfg.letra) raiz.style.setProperty('--p-letra', cfg.letra);
+    saludar();
+    raiz.toggleAttribute('data-p-foto', !!foto);
+    $('pers-foto').style.backgroundImage = foto ? 'url("' + foto + '")' : 'none';
+    raiz.style.setProperty('--p-tapa', 1 - cfg.ver / 100);
+    $('pers-ver').value = cfg.ver;
+  }
+  function guardar() {
+    $('pers-aviso').textContent = '';
+    try { localStorage.setItem(K, JSON.stringify(cfg)); if (foto) localStorage.setItem(KF, foto); else localStorage.removeItem(KF); }
+    catch (e) { $('pers-aviso').textContent = 'No hay espacio para guardar: se perderá al cerrar la página.'; }
+  }
+  colores.forEach(i => i.addEventListener('input', () => { cfg[i.dataset.p] = i.value; aplicar(); guardar(); }));
+  $('pers-ver').addEventListener('input', e => { cfg.ver = Number(e.target.value); aplicar(); guardar(); });
+  function leerImagen(input, max, listo) {
+    input.addEventListener('change', () => {
+      const f = input.files[0]; if (!f) return;
+      const url = URL.createObjectURL(f), img = new Image();
+      img.onload = () => {
+        // Se reduce la imagen para no llenar el espacio donde se guardan las hojas
+        const r = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); listo(c.toDataURL('image/jpeg', .75)); aplicar(); guardar();
+      };
+      img.onerror = () => { $('pers-aviso').textContent = 'No se pudo abrir esa foto. Prueba con una JPG o PNG.'; };
+      img.src = url; input.value = '';
+    });
+  }
+  leerImagen($('pers-archivo'), 1600, d => foto = d);
+  leerImagen($('pers-avatar'), 160, d => cfg.avatar = d);
+  $('pers-sin-avatar').onclick = () => { delete cfg.avatar; aplicar(); guardar(); };
+  const saludo = document.createElement('div');
+  saludo.id = 'pers-saludo';
+  saludo.innerHTML = '<img alt=""><div><b></b><small></small></div>';
+  $('franja-relleno').before(saludo);
+  function saludar() {
+    const h = new Date().getHours(), s = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+    let ses = null; try { ses = JSON.parse(sessionStorage.getItem('opti_sesion')); } catch (e) {}
+    const nombre = cfg.nombre || (ses && ses.nombre), frase = cfg.frase || (ses && ses.frase) || '';
+    saludo.style.display = nombre || frase || cfg.avatar ? 'flex' : 'none';
+    saludo.querySelector('b').textContent = nombre ? s + ', ' + nombre : s;
+    saludo.querySelector('small').textContent = frase;
+    const im = saludo.querySelector('img');
+    im.hidden = !cfg.avatar; if (cfg.avatar) im.src = cfg.avatar;
+  }
+  setInterval(saludar, 600000);
+  document.querySelectorAll('#pers-panel [data-t]').forEach(i => i.addEventListener('input', () => { cfg[i.dataset.t] = i.value; saludar(); guardar(); }));
+  $('pers-letra').onchange = e => { cfg.letra = e.target.value; aplicar(); guardar(); };
+  document.querySelectorAll('#pers-panel [data-d]').forEach(btn => btn.onclick = () => {
+    [cfg.barra, cfg.botones, cfg.tabla, cfg.fondo] = btn.dataset.d.split(','); aplicar(); guardar();
+  });
+  $('pers-exportar').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ cfg, foto })], { type: 'application/json' }));
+    a.download = 'Mi diseño Optiplanning.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('pers-importar').onclick = () => $('pers-json').click();
+  $('pers-json').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    e.target.value = '';
+    try {
+      const d = JSON.parse(await f.text()), c = d.cfg, nuevo = { ver: Math.min(60, Math.max(0, Number(c.ver) || 0)) };
+      const esImagen = v => typeof v === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v);
+      ['barra', 'botones', 'tabla', 'fondo', 'fila'].forEach(k => { if (/^#[0-9a-f]{6}$/i.test(c[k])) nuevo[k] = c[k]; });
+      ['nombre', 'frase'].forEach(k => { if (typeof c[k] === 'string') nuevo[k] = c[k].slice(0, 60); });
+      if (['Verdana, sans-serif', 'Arial, sans-serif', 'Georgia, serif'].includes(c.letra)) nuevo.letra = c.letra;
+      if (esImagen(c.avatar)) nuevo.avatar = c.avatar;
+      cfg = nuevo; foto = esImagen(d.foto) ? d.foto : ''; aplicar(); guardar();
+    } catch (err) { $('pers-aviso').textContent = 'Ese archivo no es un diseño guardado.'; }
+  };
+  $('pers-quitar').onclick = () => { foto = ''; aplicar(); guardar(); };
+  $('pers-reset').onclick = () => { cfg = { ver: 25 }; foto = ''; aplicar(); guardar(); };
+  $('pers-cerrar').onclick = () => $('pers-panel').close();
+  // Los atajos de la planilla no deben actuar mientras el panel está abierto
+  window.addEventListener('keydown', e => { if ($('pers-panel').open && e.key !== 'Escape' && e.key !== 'Tab') e.stopImmediatePropagation(); }, true);
+  const b = document.createElement('button');
+  b.type = 'button'; b.id = 'btn-personalizar'; b.title = 'Personalizar colores y foto';
+  b.setAttribute('aria-label', b.title);
+  b.innerHTML = '<i class="fa-solid fa-palette" aria-hidden="true"></i><span>Personalizar</span>';
+  b.onclick = () => $('pers-panel').showModal();
+  $('franja-relleno').prepend(b);
+  aplicar();
+})();
+</script>
+<!-- ===== Acceso con usuario y contraseña ===== -->
+<style>
+  #acc, #mst { margin: auto; width: min(360px, 94vw); max-height: 90vh; border: 0; border-radius: 18px; padding: 22px; background: #fff; color: #334155; box-shadow: 0 20px 60px rgba(0,0,0,.4); font-size: 14px; }
+  #acc::backdrop { background: #064e3b; }
+  #mst::backdrop { background: rgba(15,23,42,.5); }
+  #acc h3, #mst h3 { font-weight: 800; font-size: 18px; margin-bottom: 10px; }
+  #acc input[hidden], #acc button[hidden] { display: none; }
+  #acc #acc-recordar { display: inline; width: auto; margin: 0 6px 0 0; }
+  #acc input { box-sizing: border-box; display: block; width: 100%; margin: 7px 0; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; }
+  #acc button, #mst button { padding: 8px 12px; margin-top: 6px; border-radius: 10px; border: 1px solid #cbd5e1; font-weight: 700; cursor: pointer; }
+  #acc button { width: 100%; }
+  #acc[open] { color-scheme: light; width: min(390px, 94vw); padding: 44px 28px 24px; border-top: 7px solid #f97316; animation: accEntra .5s ease-out; text-align: center; }
+  #acc::backdrop { background: linear-gradient(125deg, #064e3b, #047857, #f97316, #065f46); background-size: 300% 300%; animation: accFondo 16s ease infinite; }
+  #acc-logo { display: block; max-width: 210px; height: auto; margin: 0 auto 12px; }
+  #acc h3 { font-size: 22px; color: #065f46; margin-bottom: 2px; }
+  #acc-lema { font-style: italic; color: #64748b; margin-bottom: 14px; }
+  #acc input { background: #f8fafc; color: #1f2937; font-size: 15px; }
+  #acc input:focus { outline: none; border-color: #f97316; box-shadow: 0 0 0 3px #fed7aa; }
+  #acc #acc-ok { background: linear-gradient(90deg, #ea580c, #f97316); border: 0; color: #fff; font-size: 16px; padding: 11px; }
+  #acc #acc-ok:hover { filter: brightness(1.08); }
+  #acc #acc-cambiar { background: #fff; border-color: #047857; color: #047857; }
+  #acc #acc-admin { position: absolute; top: 8px; right: 10px; width: auto; margin: 0; padding: 4px 9px; font-size: 11px; font-weight: 600; border-radius: 999px; background: #f1f5f9; color: #64748b; }
+  @keyframes accFondo { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  @keyframes accEntra { from { opacity: 0; transform: translateY(24px); } }
+  @media (prefers-reduced-motion: reduce) { #acc[open], #acc::backdrop { animation: none; } }
+  #acc-msg { min-height: 20px; margin-top: 8px; font-weight: 700; color: #b91c1c; }
+  .acc-barra { padding: 9px 12px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.45); background: rgba(255,255,255,.14); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .acc-barra, #mst button { transition: transform .12s, background-color .2s, box-shadow .2s; }
+  .acc-barra:hover { background: rgba(255,255,255,.3); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,.25); }
+  #mst button:hover { background: #ffedd5; transform: translateY(-1px); }
+  .acc-barra:active, #mst button:active { transform: scale(.92); box-shadow: none; }
+  .acc-barra:disabled { cursor: wait; animation: accPulso .8s ease-in-out infinite alternate; }
+  @keyframes accPulso { to { opacity: .5; } }
+  @media print { #acc, #mst, .acc-barra { display: none !important; } }
+</style>
+<dialog id="acc">
+  <img id="acc-logo" alt="Representaciones Martin SAC">
+  <h3>La Mesa del Maestro</h3>
+  <p id="acc-lema"></p>
+  <form id="acc-form">
+    <input id="acc-nombre" placeholder="Tu nombre" maxlength="40" hidden>
+    <input id="acc-usuario" placeholder="Usuario" autocomplete="username" required>
+    <input id="acc-clave" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+    <label id="acc-rec"><input type="checkbox" id="acc-recordar"> Recordarme por un día</label>
+    <button id="acc-ok">Entrar</button>
+    <button type="button" id="acc-cambiar">Crear una cuenta</button>
+    <button type="button" id="acc-admin">🔒 Admin</button>
+  </form>
+  <div id="acc-msg" role="status"></div>
+</dialog>
+<dialog id="mst"><h3>Panel master</h3><div id="mst-lista"></div><button type="button" id="mst-cerrar">Cerrar</button></dialog>
+<script>
+(function () {
+  // PEGA AQUÍ, entre las comillas, la dirección que termina en /exec
+  const URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbzH4CG1BcunvnD3F0FDK0SWHkOfkIj5n1DS-CACVolEam2i56vF_mXFe3cbrYfUqtJ_/exec';
+  if (!URL_SCRIPT) return;
+  const logo = document.querySelector('#franja-logo img');
+  if (logo) document.getElementById('acc-logo').src = logo.src;
+
+  const $ = id => document.getElementById(id);
+  const FRASES = ['Cada medida bien tomada es un trabajo bien hecho.', 'Tu esfuerzo de hoy se nota en cada mueble.', 'Paso a paso se construyen grandes cosas.', 'La paciencia y el detalle hacen al maestro.', 'Sigue adelante: vas por buen camino.', 'Hoy es un buen día para hacerlo mejor que ayer.'];
+  const leer = (a, k) => { try { return JSON.parse(a.getItem(k)); } catch (e) { return null; } };
+  let ses = leer(sessionStorage, 'opti_sesion'), registrando = false;
+
+  const claves = () => Object.keys(localStorage).filter(k => k.startsWith('optiplanning_')).sort();
+  function foto() { if (typeof guardarLibro === 'function') guardarLibro(); return Object.fromEntries(claves().map(k => [k, localStorage.getItem(k)])); }
+  const huella = o => { const s = JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]])); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h + ':' + s.length; };
+  async function pedir(datos) {
+    const r = await fetch(URL_SCRIPT, { method: 'POST', body: JSON.stringify(Object.assign({ usuario: ses && ses.usuario, token: ses && ses.token }, datos)) });
+    return r.json();
+  }
+  // Recarga sin que la planilla vuelva a escribir sus datos viejos encima
+  function recargar() {
+    window.OPTI_SIN_AVISO = true;
+    Storage.prototype.setItem = function () {};
+    window.addEventListener('beforeunload', e => e.stopImmediatePropagation(), true);
+    location.reload();
+  }
+  function descargar(o) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' }));
+    a.download = 'Respaldo planilla.json'; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function aplicarDatos(d, usuario, version) {
+    const local = foto(), sync = leer(localStorage, 'opti_sync') || {}, pendiente = leer(localStorage, 'opti_pend_' + usuario);
+    const cambiado = !sync.dueno || huella(local) !== sync.huella;
+    if (sync.dueno === usuario && sync.version === version) return false; // lo de aquí es lo más nuevo
+    const hayTrabajo = !!local.optiplanning_libro_v1;
+    if (hayTrabajo && sync.dueno && sync.dueno !== usuario && cambiado) localStorage.setItem('opti_pend_' + sync.dueno, JSON.stringify({ datos: local, version: sync.version }));
+    let nuevos = d;
+    if (pendiente && pendiente.version === version) nuevos = pendiente.datos;
+    else if (hayTrabajo && cambiado && (!sync.dueno || sync.dueno === usuario)) {
+      if (!d && !sync.dueno) nuevos = local; else descargar(local);
+    }
+    claves().forEach(k => localStorage.removeItem(k));
+    Object.entries(nuevos || {}).forEach(([k, v]) => { if (k.startsWith('optiplanning_')) localStorage.setItem(k, v); });
+    localStorage.removeItem('opti_pend_' + usuario);
+    localStorage.setItem('opti_sync', JSON.stringify({ dueno: usuario, version: version, huella: nuevos === d ? huella(nuevos || {}) : '' }));
+    return true;
+  }
+
+  let ocupado = false;
+  async function sincronizar() {
+    if (!ses || ocupado) return false;
+    const d = foto(), h = huella(d), sync = leer(localStorage, 'opti_sync') || {};
+    if (sync.huella === h) return true;
+    ocupado = true;
+    try {
+      const r = await pedir({ accion: 'guardar', datos: d, version: sync.version });
+      if (r.ok) { localStorage.setItem('opti_sync', JSON.stringify({ dueno: ses.usuario, version: r.version, huella: h })); return true; }
+      if (r.codigo === 'sesion') pedirAcceso(r.error); else alert(r.error);
+    } catch (e) { /* sin internet: queda aquí y se reintenta */ }
+    finally { ocupado = false; }
+    return false;
+  }
+
+  function pedirAcceso(msg) {
+    $('acc-lema').textContent = FRASES[Math.floor(Math.random() * FRASES.length)];
+    ses = null; sessionStorage.removeItem('opti_sesion'); localStorage.removeItem('opti_recordar');
+    $('acc-msg').textContent = msg || '';
+    if (!$('acc').open) $('acc').showModal();
+  }
+  $('acc').addEventListener('cancel', e => e.preventDefault());
+  $('acc').addEventListener('close', () => { if (!ses) $('acc').showModal(); });
+  window.addEventListener('keydown', e => { if ($('acc').open && e.key !== 'Tab' && e.key !== 'Enter') e.stopImmediatePropagation(); }, true);
+  let comoAdmin = false;
+  $('acc-admin').onclick = () => {
+    if (registrando) $('acc-cambiar').click();
+    comoAdmin = !comoAdmin;
+    $('acc-usuario').hidden = $('acc-cambiar').hidden = $('acc-rec').hidden = comoAdmin;
+    $('acc-recordar').checked = false;
+    $('acc-usuario').value = comoAdmin ? 'admin' : '';
+    $('acc-clave').value = ''; $('acc-msg').textContent = '';
+    $('acc-clave').placeholder = comoAdmin ? 'Contraseña master' : 'Contraseña';
+    $('acc-admin').textContent = comoAdmin ? '← Volver' : '🔒 Admin';
+    $('acc-clave').focus();
+  };
+  $('acc-cambiar').onclick = () => {
+    registrando = !registrando;
+    $('acc-nombre').hidden = !registrando;
+    $('acc-ok').textContent = registrando ? 'Registrarme' : 'Entrar';
+    $('acc-cambiar').textContent = registrando ? 'Ya tengo cuenta' : 'Crear una cuenta';
+    $('acc-msg').textContent = '';
+  };
+  $('acc-form').onsubmit = async e => {
+    e.preventDefault();
+    const usuario = $('acc-usuario').value.trim().toLowerCase();
+    $('acc-ok').disabled = true; $('acc-msg').textContent = 'Un momento…';
+    try {
+      const r = await pedir({ accion: registrando ? 'registrar' : 'entrar', usuario: usuario, nombre: $('acc-nombre').value, clave: $('acc-clave').value, recordar: $('acc-recordar').checked });
+      if (!r.ok) $('acc-msg').textContent = r.error;
+      else if (registrando) { $('acc-cambiar').click(); $('acc-msg').textContent = 'Registro enviado. Espera la aprobación.'; }
+      else {
+        aplicarDatos(r.datos, usuario, r.version);
+        const nueva = { usuario: usuario, token: r.token, nombre: r.nombre, rol: r.rol, frase: FRASES[Math.floor(Math.random() * FRASES.length)] };
+        sessionStorage.setItem('opti_sesion', JSON.stringify(nueva));
+        if ($('acc-recordar').checked) localStorage.setItem('opti_recordar', JSON.stringify(Object.assign({ vence: Date.now() + 24 * 3600 * 1000 }, nueva)));
+        else localStorage.removeItem('opti_recordar');
+        recargar();
+      }
+    } catch (err) { $('acc-msg').textContent = 'No se pudo conectar. Revisa tu internet.'; }
+    $('acc-ok').disabled = false;
+  };
+
+  function boton(texto, donde, fn) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = texto;
+    b.onclick = async () => {
+      b.disabled = true; b.textContent = 'Un momento…';
+      try { await fn(); } catch (e) { alert('No se pudo conectar. Revisa tu internet.'); }
+      b.disabled = false; b.textContent = texto;
+    }; donde.append(b); return b;
+  }
+  async function panel() {
+    const r = await pedir({ accion: 'lista' });
+    if (!r.ok) return alert(r.error);
+    const lista = $('mst-lista'); lista.textContent = '';
+    r.usuarios.forEach(u => {
+      const d = document.createElement('div');
+      d.style.cssText = 'border-bottom:1px solid #e2e8f0;padding:8px 0';
+      d.textContent = u.nombre + ' (' + u.usuario + ') · ' + u.estado + ' ';
+      const hacer = async datos => { const x = await pedir(Object.assign({ otro: u.usuario }, datos)); if (!x.ok) alert(x.error); panel(); };
+      if (u.estado !== 'activo') boton('Aprobar', d, () => hacer({ accion: 'estado', estado: 'activo' }));
+      else if (u.usuario !== ses.usuario) boton('Bloquear', d, () => hacer({ accion: 'estado', estado: 'bloqueado' }));
+      boton('Nueva contraseña', d, () => { const c = prompt('Contraseña nueva (8 o más):'); if (c) hacer({ accion: 'clave', clave: c }); });
+      lista.append(d);
+    });
+    if (!$('mst').open) $('mst').showModal();
+  }
+  $('mst-cerrar').onclick = () => $('mst').close();
+
+  if (!ses) {
+    const guardada = leer(localStorage, 'opti_recordar');
+    if (guardada && Date.now() < guardada.vence) { sessionStorage.setItem('opti_sesion', JSON.stringify(guardada)); recargar(); return; }
+    pedirAcceso(); return;
+  }
+  const barra = $('franja-relleno');
+  if (ses.rol === 'master') boton('Master', barra, panel).className = 'acc-barra';
+  boton('Salir', barra, async () => {
+    if (!(await sincronizar())) return alert('No se pudo guardar. Revisa tu internet antes de salir.');
+    try { await pedir({ accion: 'salir' }); } catch (e) { /* la sesión vence sola */ }
+    claves().forEach(k => localStorage.removeItem(k));
+    localStorage.removeItem('opti_sync'); localStorage.removeItem('opti_recordar'); sessionStorage.removeItem('opti_sesion');
+    recargar();
+  }).className = 'acc-barra';
+  setInterval(sincronizar, 30000);
+  setTimeout(sincronizar, 3000);
+})();
+</script>
 </body>
 </html>
