@@ -6271,7 +6271,8 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
   function descargar(o) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' }));
-    a.download = 'Respaldo planilla.json'; document.body.appendChild(a); a.click(); a.remove();
+    const f = new Date(), n = x => String(x).padStart(2, '0');
+    a.download = 'Respaldo planilla ' + f.getFullYear() + '-' + n(f.getMonth() + 1) + '-' + n(f.getDate()) + ' ' + n(f.getHours()) + 'h' + n(f.getMinutes()) + '.json'; document.body.appendChild(a); a.click(); a.remove();
   }
   function aplicarDatos(d, usuario, version) {
     const local = foto(), sync = leer(localStorage, 'opti_sync') || {}, pendiente = leer(localStorage, 'opti_pend_' + usuario);
@@ -6291,18 +6292,23 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
     return true;
   }
 
-  let ocupado = false;
-  async function sincronizar() {
-    if (!ses || ocupado) return false;
+  let enCurso = null;
+  function sincronizar() {
+    // Si ya hay un guardado en camino se espera ese mismo, en vez de darlo por fallido
+    if (!enCurso) enCurso = guardarEnServidor().finally(() => { enCurso = null; });
+    return enCurso;
+  }
+  async function guardarEnServidor() {
+    if (!ses) return false;
     const d = foto(), h = huella(d), sync = leer(localStorage, 'opti_sync') || {};
     if (sync.huella === h) return true;
-    ocupado = true;
     try {
       const r = await pedir({ accion: 'guardar', datos: d, version: sync.version });
       if (r.ok) { localStorage.setItem('opti_sync', JSON.stringify({ dueno: ses.usuario, version: r.version, huella: h })); return true; }
-      if (r.codigo === 'sesion') pedirAcceso(r.error); else alert(r.error);
+      if (r.codigo === 'sesion') pedirAcceso(r.error);
+      else if (/otra computadora/i.test(r.error)) pedirAcceso('Esta cuenta se guardó desde otra computadora. Vuelve a entrar: se descargará un respaldo de lo que tienes aquí.');
+      else alert(r.error);
     } catch (e) { /* sin internet: queda aquí y se reintenta */ }
-    finally { ocupado = false; }
     return false;
   }
 
@@ -6388,11 +6394,34 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
   }
   const barra = $('franja-relleno');
   if (ses.rol === 'master') boton('Master', barra, panel).className = 'acc-barra';
+  boton('Cargar respaldo', barra, async () => {
+    const entrada = document.createElement('input');
+    entrada.type = 'file'; entrada.accept = '.json';
+    entrada.onchange = async () => {
+      let d;
+      try {
+        d = JSON.parse(await entrada.files[0].text());
+        JSON.parse(d.optiplanning_libro_v1).hojas.length;
+      } catch (e) { return alert('Ese archivo no es un respaldo de la planilla.'); }
+      if (!confirm('Se reemplazarán las hojas actuales por las del respaldo. Antes se descargará una copia de lo actual. ¿Continuar?')) return;
+      descargar(foto());
+      claves().forEach(k => localStorage.removeItem(k));
+      Object.entries(d).forEach(([k, v]) => { if (k.startsWith('optiplanning_') && typeof v === 'string') localStorage.setItem(k, v); });
+      recargar();
+    };
+    entrada.click();
+  }).className = 'acc-barra';
   boton('Salir', barra, async () => {
-    if (!(await sincronizar())) return alert('No se pudo guardar. Revisa tu internet antes de salir.');
-    try { await pedir({ accion: 'salir' }); } catch (e) { /* la sesión vence sola */ }
-    claves().forEach(k => localStorage.removeItem(k));
-    localStorage.removeItem('opti_sync'); localStorage.removeItem('opti_recordar'); sessionStorage.removeItem('opti_sesion');
+    if (await sincronizar()) {
+      try { await pedir({ accion: 'salir' }); } catch (e) { /* la sesión vence sola */ }
+      claves().forEach(k => localStorage.removeItem(k));
+      localStorage.removeItem('opti_sync');
+    } else {
+      if (!ses) return; // ya se está mostrando la pantalla de acceso
+      if (!confirm('No se pudo guardar en internet. ¿Salir de todas formas? Se descargará un respaldo y el trabajo quedará en esta computadora.')) return;
+      descargar(foto()); // no se borra nada: al entrar otra persona, queda apartado para su dueño
+    }
+    localStorage.removeItem('opti_recordar'); sessionStorage.removeItem('opti_sesion');
     recargar();
   }).className = 'acc-barra';
   setInterval(sincronizar, 30000);
