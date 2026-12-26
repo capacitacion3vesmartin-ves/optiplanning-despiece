@@ -1897,7 +1897,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       const el = (n, t) => fila.querySelector(`td:nth-child(${n}) ${t}`);
       const perfCant = el(10, 'input'), perfLado = el(11, 'select'), ranLado = el(12, 'select');
       if (!perfCant || !perfLado || !ranLado) return;
-      const marcar = (campo, aviso) => { campo.classList.add('alerta-medida'); campo.title = aviso; };
+      const marcar = (campo, aviso) => { campo.classList.add('alerta-medida'); anotar(campo, aviso); };
       [perfCant, perfLado, ranLado].forEach(c => c.removeAttribute('title'));
       const hayCant = perfCant.value.trim() !== '', lado = perfLado.value;
       if (hayCant && lado.length < 2) marcar(perfLado, 'Falta especificar el lado: L1, L2, A1 o A2');
@@ -1908,7 +1908,15 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       else if (!ranLado.value && hayRanura && !ranLado.disabled) marcar(ranLado, 'Falta especificar el lado de la ranura');
     }
 
+    function anotar(el, texto) {
+      if (!el) return;
+      const previo = el.dataset.motivo ? el.dataset.motivo.split('\n') : [];
+      if (!previo.includes(texto)) el.dataset.motivo = previo.concat(texto).join('\n');
+    }
+
     function validarFila(fila) {
+      fila.querySelectorAll('[data-motivo]').forEach(el => delete el.dataset.motivo);
+      delete fila.dataset.motivo;
       const { maxLargo, maxAncho, espesor } = obtenerLimitesTablero();
       const inputLargo = fila.querySelector('td:nth-child(3) input');
       const inputAncho = fila.querySelector('td:nth-child(4) input');
@@ -1943,16 +1951,21 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
 
       let pintarLargoEnRojo = false, pintarAnchoEnRojo = false, aplicaPartirOCortar = false, medida70a139 = null;
 
-      if (tieneLargo && tieneAncho && largo > 0 && ancho > 0 && !cumpleMinimo250x50(largo, ancho)) { pintarLargoEnRojo = true; pintarAnchoEnRojo = true; }
-      if (largo !== null && maxLargo !== null && largo > maxLargo) pintarLargoEnRojo = true;
-      if (ancho !== null && maxAncho !== null && ancho > maxAncho) pintarAnchoEnRojo = true;
+      if (tieneLargo && tieneAncho && largo > 0 && ancho > 0 && !cumpleMinimo250x50(largo, ancho)) {
+        pintarLargoEnRojo = true; pintarAnchoEnRojo = true;
+        [inputLargo, inputAncho].forEach(el => anotar(el, 'Pieza muy chica: el mínimo es 250 x 50 mm'));
+      }
+      if (largo !== null && maxLargo !== null && largo > maxLargo) { pintarLargoEnRojo = true; anotar(inputLargo, `El largo pasa el máximo del tablero: ${maxLargo} mm`); }
+      if (ancho !== null && maxAncho !== null && ancho > maxAncho) { pintarAnchoEnRojo = true; anotar(inputAncho, `El ancho pasa el máximo del tablero: ${maxAncho} mm`); }
 
       if (largo !== null && largo >= 5 && largo <= 57 && selectsCantoLargo.some(s => s && tipoCanto(s.value) === 'DELGADO')) {
-        selectsCantoLargo.forEach(s => { if (s && tipoCanto(s.value) === 'DELGADO') s.classList.add('alerta-medida'); });
+        selectsCantoLargo.forEach(s => { if (s && tipoCanto(s.value) === 'DELGADO') { s.classList.add('alerta-medida'); anotar(s, 'Canto delgado: no va en un largo de 5 a 57 mm'); } });
+        anotar(inputLargo, 'Con canto delgado el largo no puede medir de 5 a 57 mm');
         pintarLargoEnRojo = true;
       }
       if (ancho !== null && ancho >= 5 && ancho <= 57 && selectsCantoAncho.some(s => s && tipoCanto(s.value) === 'DELGADO')) {
-        selectsCantoAncho.forEach(s => { if (s && tipoCanto(s.value) === 'DELGADO') s.classList.add('alerta-medida'); });
+        selectsCantoAncho.forEach(s => { if (s && tipoCanto(s.value) === 'DELGADO') { s.classList.add('alerta-medida'); anotar(s, 'Canto delgado: no va en un ancho de 5 a 57 mm'); } });
+        anotar(inputAncho, 'Con canto delgado el ancho no puede medir de 5 a 57 mm');
         pintarAnchoEnRojo = true;
       }
 
@@ -1961,18 +1974,23 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       const gruesosLargo = selectsCantoLargo.filter(s => s && tipoCanto(s.value) === 'GRUESO');
       const gruesosAncho = selectsCantoAncho.filter(s => s && tipoCanto(s.value) === 'GRUESO');
       if (largo !== null && largo > 0 && largo < 70 && gruesosLargo.length) {
-        gruesosLargo.forEach(s => { s.classList.add('alerta-medida'); s.title = TEXTO_GRUESO_MIN; });
-        if (inputLargo) inputLargo.title = TEXTO_GRUESO_MIN;
+        gruesosLargo.forEach(s => { s.classList.add('alerta-medida'); anotar(s, TEXTO_GRUESO_MIN); });
+        anotar(inputLargo, TEXTO_GRUESO_MIN);
         pintarLargoEnRojo = true;
       }
       if (ancho !== null && ancho > 0 && ancho < 70 && gruesosAncho.length) {
-        gruesosAncho.forEach(s => { s.classList.add('alerta-medida'); s.title = TEXTO_GRUESO_MIN; });
-        if (inputAncho) inputAncho.title = TEXTO_GRUESO_MIN;
+        gruesosAncho.forEach(s => { s.classList.add('alerta-medida'); anotar(s, TEXTO_GRUESO_MIN); });
+        anotar(inputAncho, TEXTO_GRUESO_MIN);
         pintarAnchoEnRojo = true;
       }
 
       const medidaGruesoDetectada = obtenerMedidaGrueso70a139(largo, ancho, cL1, cL2, cA1, cA2);
-      if (medidaGruesoDetectada !== null) { fila.classList.add('fila-amarilla-suave'); aplicaPartirOCortar = true; medida70a139 = medidaGruesoDetectada; }
+      if (medidaGruesoDetectada !== null) { fila.classList.add('fila-amarilla-suave'); aplicaPartirOCortar = true; medida70a139 = medidaGruesoDetectada;
+        const aviso = `Observada: canto grueso en una medida de ${medidaGruesoDetectada} mm (de 70 a 139). Hay que partir o cortar`;
+        fila.dataset.motivo = aviso;
+        if (largo === medidaGruesoDetectada) anotar(inputLargo, aviso);
+        if (ancho === medidaGruesoDetectada) anotar(inputAncho, aviso);
+      }
       if (pintarLargoEnRojo && inputLargo) inputLargo.classList.add('alerta-medida');
       if (pintarAnchoEnRojo && inputAncho) inputAncho.classList.add('alerta-medida');
 
@@ -1983,34 +2001,50 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
         const perfEsperadas = obtenerPerforacionesEsperadasPorLongitud(longitudPieza);
         if ((perfEsperadas !== null && (isNaN(cantPerfActual) || cantPerfActual !== perfEsperadas)) || (!isNaN(cantPerfActual) && cantPerfActual < 2)) {
           inputPerfCant.classList.add('alerta-perf-azul');
+          anotar(inputPerfCant, cantPerfActual < 2 ? 'Observada: van mínimo 2 perforaciones' : `Observada: para ${longitudPieza} mm corresponden ${perfEsperadas} perforaciones`);
         }
       }
 
       if (selectPerfLado && selectPerfLado.value !== '' && largo > 0 && ancho > 0) {
-        if (selectPerfLado.value.startsWith('L') && ancho > largo) { selectPerfLado.classList.add('alerta-medida'); inputLargo.classList.add('alerta-medida'); }
-        else if (selectPerfLado.value.startsWith('A') && largo > ancho) { selectPerfLado.classList.add('alerta-medida'); inputAncho.classList.add('alerta-medida'); }
+        if (selectPerfLado.value.startsWith('L') && ancho > largo) {
+          selectPerfLado.classList.add('alerta-medida'); inputLargo.classList.add('alerta-medida');
+          [selectPerfLado, inputLargo].forEach(el => anotar(el, `La perforación va en ${selectPerfLado.value} (largo), pero el largo es menor que el ancho`));
+        }
+        else if (selectPerfLado.value.startsWith('A') && largo > ancho) {
+          selectPerfLado.classList.add('alerta-medida'); inputAncho.classList.add('alerta-medida');
+          [selectPerfLado, inputAncho].forEach(el => anotar(el, `La perforación va en ${selectPerfLado.value} (ancho), pero el ancho es menor que el largo`));
+        }
       }
 
       if (selectRanLado && selectRanLado.value !== '' && largo > 0 && ancho > 0) {
-        if (selectRanLado.value.startsWith('L') && ancho > largo) { selectRanLado.classList.add('alerta-medida'); inputLargo.classList.add('alerta-medida'); }
-        else if (selectRanLado.value.startsWith('A') && largo > ancho) { selectRanLado.classList.add('alerta-medida'); inputAncho.classList.add('alerta-medida'); }
+        if (selectRanLado.value.startsWith('L') && ancho > largo) {
+          selectRanLado.classList.add('alerta-medida'); inputLargo.classList.add('alerta-medida');
+          [selectRanLado, inputLargo].forEach(el => anotar(el, `La ranura va en ${selectRanLado.value} (largo), pero el largo es menor que el ancho`));
+        }
+        else if (selectRanLado.value.startsWith('A') && largo > ancho) {
+          selectRanLado.classList.add('alerta-medida'); inputAncho.classList.add('alerta-medida');
+          [selectRanLado, inputAncho].forEach(el => anotar(el, `La ranura va en ${selectRanLado.value} (ancho), pero el ancho es menor que el largo`));
+        }
         const cantoMismo = { L1: cL1, L2: cL2, A1: cA1, A2: cA2 }[selectRanLado.value];
-        if (cantoMismo && tipoCanto(cantoMismo.value) === 'GRUESO') { cantoMismo.classList.add('alerta-medida'); selectRanLado.classList.add('alerta-medida'); }
+        if (cantoMismo && tipoCanto(cantoMismo.value) === 'GRUESO') {
+          cantoMismo.classList.add('alerta-medida'); selectRanLado.classList.add('alerta-medida');
+          [cantoMismo, selectRanLado].forEach(el => anotar(el, 'La ranura no puede ir en un lado con canto grueso'));
+        }
       }
 
       if (medidasRanuraHabilitadas) {
         if (inputRanDist) {
           inputRanDist.removeAttribute('title');
           const d = parseFloat(inputRanDist.value);
-          if (!isNaN(d) && (d < 6 || d > 25)) { inputRanDist.classList.add('alerta-medida'); inputRanDist.title = 'Distancia de ranura: de 6 a 25 mm'; }
+          if (!isNaN(d) && (d < 6 || d > 25)) { inputRanDist.classList.add('alerta-medida'); anotar(inputRanDist, 'Distancia de ranura: de 6 a 25 mm'); }
         }
         if (inputRanProf && inputRanProf.value.trim() !== '') {
           const p = parseFloat(inputRanProf.value);
-          if (!isNaN(p) && (p < 5 || (espesor === 18 && p > 10))) inputRanProf.classList.add('alerta-medida');
+          if (!isNaN(p) && (p < 5 || (espesor === 18 && p > 10))) { inputRanProf.classList.add('alerta-medida'); anotar(inputRanProf, p < 5 ? 'Profundidad de ranura: mínimo 5 mm' : 'En tablero de 18 mm la profundidad máxima es 10 mm'); }
         }
         if (inputRanEs && inputRanEs.value.trim() !== '') {
           const esR = parseFloat(inputRanEs.value);
-          if (!isNaN(esR) && esR >= 0 && esR <= 3) inputRanEs.classList.add('alerta-medida');
+          if (!isNaN(esR) && esR >= 0 && esR <= 3) { inputRanEs.classList.add('alerta-medida'); anotar(inputRanEs, 'El espesor de ranura debe ser mayor de 3 mm'); }
         }
       }
 
@@ -6190,6 +6224,56 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
   aplicar();
 })();
 </script>
+<!-- ===== Ventanita: por qué una casilla está en rojo u observada ===== -->
+<style>
+  #motivo-casilla { position: fixed; z-index: 9999; max-width: 260px; padding: 8px 11px; border-radius: 10px; background: #1f2937; color: #fff; font-size: 12.5px; line-height: 1.35; box-shadow: 0 8px 24px rgba(0,0,0,.35); pointer-events: none; }
+  #motivo-casilla[hidden] { display: none; }
+  #motivo-casilla div + div { margin-top: 4px; }
+  #motivo-casilla i { color: #fbbf24; margin-right: 6px; }
+  @media print { #motivo-casilla { display: none !important; } }
+</style>
+<div id="motivo-casilla" role="tooltip" hidden></div>
+<script>
+(function () {
+  const caja = document.getElementById('motivo-casilla');
+  let actual = null;
+  function motivos(el) {
+    const lista = el.dataset.motivo ? el.dataset.motivo.split('\n') : [];
+    if (el.classList.contains('falta-cantidad')) lista.push('Falta la cantidad');
+    if (el.classList.contains('veta-falla')) lista.push('Este material tiene veta: la casilla debe ser 1');
+    if (el.id === 'prioridad-ranura-global' && el.classList.contains('alerta-medida')) lista.push('Hay ranuras: elige la prioridad antes de copiar');
+    const fila = el.closest('tr');
+    if (!lista.length && fila && fila.dataset.motivo && fila.classList.contains('fila-amarilla-suave')) lista.push(fila.dataset.motivo);
+    return lista;
+  }
+  function mostrar(el) {
+    const lista = el && el.isConnected ? motivos(el) : [];
+    actual = lista.length ? el : null;
+    caja.hidden = !actual;
+    if (!actual) return;
+    el.removeAttribute('title'); // evita que salgan dos avisos a la vez
+    caja.textContent = '';
+    lista.forEach(t => {
+      const d = document.createElement('div'), i = document.createElement('i');
+      i.className = 'fa-solid fa-circle-info'; d.append(i, t); caja.append(d);
+    });
+    const r = el.getBoundingClientRect();
+    const x = Math.max(8, Math.min(r.left + r.width / 2 - caja.offsetWidth / 2, innerWidth - caja.offsetWidth - 8));
+    const arriba = r.top - caja.offsetHeight - 8;
+    caja.style.left = x + 'px';
+    caja.style.top = (arriba > 8 ? arriba : r.bottom + 8) + 'px';
+  }
+  const casilla = e => e.target.closest && e.target.closest('#tabla-body input, #tabla-body select, #prioridad-ranura-global');
+  const enFoco = () => casilla({ target: document.activeElement || document.body });
+  document.addEventListener('mouseover', e => { const el = casilla(e); if (el) mostrar(el); });
+  document.addEventListener('mouseout', e => { if (casilla(e)) mostrar(enFoco()); });
+  document.addEventListener('focusin', e => mostrar(casilla(e)));
+  document.addEventListener('focusout', () => mostrar(null));
+  ['input', 'change', 'keyup'].forEach(ev => document.addEventListener(ev, e => { const el = casilla(e); if (el) setTimeout(() => mostrar(el), 0); }));
+  window.addEventListener('scroll', () => mostrar(null), true);
+})();
+</script>
+
 <!-- ===== Acceso con usuario y contraseña ===== -->
 <style>
   #acc, #mst { margin: auto; width: min(360px, 94vw); max-height: 90vh; border: 0; border-radius: 18px; padding: 22px; background: #fff; color: #334155; box-shadow: 0 20px 60px rgba(0,0,0,.4); font-size: 14px; }
@@ -6239,6 +6323,7 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
     <button type="button" id="acc-admin">🔒 Admin</button>
   </form>
   <div id="acc-msg" role="status"></div>
+  <small style="color:#94a3b8">Versión 26/12 - 2</small>
 </dialog>
 <dialog id="mst"><h3>Panel master</h3><div id="mst-lista"></div><button type="button" id="mst-cerrar">Cerrar</button></dialog>
 <script>
@@ -6268,12 +6353,9 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
     window.addEventListener('beforeunload', e => e.stopImmediatePropagation(), true);
     location.reload();
   }
-  function descargar(o) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' }));
-    const f = new Date(), n = x => String(x).padStart(2, '0');
-    a.download = 'Respaldo planilla ' + f.getFullYear() + '-' + n(f.getMonth() + 1) + '-' + n(f.getDate()) + ' ' + n(f.getHours()) + 'h' + n(f.getMinutes()) + '.json'; document.body.appendChild(a); a.click(); a.remove();
-  }
+  // Copia de las hojas dentro del navegador (no se descarga ningún archivo)
+  const L = 'optiplanning_libro_v1';
+  const copiar = (usuario, libro) => { if (libro) localStorage.setItem('opti_copia_' + usuario, libro); };
   function aplicarDatos(d, usuario, version) {
     const local = foto(), sync = leer(localStorage, 'opti_sync') || {}, pendiente = leer(localStorage, 'opti_pend_' + usuario);
     const cambiado = !sync.dueno || huella(local) !== sync.huella;
@@ -6283,7 +6365,7 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
     let nuevos = d;
     if (pendiente && pendiente.version === version) nuevos = pendiente.datos;
     else if (hayTrabajo && cambiado && (!sync.dueno || sync.dueno === usuario)) {
-      if (!d && !sync.dueno) nuevos = local; else descargar(local);
+      if (!d && !sync.dueno) nuevos = local; else copiar(usuario, local[L]);
     }
     claves().forEach(k => localStorage.removeItem(k));
     Object.entries(nuevos || {}).forEach(([k, v]) => { if (k.startsWith('optiplanning_')) localStorage.setItem(k, v); });
@@ -6306,7 +6388,7 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
       const r = await pedir({ accion: 'guardar', datos: d, version: sync.version });
       if (r.ok) { localStorage.setItem('opti_sync', JSON.stringify({ dueno: ses.usuario, version: r.version, huella: h })); return true; }
       if (r.codigo === 'sesion') pedirAcceso(r.error);
-      else if (/otra computadora/i.test(r.error)) pedirAcceso('Esta cuenta se guardó desde otra computadora. Vuelve a entrar: se descargará un respaldo de lo que tienes aquí.');
+      else if (/otra computadora/i.test(r.error)) pedirAcceso('Esta cuenta se guardó desde otra computadora. Vuelve a entrar: lo que tienes aquí quedará en "Recuperar anterior".');
       else alert(r.error);
     } catch (e) { /* sin internet: queda aquí y se reintenta */ }
     return false;
@@ -6394,22 +6476,12 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
   }
   const barra = $('franja-relleno');
   if (ses.rol === 'master') boton('Master', barra, panel).className = 'acc-barra';
-  boton('Cargar respaldo', barra, async () => {
-    const entrada = document.createElement('input');
-    entrada.type = 'file'; entrada.accept = '.json';
-    entrada.onchange = async () => {
-      let d;
-      try {
-        d = JSON.parse(await entrada.files[0].text());
-        JSON.parse(d.optiplanning_libro_v1).hojas.length;
-      } catch (e) { return alert('Ese archivo no es un respaldo de la planilla.'); }
-      if (!confirm('Se reemplazarán las hojas actuales por las del respaldo. Antes se descargará una copia de lo actual. ¿Continuar?')) return;
-      descargar(foto());
-      claves().forEach(k => localStorage.removeItem(k));
-      Object.entries(d).forEach(([k, v]) => { if (k.startsWith('optiplanning_') && typeof v === 'string') localStorage.setItem(k, v); });
-      recargar();
-    };
-    entrada.click();
+  if (localStorage.getItem('opti_copia_' + ses.usuario)) boton('Recuperar anterior', barra, async () => {
+    if (!confirm('Se cambiarán las hojas actuales por las anteriores. Las actuales quedarán guardadas y podrás volver con este mismo botón. ¿Continuar?')) return;
+    const anterior = localStorage.getItem('opti_copia_' + ses.usuario);
+    copiar(ses.usuario, foto()[L]);
+    localStorage.setItem(L, anterior);
+    recargar();
   }).className = 'acc-barra';
   boton('Salir', barra, async () => {
     if (await sincronizar()) {
@@ -6418,8 +6490,8 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
       localStorage.removeItem('opti_sync');
     } else {
       if (!ses) return; // ya se está mostrando la pantalla de acceso
-      if (!confirm('No se pudo guardar en internet. ¿Salir de todas formas? Se descargará un respaldo y el trabajo quedará en esta computadora.')) return;
-      descargar(foto()); // no se borra nada: al entrar otra persona, queda apartado para su dueño
+      if (!confirm('No se pudo guardar en internet. ¿Salir de todas formas? El trabajo quedará en esta computadora.')) return;
+      // no se borra nada: al entrar otra persona, queda apartado para su dueño
     }
     localStorage.removeItem('opti_recordar'); sessionStorage.removeItem('opti_sesion');
     recargar();
