@@ -528,6 +528,10 @@
     .revisando tbody tr.fila-foco td:first-child { box-shadow: inset 8px 0 0 #ea580c, inset 0 3px 0 #ea580c, inset 0 -3px 0 #ea580c; }
     .revisando tbody tr.fila-foco.fila-revisada td { background-color: #86efac !important; }
     .revisando tbody tr.fila-foco.fila-revisada td:first-child { box-shadow: inset 8px 0 0 #16a34a, inset 0 3px 0 #ea580c, inset 0 -3px 0 #ea580c; }
+    .revisando tbody tr td.rev-celda, .revisando tbody tr.fila-foco.fila-revisada td.rev-celda { background-color: #38bdf8 !important; box-shadow: inset 0 0 0 4px #1d4ed8 !important; }
+    .revisando tbody td.rev-celda input, .revisando tbody td.rev-celda select { color: #0f172a !important; }
+    #tabla-body .falta-dato { background-color: #fecaca !important; box-shadow: inset 0 0 0 2px #dc2626 !important; color: #7f1d1d !important; }
+    @media print { .revisando tbody tr td.rev-celda { box-shadow: none !important; } }
     @media print { .revisando tbody tr.fila-foco td { box-shadow: none !important; } }
     @media print {
       .revisando tbody tr.fila-revisada td { background-color: #bbf7d0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -1119,8 +1123,8 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
         <button type="button" id="btn-atajos" onclick="abrirModalAtajos()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-1.5 px-3 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer">
           <i class="fa-solid fa-keyboard"></i> Atajos
         </button>
-        <input type="file" id="archivo-excel" accept=".xls,.xlsx,.xlsm,.csv" class="hidden" onchange="importarArchivo(this)">
-        <button type="button" onclick="document.getElementById('archivo-excel').click()" title="Cargar piezas desde un Excel (.xls, .xlsx) o CSV" class="bg-sky-700 hover:bg-sky-800 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm">
+        <input type="file" id="archivo-excel" accept=".xls,.xlsx,.xlsm,.ods,.csv" class="hidden" onchange="importarArchivo(this)">
+        <button type="button" onclick="document.getElementById('archivo-excel').click()" title="Cargar piezas desde un Excel (.xls, .xlsx), .ods o CSV" class="bg-sky-700 hover:bg-sky-800 text-white font-semibold py-1.5 px-3.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm">
           <i class="fa-solid fa-file-import"></i> Importar Excel
         </button>
         <button type="button" onclick="descargarPlantilla()" title="Descargar la plantilla para llenar en Excel" class="bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 font-semibold py-1.5 px-3 rounded-md shadow-xs transition-colors flex items-center gap-1.5 text-xs sm:text-sm">
@@ -1897,6 +1901,10 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       else if (lado && lado.length < 2) marcar(perfLado, 'Falta especificar si es 1 o 2');
       if (lado && !hayCant) marcar(perfCant, 'Falta la cantidad de perforaciones');
       const hayRanura = [13, 14, 15].some(n => (el(n, 'input')?.value || '').trim() !== '' && !el(n, 'input').disabled);
+      const medidas = [13, 14, 15].map(n => el(n, 'input')).filter(Boolean);
+      const vacias = medidas.filter(c => c.value.trim() === '' && !c.validity.badInput);
+      medidas.forEach(c => { if (c.disabled || c.value.trim() === '') c.classList.remove('alerta-medida'); });
+      if (vacias.length === 1 && !vacias[0].disabled) marcar(vacias[0], 'Falta esta medida de la ranura');
       if (ranLado.value.length === 1) marcar(ranLado, 'Falta especificar si es 1 o 2');
       else if (!ranLado.value && hayRanura && !ranLado.disabled) marcar(ranLado, 'Falta especificar el lado de la ranura');
     }
@@ -3206,7 +3214,8 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
         auto: tr.querySelector('td:nth-child(16) input')?.dataset.autoDesc1 === 'true',
         l45: tr.dataset.corte45Lados || '',
         c45: tr.dataset.corte45Cara || '',
-        rv: tr.classList.contains('fila-revisada')
+        rv: tr.classList.contains('fila-revisada'),
+        rc: tr.querySelector('td.rev-celda')?.cellIndex
       }));
       return {
         largo: document.getElementById('tablero-largo').value,
@@ -3252,6 +3261,7 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
         if (f.l45) tr.dataset.corte45Lados = f.l45;
         if (f.c45) tr.dataset.corte45Cara = f.c45;
         if (f.rv) tr.classList.add('fila-revisada');
+        if (f.rc != null) tr.children[f.rc]?.classList.add('rev-celda');
       });
       if (est.filas.length === 0) for (let i = 0; i < 8; i++) agregarFila(false);
       document.getElementById('prioridad-ranura-global').value = est.prioridad || '';
@@ -4942,7 +4952,15 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
     }
 
     // Fila activa en revisión: solo una a la vez; al enfocar otra, la anterior pierde el resaltado.
+    function marcarCeldaRevision(td) {
+      document.querySelectorAll('#tabla-body td.rev-celda').forEach(c => c.classList.remove('rev-celda'));
+      if (td) td.classList.add('rev-celda');
+    }
+
     function enfocarFilaRevision(tr, desplazar = true) {
+      // Con las flechas, el casillero seleccionado sigue en la misma columna.
+      const celda = document.querySelector('#tabla-body td.rev-celda');
+      if (tr && celda && celda.parentElement !== tr) marcarCeldaRevision(tr.children[celda.cellIndex]);
       document.querySelectorAll('#tabla-body tr.fila-foco').forEach(r => r.classList.remove('fila-foco'));
       if (tr && tr.isConnected) {
         tr.classList.add('fila-foco');
@@ -5093,7 +5111,12 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
         const tr = e.target.closest('tr');
         if (!tr || tr.classList.contains('rev-vacia')) return;
         enfocarFilaRevision(tr, false);
-        tr.classList.toggle('fila-revisada');
+        const td = e.target.closest('td');
+        if (!td) return;
+        const repetido = td.classList.contains('rev-celda');
+        marcarCeldaRevision(td);
+        // Otro casillero de una fila ya revisada solo mueve el resaltado, sin desmarcarla.
+        if (repetido || !tr.classList.contains('fila-revisada')) tr.classList.toggle('fila-revisada');
         actualizarContadorRevision();
         if (typeof programarGuardadoLibro === 'function') programarGuardadoLibro();
       });
@@ -5543,6 +5566,27 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
       return copiadoOk;
     }
 
+    function revisarPiezasCompletas() {
+      const faltan = [], filasMal = [];
+      document.querySelectorAll('#tabla-body tr').forEach((tr, i) => {
+        const campos = Array.from(tr.children, td => td.querySelector('input, select'));
+        campos.forEach(c => c?.classList.remove('falta-dato'));
+        const usada = campos.slice(1, 17).some(c => c && c.value.trim() !== '') || !!tr.querySelector('input[type="checkbox"]:checked');
+        if (!usada) return;
+        const vacios = [1, 2, 3].filter(n => !(parseFloat(campos[n]?.value) > 0));
+        if (!vacios.length) return;
+        vacios.forEach(n => { campos[n].classList.add('falta-dato'); faltan.push(campos[n]); });
+        filasMal.push(`fila ${i + 1} (${vacios.map(n => ['cantidad', 'largo', 'ancho'][n - 1]).join(', ')})`);
+      });
+      if (!faltan.length) return true;
+      const texto = `Falta llenar: ${filasMal.slice(0, 6).join('; ')}${filasMal.length > 6 ? ` y ${filasMal.length - 6} más` : ''}.`;
+      mostrarBannerEstado('error', 'No se copió. ' + texto);
+      mostrarAvisoCopiado('error', 'No se copió', texto);
+      avisoCopiadoFoco = faltan[0];
+      return false;
+    }
+    document.addEventListener('input', e => { if (e.target.value) e.target.classList?.remove('falta-dato'); });
+
     function copiarPortapapelesOptiplanning() {
       if (!validarPrioridadRanuraGlobal()) {
         mostrarBannerEstado('error', 'No se puede copiar para Optiplanning: se detectaron ranuras y debes seleccionar "Primero Ranura" o "Primero Canto" en la parte inferior.');
@@ -5550,6 +5594,7 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
         avisoCopiadoFoco = document.getElementById('prioridad-ranura-global');
         return;
       }
+      if (!revisarPiezasCompletas()) return;
       document.getElementById('alerta-exportacion').classList.add('hidden');
       const filaCodigosOptiplanning = ['[P_MINQ]', '[P_LENGTH]', '[P_WIDTH]', '[P_GRAIN]', '[P_EDGE_MAT_UP]', '[P_EGDE_MAT_LO]', '[P_EDGE_MAT_SX]', '[P_EDGE_MAT_DX]', '[P_IDESC]', '[P_IIDESC]'];
       const filaNombresOptiplanning = ['C. Mínima', 'Largura', 'Anchura', 'Veta', 'Mat. Chap. Sup.', 'Mat. Chap. Inf.', 'Mat. Chap. Izq.', 'Mat. Chap. De.', 'I Descripción', 'II Descripción'];
@@ -5749,6 +5794,53 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
     ];
     const claveColumna = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     const numeroCelda = t => { const x = String(t ?? '').trim().replace(/\s|mm$/gi, ''); return /^\d+([.,]\d+)?$/.test(x) ? Math.round(parseFloat(x.replace(',', '.')) * 10) / 10 : NaN; };
+
+    async function leerOds(buffer) {
+      const v = new DataView(buffer), bytes = new Uint8Array(buffer), texto = new TextDecoder();
+      let fin = buffer.byteLength - 22;
+      while (fin >= 0 && v.getUint32(fin, true) !== 0x06054b50) fin--;
+      if (fin < 0) throw new Error('El archivo no es un archivo .ods válido.');
+      const entradas = {};
+      let p = v.getUint32(fin + 16, true);
+      for (let i = 0; i < v.getUint16(fin + 10, true); i++) {
+        const n = v.getUint16(p + 28, true);
+        entradas[texto.decode(bytes.subarray(p + 46, p + 46 + n))] = { metodo: v.getUint16(p + 10, true), tam: v.getUint32(p + 20, true), pos: v.getUint32(p + 42, true) };
+        p += 46 + n + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+      }
+      const xml = async nombre => {
+        const e = entradas[nombre];
+        if (!e) return null;
+        const ini = e.pos + 30 + v.getUint16(e.pos + 26, true) + v.getUint16(e.pos + 28, true);
+        let datos = bytes.subarray(ini, ini + e.tam);
+        if (e.metodo === 8) {
+          if (typeof DecompressionStream === 'undefined') throw new Error('Este navegador no puede abrir .ods. Actualízalo o guarda el archivo como CSV.');
+          datos = await new Response(new Blob([datos]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+        }
+        return new DOMParser().parseFromString(texto.decode(datos), 'application/xml');
+      };
+      const doc = await xml('content.xml');
+      if (!doc) throw new Error('El archivo .ods está dañado o protegido.');
+      const tags = (n, t) => Array.from(n.getElementsByTagNameNS('*', t));
+      const attr = (n, a) => Array.from(n.attributes).find(x => x.localName === a)?.value;
+      return tags(doc, 'table').map(tabla => {
+        const filas = [];
+        for (const tr of tags(tabla, 'table-row')) {
+          const fila = [];
+          let col = 0;
+          for (const td of Array.from(tr.children)) {
+            const rep = +attr(td, 'number-columns-repeated') || 1;
+            const tipo = attr(td, 'value-type');
+            const valor = ['float', 'percentage', 'currency'].includes(tipo) ? attr(td, 'value')
+              : Array.from(td.children).filter(h => h.localName === 'p').map(h => h.textContent).join(' ');
+            if (valor) for (let i = 0; i < Math.min(rep, 100); i++) fila[col + i] = valor;
+            col += rep;
+          }
+          const veces = +attr(tr, 'number-rows-repeated') || 1;
+          for (let i = 0; i < Math.min(veces, fila.length ? 500 : 5) && filas.length < 5000; i++) filas.push(fila);
+        }
+        return filas;
+      });
+    }
 
     async function leerXlsx(buffer) {
       const v = new DataView(buffer), bytes = new Uint8Array(buffer), texto = new TextDecoder();
@@ -5990,10 +6082,12 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
       if (!archivo) return;
       try {
         if (revision.activo) throw new Error('Sal del modo Revisar antes de importar.');
-        if (!/\.(xls|xlsx|xlsm|csv)$/i.test(archivo.name)) throw new Error('Usa un archivo .xls, .xlsx o .csv.');
+        if (!/\.(xls|xlsx|xlsm|ods|csv)$/i.test(archivo.name)) throw new Error('Usa un archivo .xls, .xlsx, .ods o .csv.');
         const buffer = await archivo.arrayBuffer();
-        const hojas = /\.csv$/i.test(archivo.name) ? leerCsv(buffer) : /\.xls$/i.test(archivo.name) ? leerXls(buffer) : await leerXlsx(buffer);
-        const conPiezas = hojas.map(interpretarTabla).filter(x => x.piezas.length);
+        const hojas = /\.csv$/i.test(archivo.name) ? leerCsv(buffer) : /\.xls$/i.test(archivo.name) ? leerXls(buffer) : /\.ods$/i.test(archivo.name) ? await leerOds(buffer) : await leerXlsx(buffer);
+        let conPiezas = hojas.map(interpretarTabla).filter(x => x.piezas.length);
+        // Si alguna hoja trae encabezados, se ignoran las que no (listas auxiliares)
+        if (conPiezas.some(x => !x.sinEncabezados)) conPiezas = conPiezas.filter(x => !x.sinEncabezados);
         if (!conPiezas.length) throw new Error('No se encontraron piezas. Revisa que haya columnas de largo y ancho (puedes usar la Plantilla).');
         // Cada hoja del Excel con piezas entra en su propia hoja
         const lista = conPiezas;
