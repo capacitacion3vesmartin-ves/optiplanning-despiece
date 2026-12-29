@@ -1965,6 +1965,28 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
       if (!previo.includes(texto)) el.dataset.motivo = previo.concat(texto).join('\n');
     }
 
+    const AVISO_DECIMALES = 'Error: la medida no puede tener decimales. Escribe milímetros enteros';
+    // badInput: el navegador no pudo leer lo escrito (por ejemplo, una coma decimal)
+    function tieneConDecimales(el) {
+      return !!el && (el.validity.badInput || (el.value.trim() !== '' && !Number.isInteger(Number(el.value))));
+    }
+
+    // En LARGO y ANCHO la coma se escribe como punto. Si no, el navegador la ignora
+    // y 408,5 quedaría como 4085 sin avisar.
+    const esCasillaLargoAncho = el => el?.tagName === 'INPUT' && [2, 3].includes(el.closest('#tabla-body td')?.cellIndex);
+    document.addEventListener('keydown', e => {
+      if (e.key !== ',' || !esCasillaLargoAncho(e.target)) return;
+      e.preventDefault();
+      document.execCommand('insertText', false, '.');
+    }, true);
+    document.addEventListener('paste', e => {
+      const texto = e.clipboardData?.getData('text') || '';
+      if (!texto.includes(',') || !esCasillaLargoAncho(e.target)) return;
+      e.preventDefault();
+      e.target.select();
+      document.execCommand('insertText', false, texto.trim().replace(',', '.'));
+    }, true);
+
     function validarFila(fila) {
       fila.querySelectorAll('[data-motivo]').forEach(el => delete el.dataset.motivo);
       delete fila.dataset.motivo;
@@ -2042,6 +2064,9 @@ html[data-modo="oscuro"] #tabla-body select.veta-falla,html[data-modo="oscuro"] 
         if (largo === medidaGruesoDetectada) anotar(inputLargo, aviso);
         if (ancho === medidaGruesoDetectada) anotar(inputAncho, aviso);
       }
+      // Error: largo y ancho van en milímetros enteros, sin decimales
+      if (tieneConDecimales(inputLargo)) { pintarLargoEnRojo = true; anotar(inputLargo, AVISO_DECIMALES); }
+      if (tieneConDecimales(inputAncho)) { pintarAnchoEnRojo = true; anotar(inputAncho, AVISO_DECIMALES); }
       if (pintarLargoEnRojo && inputLargo) inputLargo.classList.add('alerta-medida');
       if (pintarAnchoEnRojo && inputAncho) inputAncho.classList.add('alerta-medida');
 
@@ -5936,6 +5961,23 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
       return copiadoOk;
     }
 
+    function revisarMedidasEnteras() {
+      const malas = [], filas = [];
+      document.querySelectorAll('#tabla-body tr').forEach((tr, i) => {
+        const campos = [3, 4].map(n => tr.querySelector(`td:nth-child(${n}) input`)).filter(tieneConDecimales);
+        if (!campos.length) return;
+        validarFila(tr);
+        malas.push(...campos);
+        filas.push(i + 1);
+      });
+      if (!malas.length) return true;
+      const texto = `Hay medidas con decimales en la(s) fila(s) ${filas.slice(0, 8).join(', ')}${filas.length > 8 ? ` y ${filas.length - 8} más` : ''}. Corrígelas y vuelve a copiar.`;
+      mostrarBannerEstado('error', 'No se copió. ' + texto);
+      mostrarAvisoCopiado('error', 'No se copió', texto);
+      avisoCopiadoFoco = malas[0];
+      return false;
+    }
+
     function revisarPiezasCompletas() {
       const faltan = [], filasMal = [];
       document.querySelectorAll('#tabla-body tr').forEach((tr, i) => {
@@ -5964,6 +6006,7 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
         avisoCopiadoFoco = document.getElementById('prioridad-ranura-global');
         return;
       }
+      if (!revisarMedidasEnteras()) return;
       if (!revisarPiezasCompletas()) return;
       document.getElementById('alerta-exportacion').classList.add('hidden');
       const filaCodigosOptiplanning = ['[P_MINQ]', '[P_LENGTH]', '[P_WIDTH]', '[P_GRAIN]', '[P_EDGE_MAT_UP]', '[P_EGDE_MAT_LO]', '[P_EDGE_MAT_SX]', '[P_EDGE_MAT_DX]', '[P_IDESC]', '[P_IIDESC]'];
@@ -6147,10 +6190,10 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
       ['LARGO', 'LARGURA', 'LARGOMM', 'PLENGTH'],
       ['ANCHO', 'ANCHURA', 'ANCHOMM', 'PWIDTH'],
       ['VETA', 'PGRAIN'],
-      ['L1', 'LARGO1', 'MATCHAPSUP', 'PEDGEMATUP'],
-      ['L2', 'LARGO2', 'MATCHAPINF', 'PEGDEMATLO'],
-      ['A1', 'ANCHO1', 'MATCHAPIZQ', 'PEDGEMATSX'],
-      ['A2', 'ANCHO2', 'MATCHAPDE', 'MATCHAPDER', 'PEDGEMATDX'],
+      ['L1', 'LARGO1', 'L1SUPERIOR', 'MATCHAPSUP', 'PEDGEMATUP'],
+      ['L2', 'LARGO2', 'L2INFERIOR', 'MATCHAPINF', 'PEGDEMATLO'],
+      ['A1', 'ANCHO1', 'A1IZQUIERDA', 'MATCHAPIZQ', 'PEDGEMATSX'],
+      ['A2', 'ANCHO2', 'A2DERECHA', 'MATCHAPDE', 'MATCHAPDER', 'PEDGEMATDX'],
       ['PERFCANT', 'PERFORACIONCANT', 'PERFORACIONES'],
       ['PERFLADO', 'PERFORACIONLADO'],
       ['RANLADO', 'RANURALADO'],
@@ -6428,7 +6471,9 @@ XGRIS SUAV *G - GRIS SUAVE GRUESO`;
         let cant = Math.round(numeroCelda(crudo(0)));
         if (!(cant > 0)) { cant = ''; avisos.sinCant++; }
         const c = Array.from({ length: 18 }, (_, k) => crudo(k));
-        c[0] = String(cant); c[1] = String(largo); c[2] = String(ancho);
+        c[0] = String(cant);
+        // LARGO y ANCHO entran en milímetros enteros (408.25 → 408 · 407.5 → 408 · 408.75 → 409)
+        c[1] = String(Math.round(largo)); c[2] = String(Math.round(ancho));
         const veta = claveColumna(c[3]);
         c[3] = veta === '1' || veta === 'SI' ? '1' : veta === '0' || veta === 'NO' ? '0' : '';
         for (let k = 4; k <= 7; k++) {
